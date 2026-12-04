@@ -15,7 +15,7 @@ const onWorks = pathname === '/works' || pathname.startsWith('/works/')
 
 <style>
   .bar {
-    padding-top: clamp(12px, 2vw, 24px);
+    @mixin getClampPx padding-top, 12, 24;
   }
 
   header {
@@ -24,7 +24,8 @@ const onWorks = pathname === '/works' || pathname.startsWith('/works/')
     align-items: center;
     gap: 16px;
     min-height: 56px;
-    padding: 0 clamp(16px, 2vw, 24px);
+    padding-block: 0;
+    @mixin getClampPx padding-inline, 16, 24;
     font-family: var(--font-mono);
     font-size: 13px;
     letter-spacing: 0.12em;
@@ -37,7 +38,7 @@ const onWorks = pathname === '/works' || pathname.startsWith('/works/')
 
   nav {
     display: flex;
-    gap: clamp(8px, 2vw, 24px);
+    @mixin getClampPx gap, 8, 24;
   }
 
   nav a,

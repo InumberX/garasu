@@ -22,7 +22,7 @@
   --font-serif: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
   --font-sans: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --gutter: clamp(20px, 3.4vw, 48px);
+  @mixin getClampPx --gutter, 20, 48;
   --page: 1344px;
   --glass-edge: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(20 24 26 / 6%);
   --shadow-lift: 0 2px 4px rgb(20 24 26 / 10%), 0 14px 28px -10px rgb(30 60 70 / 40%);
@@ -44,8 +44,10 @@ body {
   flex-direction: column;
 }
 
+/* The container the getContainerQuery* mixins measure: page layout follows its width. */
 main {
   flex: 1;
+  container-type: inline-size;
 }
 
 /* ress leaves links as the browser draws them. */

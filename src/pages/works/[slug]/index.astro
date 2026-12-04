@@ -157,15 +157,16 @@ const playUrl = `/works/${work.id}/play`
   article {
     display: flex;
     flex-direction: column;
-    gap: clamp(40px, 5vw, 72px);
+    @mixin getClampPx gap, 40, 72;
     max-width: 1104px;
-    padding-block: clamp(40px, 6vw, 72px) 96px;
+    @mixin getClampPx padding-block-start, 40, 72;
+    padding-block-end: 96px;
   }
 
   .top {
     display: flex;
     flex-direction: column;
-    gap: clamp(16px, 1.6vw, 20px);
+    @mixin getClampPx gap, 16, 20;
   }
 
   .top nav {
@@ -180,14 +181,14 @@ const playUrl = `/works/${work.id}/play`
   }
 
   h1 {
-    font-size: clamp(52px, 6.4vw, 80px);
+    @mixin getClampRem font-size, 52, 80;
     line-height: 1.1;
     letter-spacing: 0.06em;
   }
 
   .summary {
     max-width: 720px;
-    font-size: clamp(16px, 1.4vw, 18px);
+    @mixin getClampRem font-size, 16, 18;
     line-height: 2;
     color: #1f2624;
   }
@@ -206,13 +207,13 @@ const playUrl = `/works/${work.id}/play`
   .stage {
     display: flex;
     flex-direction: column;
-    gap: clamp(16px, 2vw, 24px);
+    @mixin getClampPx gap, 16, 24;
   }
 
   .frame {
     position: relative;
     display: block;
-    padding: clamp(8px, 1vw, 12px);
+    @mixin getClampPx padding, 8, 12;
     border-radius: 20px;
   }
 
@@ -252,20 +253,20 @@ const playUrl = `/works/${work.id}/play`
   }
 
   h2 {
-    font-size: clamp(24px, 2.4vw, 28px);
+    @mixin getClampRem font-size, 24, 28;
     letter-spacing: 0.08em;
   }
 
   .prose {
     display: flex;
     flex-direction: column;
-    gap: clamp(18px, 2vw, 24px);
+    @mixin getClampPx gap, 18, 24;
     max-width: 720px;
-    padding: clamp(24px, 3.4vw, 40px);
+    @mixin getClampPx padding, 24, 40;
   }
 
   .prose :global(p) {
-    font-size: clamp(15px, 1.3vw, 16px);
+    @mixin getClampRem font-size, 15, 16;
     line-height: 2.1;
     color: #1f2624;
   }
@@ -288,20 +289,20 @@ const playUrl = `/works/${work.id}/play`
   .techniques {
     display: flex;
     flex-direction: column;
-    gap: clamp(16px, 2vw, 24px);
+    @mixin getClampPx gap, 16, 24;
   }
 
   .cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
-    gap: clamp(16px, 2vw, 24px);
+    @mixin getClampPx gap, 16, 24;
   }
 
   .technique {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: clamp(20px, 2vw, 24px);
+    @mixin getClampPx padding, 20, 24;
   }
 
   h3 {
@@ -329,14 +330,14 @@ const playUrl = `/works/${work.id}/play`
   .around {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-    gap: clamp(16px, 2vw, 24px);
+    @mixin getClampPx gap, 16, 24;
   }
 
   .neighbour {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: clamp(20px, 2vw, 24px);
+    @mixin getClampPx padding, 20, 24;
     border-radius: 16px;
     font-size: 14px;
   }
@@ -356,21 +357,23 @@ const playUrl = `/works/${work.id}/play`
     letter-spacing: 0.06em;
   }
 
-  @media (min-width: 640px) {
-    /* Side by side, the older work is on the left and the newer on the right. */
-    .neighbour.next {
+  /* Side by side, the older work is on the left and the newer on the right. */
+  .neighbour.next {
+    @mixin getContainerQuerySm {
       order: 2;
     }
   }
 
-  @media (max-width: 639px) {
-    .frame :global(img) {
+  .frame :global(img) {
+    @mixin getContainerQueryReverseSm {
       aspect-ratio: 4 / 3;
       object-position: 66% 50%;
     }
+  }
 
-    .buttons,
-    .buttons .button {
+  .buttons,
+  .buttons .button {
+    @mixin getContainerQueryReverseSm {
       width: 100%;
     }
   }

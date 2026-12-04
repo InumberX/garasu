@@ -37,6 +37,9 @@
     "fflate": "^0.8.3",
     "oxfmt": "^0.75.0",
     "oxlint": "^1.96.0",
+    "postcss": "^8.5.34",
+    "postcss-mixins": "^12.1.2",
+    "postcss-nested": "^9.0.1",
     "typescript": "^6.0.3",
     "wrangler": "^4.171.0"
   },

@@ -116,12 +116,12 @@ const articleUrl = new URL(`/works/${work.id}`, Astro.site)
   .back,
   .full {
     position: absolute;
-    bottom: clamp(16px, 2vw, 24px);
+    @mixin getClampPx bottom, 16, 24;
     color: var(--ink);
   }
 
   .back {
-    left: clamp(16px, 2vw, 24px);
+    @mixin getClampPx left, 16, 24;
     gap: 14px;
     padding: 0 20px;
     font-size: 12px;
@@ -138,7 +138,7 @@ const articleUrl = new URL(`/works/${work.id}`, Astro.site)
   }
 
   .full {
-    right: clamp(16px, 2vw, 24px);
+    @mixin getClampPx right, 16, 24;
     display: inline-flex;
     align-items: center;
     justify-content: center;

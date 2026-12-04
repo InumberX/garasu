@@ -57,7 +57,7 @@ const latest = works.slice(0, LATEST_COUNT)
   }
 
   h1 {
-    font-size: clamp(80px, 10vw, 136px);
+    @mixin getClampRem font-size, 80, 136;
     line-height: 1;
     letter-spacing: 0.12em;
   }
@@ -104,13 +104,13 @@ const latest = works.slice(0, LATEST_COUNT)
   }
 
   h2 {
-    font-size: clamp(30px, 3vw, 36px);
+    @mixin getClampRem font-size, 30, 36;
     letter-spacing: 0.08em;
   }
 
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
-    gap: clamp(20px, 2.4vw, 32px);
+    @mixin getClampPx gap, 20, 32;
   }
 </style>

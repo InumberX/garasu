@@ -103,8 +103,9 @@ const works = await getWorks()
   .page {
     display: flex;
     flex-direction: column;
-    gap: clamp(28px, 3vw, 40px);
-    padding-block: clamp(48px, 6vw, 72px) 96px;
+    @mixin getClampPx gap, 28, 40;
+    @mixin getClampPx padding-block-start, 48, 72;
+    padding-block-end: 96px;
   }
 
   .head {
@@ -126,7 +127,7 @@ const works = await getWorks()
   }
 
   h1 {
-    font-size: clamp(44px, 5vw, 64px);
+    @mixin getClampRem font-size, 44, 64;
     line-height: 1.1;
     letter-spacing: 0.08em;
   }
@@ -149,7 +150,7 @@ const works = await getWorks()
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
-    gap: clamp(20px, 2.4vw, 32px);
+    @mixin getClampPx gap, 20, 32;
   }
 
   .empty {

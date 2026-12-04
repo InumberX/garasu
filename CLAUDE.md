@@ -101,7 +101,22 @@ scripts/build-downloads.mjs
 
 ## CSS と対応ブラウザ
 
-- 素の CSS を書く。PostCSS のプラグイン（mixin、custom media など）は入れていない。`@import` の取り込みは Vite、圧縮は Vite の Lightning CSS、`.astro` の `<style>` のスコープは Astro が行う。
+- **PostCSS を使う**（`postcss.config.mjs`）。`postcss-mixins` で共通の mixin を持ち、`postcss-nested` がそれを展開する（ネストも書ける）。mixin の名前と計算は after_works の `postcss.config.mjs` と同じ。`.astro` の `<style>` にも `global.css` にも効く。`@import` の取り込みは Vite、圧縮は Vite の Lightning CSS、`<style>` のスコープは Astro が行う。
+
+  | mixin | 用途 |
+  |---|---|
+  | `@mixin getClampPx padding-block, 24, 40;` | 画面の幅に合わせて伸びる大きさ（px）。幅 360px で小さい方、1200px で大きい方になる |
+  | `@mixin getClampRem font-size, 32, 56;` | 同じものを rem で。文字の大きさに使う |
+  | `@mixin getFontSize 14;` | 固定の文字の大きさ（rem） |
+  | `@mixin getLineClamp 3;` | 行数で切る |
+  | `@mixin getContainerQuerySm { … }` / `getContainerQueryReverseSm` | コンテナの幅が sm 以上 / 未満 |
+  | `@mixin getMediaQuerySm { … }` / `Reverse` / `Between` | 同じものを画面の幅で |
+
+  ブレークポイントは xs 360、sm 576、md 768、lg 992、xl 1200、xxl 1400。
+
+- **幅で変わる大きさは `clamp()` を手で書かず、`getClampPx` / `getClampRem` を使う。** 値が 2 つある指定は分けて書く（`padding-block-start` と `padding-block-end`）。
+- **ページの中のレイアウトを幅で切り替えるときは、メディアクエリではなくコンテナクエリを使う**（yorozu と同じ）。`<main>` が `container-type: inline-size` を持つ。メディアクエリを使うのは、`hover`・`prefers-reduced-motion` のような幅ではない特性と、トップのメインビジュアルの縦横比（背景の流体が画面の縦横比で位置を変えるのに合わせる）だけ。
+- mixin が作る宣言には、mixin の `source` を付けている。無いと Vite がビルドのたびに警告を出す。
 - **対応ブラウザは `package.json` の `browserslist`。** Chrome・Edge・Firefox・Android の Chrome は最新 1 版（after_works と同じ）、Safari と iOS は 17 以上。Safari だけ広いのは、すりガラスの `backdrop-filter` が Safari 17 では `-webkit-` 付きでしか効かないため。
 - `astro.config.mjs` がその一覧から各ブラウザの最も古い版を取り出し、Vite の `build.cssTarget` に渡す。これが無いと、圧縮のときに `-webkit-backdrop-filter` が落ちる（実際に落ちていた）。`css.lightningcss.targets` は圧縮には使われないので、そちらでは効かない。
 - `last 3 Safari versions` のような書き方は使わない。27.2、27.1、27.0 のように小さい版を数えるので、古い版まで届かない。Safari の下限を上げるときは `Safari >= 17` と `iOS >= 17` の数字を変える。
