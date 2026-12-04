@@ -5,6 +5,9 @@ node_modules/
 dist/
 .astro/
 
+# Storybook build output
+storybook-static/
+
 # Logs
 *.log
 

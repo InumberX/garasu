@@ -13,13 +13,15 @@ npm run dev      # astro dev
 npm run build    # astro build のあと、作品ごとの zip を dist/downloads/ に作る
 npm run preview  # ビルド結果を配信する（zip のリンクはここで確認する。dev では 404）
 npm run typecheck   # astro check（型と .astro の検査）
-npm run format      # oxfmt --check（src・scripts・tests・workers と、直下の設定ファイルの js / mjs / ts）
+npm run format      # oxfmt --check（src・scripts・tests・workers・stories・.storybook と、直下の設定ファイルの js / mjs / ts）
 npm run format-fix
-npm run stylelint   # stylelint（src の css と .astro の <style>）
+npm run stylelint   # stylelint（src と .storybook の css、.astro の <style>）
 npm run stylelint-fix
 npm run lint        # oxlint、警告もエラー扱い
 npm run lint-fix
 npm test            # vitest（監視モード）。1 回だけ走らせるときは npm test -- --run
+npm run storybook        # Storybook を :6006 で起動する
+npm run storybook-build  # storybook-static/ に出力する
 npm run pre-commit  # typecheck -> format-fix -> lint-fix -> stylelint-fix
 npm run bundle      # wrangler deploy --dry-run --env=production
 npm run deploy-development  # NO_INDEX=true でビルドして dev-garasu へ
@@ -56,6 +58,18 @@ scripts/build-downloads.mjs
 Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの場所を写して `<ファイル名>.test.ts` を置く（`src/utils/tag-filter.js` → `tests/utils/tag-filter.test.ts`、`workers/handler.ts` → `tests/workers/handler.test.ts`）。`describe` / `it` / `expect` は `vitest` から import する。
 
 `vitest.config.ts` は Astro の `getViteConfig` を通すので、テストからサイトと同じもの（`astro:` のモジュール、`.astro`）を import できる。環境は `node`。DOM が要るテストを足すときは、そのファイルの先頭に `// @vitest-environment jsdom` を書き、`jsdom` を入れる。
+
+## Storybook
+
+Storybook 11 と、公式の `@storybook/html-vite`。ストーリーは `stories/` に置く（`stories/styles/button.stories.ts` など）。
+
+- **載せているのは、`src/styles/global.css` の共通の見た目**（板、ボタン、タグ、書体）。`.storybook/preview.ts` がサイトと同じ `global.css` を読むので、PostCSS の設定（mixin、custom media、ress）もサイトと同じものが効く。ストーリーは、そのクラスを付けた HTML を返す。
+- **`.astro` のコンポーネント（`Header`、`Footer`、`WorkCard`）は載せていない。** Astro はコンポーネントをサーバー用にしかコンパイルせず、Storybook が作るブラウザ用のビルドでは中身が空（`undefined`）になる。試して動かなかったもの:
+  - コミュニティ製の `storybook-astro`（0.2.1）。Astro 6・Vite 7 までしか対応しておらず、プレビューが空になる。
+  - Astro の Vite プラグイン（`getViteConfig`）を Storybook に混ぜ、`astro/container` で描画する。全部混ぜるとプレビューが空になり、コンパイル用だけに絞るとコンポーネントが `undefined` になる。
+  - Astro 7 の `@astrojs/vite-plugin-astro` と `@astrojs/runtime` の `createRenderer`。同じく `undefined` になる。
+- ガラスは後ろに何かないとぼかしが見えないので、`.storybook/preview.css` が色の光を背景に置く（Storybook 専用）。
+- CI では Storybook をビルドしない（yorozu・after_works と同じ）。
 
 ## 作品を足す
 

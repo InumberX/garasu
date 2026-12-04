@@ -16,6 +16,7 @@ npm run typecheck  # 型と .astro の検査
 npm run format     # 整形の確認（format-fix で直す）
 npm run stylelint  # CSS の検査（stylelint-fix で直す）
 npm run lint
+npm run storybook  # 共通の見た目の一覧（Storybook）を :6006 で起動する
 npm test           # Vitest（1 回だけ走らせるときは npm test -- --run）
 ```
 
