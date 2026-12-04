@@ -20,6 +20,8 @@ npm run stylelint-fix
 npm run lint        # oxlint、警告もエラー扱い
 npm run lint-fix
 npm test            # vitest（監視モード）。1 回だけ走らせるときは npm test -- --run
+npm run upgrade-check  # 新しい版が出ている依存を一覧する（npm-check-updates）
+npm run upgrade        # package.json を新しい版に書き換える。そのあと npm install
 npm run pre-commit  # typecheck -> format-fix -> lint-fix -> stylelint-fix
 npm run bundle      # wrangler deploy --dry-run --env=production
 npm run deploy-development  # NO_INDEX=true でビルドして dev-garasu へ

@@ -18,6 +18,8 @@
     "lint": "oxlint . --max-warnings=0",
     "lint-fix": "oxlint --fix .",
     "test": "vitest",
+    "upgrade": "npx npm-check-updates -u",
+    "upgrade-check": "npx npm-check-updates",
     "pre-commit": "npm run typecheck && npm run format-fix && npm run lint-fix && npm run stylelint-fix",
     "bundle": "wrangler deploy --dry-run --env=production",
     "deploy-development": "NO_INDEX=true npm run build && wrangler deploy --env=development",
