@@ -12,6 +12,10 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const worksDir = join(root, 'src/works')
 const outDir = join(root, 'dist/downloads')
 
+// The same reset the site uses, inlined so the standalone page needs no other file. It goes in
+// a cascade layer, as on the site, so the page's own rules win over it.
+const ress = readFileSync(join(root, 'node_modules/ress/dist/ress.min.css'), 'utf8').trim()
+
 const frontmatter = (markdown) => markdown.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? ''
 const field = (yaml, name) => yaml.match(new RegExp(`^${name}:\\s*(.+)$`, 'm'))?.[1].trim()
 
@@ -35,7 +39,8 @@ const standalone = async (dir, title) => {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
-<style>html,body{margin:0;height:100%;background:#06080b}main{position:relative;height:100%;overflow:hidden;touch-action:none}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style>
+<style>@layer reset{${ress}}</style>
+<style>html,body{height:100%;background:#06080b}main{position:relative;height:100%;overflow:hidden;touch-action:none}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style>
 </head>
 <body>
 <main><canvas id="work"></canvas></main>
@@ -49,10 +54,10 @@ const readme = (id, title) => `# ${title}
 
 garasu (https://garasu.afterworks.jp/works/${id}) の作品「${title}」のソース一式です。
 
-- index.html … 開くだけで動く単体版（作品と three.js を 1 ファイルにまとめたもの）
+- index.html … 開くだけで動く単体版（作品、three.js、リセット用の ress.css を 1 ファイルにまとめたもの）
 - src/ … 作品のソース。main.js の mount(canvas) が入口で、canvas は親要素の大きさに合わせて描画されます
 - LICENSE … このソースのライセンス（MIT）
-- THIRD_PARTY_NOTICES.md、LICENSE.three.txt … 利用しているコードのライセンス
+- THIRD_PARTY_NOTICES.md、LICENSE.three.txt、LICENSE.ress.md … 利用しているコードのライセンス
 
 src/ のファイルを自分のプロジェクトで使うときは、three.js (npm の three) を入れてください。
 `
@@ -72,6 +77,7 @@ for (const id of readdirSync(worksDir)) {
     LICENSE: readFileSync(join(root, 'LICENSE')),
     'THIRD_PARTY_NOTICES.md': readFileSync(join(root, 'THIRD_PARTY_NOTICES.md')),
     'LICENSE.three.txt': readFileSync(join(root, 'node_modules/three/LICENSE')),
+    'LICENSE.ress.md': readFileSync(join(root, 'node_modules/ress/LICENSE.md')),
   }
   // The work's code, not the site's page about it: scripts and shaders only.
   for (const name of readdirSync(dir)) {

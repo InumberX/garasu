@@ -86,7 +86,7 @@ scripts/build-downloads.mjs
 ## デザイン
 
 - **デザインの正は claude.ai のアーティファクト「garasu — デザイン案の比較」の C 案（白い硝子）。** PC 幅とスマホ幅のそれぞれに、トップ・作品一覧・記事・全画面の 4 枚がある。
-- **リセットは ress 6**（npm の `ress`。sugidama・after_works と同じ版）。`global.css` の先頭で `reset` レイヤーに入れて読み込む。サイト自身のスタイルはレイヤーの外なので、詳細度や順序によらず ress に勝つ。ress が消すフォーカスの輪郭は `:focus-visible` で戻し、`[hidden]` は `display` を持つ要素でも隠れるよう `!important` で指定している。リンクの色と下線は ress が触らないので、`global.css` で外している。
+- **リセットは ress 6**（npm の `ress`。sugidama・after_works と同じ版）。`global.css` の先頭で `reset` レイヤーに入れて読み込む。作品の全画面ページ（`/play`）も `global.css` を読むので同じリセットが効き、zip の単体 HTML には `scripts/build-downloads.mjs` が同じ ress を `reset` レイヤーで埋め込む。サイト自身のスタイルはレイヤーの外なので、詳細度や順序によらず ress に勝つ。ress が消すフォーカスの輪郭は `:focus-visible` で戻し、`[hidden]` は `display` を持つ要素でも隠れるよう `!important` で指定している。リンクの色と下線は ress が触らないので、`global.css` で外している。
 - 白ベース。書体は題名に明朝（Shippori Mincho）、番号と技法に等幅（IBM Plex Mono）、本文にゴシック（Zen Kaku Gothic New）。`@fontsource` から自前で配信する。
 - **読むものと押せるものを、形と影で分ける（色では分けない）。**
 

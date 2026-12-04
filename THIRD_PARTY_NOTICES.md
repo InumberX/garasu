@@ -36,7 +36,8 @@ Its licence is at `node_modules/three/LICENSE`, and a copy is included in every 
 ## ress
 
 The CSS reset is [ress](https://github.com/filipelinhares/ress) (MIT), loaded from the `ress` package.
-Its licence is at `node_modules/ress/LICENSE.md`.
+It is also inlined in each work's standalone page. Its licence is at `node_modules/ress/LICENSE.md`,
+and a copy is included in every source download.
 
 ## Fonts
 
