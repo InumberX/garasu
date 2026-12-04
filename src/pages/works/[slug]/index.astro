@@ -157,15 +157,20 @@ const playUrl = `/works/${work.id}/play`
   article {
     display: flex;
     flex-direction: column;
+
     @mixin getClampPx gap, 40, 72;
+
     max-width: 1104px;
+
     @mixin getClampPx padding-block-start, 40, 72;
+
     padding-block-end: 96px;
   }
 
   .top {
     display: flex;
     flex-direction: column;
+
     @mixin getClampPx gap, 16, 20;
   }
 
@@ -182,21 +187,23 @@ const playUrl = `/works/${work.id}/play`
 
   h1 {
     @mixin getClampRem font-size, 52, 80;
-    line-height: 1.1;
+
     letter-spacing: 0.06em;
+    line-height: 1.1;
   }
 
   .summary {
-    max-width: 720px;
-    @mixin getClampRem font-size, 16, 18;
-    line-height: 2;
     color: #1f2624;
+    line-height: 2;
+    max-width: 720px;
+
+    @mixin getClampRem font-size, 16, 18;
   }
 
   .meta {
+    align-items: center;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     gap: 12px;
   }
 
@@ -207,43 +214,50 @@ const playUrl = `/works/${work.id}/play`
   .stage {
     display: flex;
     flex-direction: column;
+
     @mixin getClampPx gap, 16, 24;
   }
 
   .frame {
-    position: relative;
-    display: block;
-    @mixin getClampPx padding, 8, 12;
     border-radius: 20px;
+    display: block;
+    position: relative;
+
+    @mixin getClampPx padding, 8, 12;
   }
 
   .frame :global(img) {
-    width: 100%;
     aspect-ratio: 16 / 9;
+    border-radius: 10px;
     object-fit: cover;
     object-position: 62% 50%;
-    border-radius: 10px;
+    width: 100%;
+
+    @mixin getContainerQueryReverseSm {
+      aspect-ratio: 4 / 3;
+      object-position: 66% 50%;
+    }
   }
 
   .open {
-    position: absolute;
     left: 50%;
+    position: absolute;
     top: 50%;
     translate: -50% -50%;
   }
 
   .actions {
+    align-items: center;
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
     gap: 16px;
+    justify-content: space-between;
   }
 
   .note {
+    color: var(--muted);
     font-size: 13px;
     line-height: 1.8;
-    color: var(--muted);
   }
 
   .buttons {
@@ -254,21 +268,26 @@ const playUrl = `/works/${work.id}/play`
 
   h2 {
     @mixin getClampRem font-size, 24, 28;
+
     letter-spacing: 0.08em;
   }
 
   .prose {
     display: flex;
     flex-direction: column;
+
     @mixin getClampPx gap, 18, 24;
+
     max-width: 720px;
+
     @mixin getClampPx padding, 24, 40;
   }
 
   .prose :global(p) {
     @mixin getClampRem font-size, 15, 16;
-    line-height: 2.1;
+
     color: #1f2624;
+    line-height: 2.1;
   }
 
   /* The instructions are worded for the input the device has. */
@@ -289,12 +308,14 @@ const playUrl = `/works/${work.id}/play`
   .techniques {
     display: flex;
     flex-direction: column;
+
     @mixin getClampPx gap, 16, 24;
   }
 
   .cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+
     @mixin getClampPx gap, 16, 24;
   }
 
@@ -302,6 +323,7 @@ const playUrl = `/works/${work.id}/play`
     display: flex;
     flex-direction: column;
     gap: 10px;
+
     @mixin getClampPx padding, 20, 24;
   }
 
@@ -312,39 +334,46 @@ const playUrl = `/works/${work.id}/play`
   }
 
   .technique p {
+    color: var(--ink-soft);
     font-size: 14px;
     line-height: 1.9;
-    color: var(--ink-soft);
   }
 
   dl {
-    display: grid;
-    grid-template-columns: minmax(96px, 140px) minmax(0, 1fr);
-    row-gap: 16px;
-    padding-block: 24px;
     border-block: 1px solid #c9cecb;
+    display: grid;
     font-size: 14px;
+    grid-template-columns: minmax(96px, 140px) minmax(0, 1fr);
     letter-spacing: 0;
+    padding-block: 24px;
+    row-gap: 16px;
   }
 
   .around {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+
     @mixin getClampPx gap, 16, 24;
   }
 
   .neighbour {
+    border-radius: 16px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    @mixin getClampPx padding, 20, 24;
-    border-radius: 16px;
     font-size: 14px;
+    gap: 8px;
+
+    @mixin getClampPx padding, 20, 24;
   }
 
   .neighbour.next {
     align-items: flex-end;
     text-align: right;
+
+    /* Side by side, the older work is on the left and the newer on the right. */
+    @mixin getContainerQuerySm {
+      order: 2;
+    }
   }
 
   .neighbour.none {
@@ -355,20 +384,6 @@ const playUrl = `/works/${work.id}/play`
   .name {
     font-size: 24px;
     letter-spacing: 0.06em;
-  }
-
-  /* Side by side, the older work is on the left and the newer on the right. */
-  .neighbour.next {
-    @mixin getContainerQuerySm {
-      order: 2;
-    }
-  }
-
-  .frame :global(img) {
-    @mixin getContainerQueryReverseSm {
-      aspect-ratio: 4 / 3;
-      object-position: 66% 50%;
-    }
   }
 
   .buttons,

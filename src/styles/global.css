@@ -3,7 +3,7 @@
  * cascade layer, and everything below is unlayered, so the site's own rules win over it
  * whatever their specificity or order.
  */
-@import 'ress/dist/ress.min.css' layer(reset);
+@import url('ress/dist/ress.min.css') layer(reset);
 
 /*
  * Tokens and the shared vocabulary of surfaces.
@@ -22,7 +22,9 @@
   --font-serif: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
   --font-sans: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
   @mixin getClampPx --gutter, 20, 48;
+
   --page: 1344px;
   --glass-edge: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(20 24 26 / 6%);
   --shadow-lift: 0 2px 4px rgb(20 24 26 / 10%), 0 14px 28px -10px rgb(30 60 70 / 40%);
@@ -34,20 +36,20 @@ html {
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  min-height: 100svh;
   display: flex;
   flex-direction: column;
+  min-height: 100svh;
 }
 
 /* The container the getContainerQuery* mixins measure: page layout follows its width. */
 main {
-  flex: 1;
   container-type: inline-size;
+  flex: 1;
 }
 
 /* ress leaves links as the browser draws them. */
@@ -58,8 +60,8 @@ a {
 
 img {
   display: block;
-  max-width: 100%;
   height: auto;
+  max-width: 100%;
 }
 
 button {
@@ -79,14 +81,14 @@ button {
 
 /* The background canvas. It keeps its place across navigations (transition:persist). */
 #fluid {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
   height: 100%;
+  inset: 0;
   opacity: 0;
-  transition: opacity 1.2s ease;
   pointer-events: none;
+  position: fixed;
+  transition: opacity 1.2s ease;
+  width: 100%;
+  z-index: -1;
 }
 
 #fluid.is-ready {
@@ -94,10 +96,10 @@ button {
 }
 
 .container {
-  width: 100%;
-  max-width: var(--page);
   margin-inline: auto;
+  max-width: var(--page);
   padding-inline: var(--gutter);
+  width: 100%;
 }
 
 .mono {
@@ -116,19 +118,19 @@ button {
 }
 
 .visually-hidden {
-  position: absolute;
-  width: 1px;
+  clip-path: inset(50%);
   height: 1px;
   overflow: hidden;
-  clip-path: inset(50%);
+  position: absolute;
   white-space: nowrap;
+  width: 1px;
 }
 
 /* ── glass that is read */
 .plate {
-  background: linear-gradient(135deg, rgb(255 255 255 / 80%), rgb(255 255 255 / 46%));
   -webkit-backdrop-filter: blur(24px) saturate(1.5);
   backdrop-filter: blur(24px) saturate(1.5);
+  background: linear-gradient(135deg, rgb(255 255 255 / 80%), rgb(255 255 255 / 46%));
   border: 1px solid rgb(255 255 255 / 95%);
   border-radius: 16px;
   box-shadow: var(--glass-edge);
@@ -140,9 +142,9 @@ button {
 
 /* ── glass that is pressed */
 .lift {
-  background: linear-gradient(135deg, rgb(255 255 255 / 92%), rgb(255 255 255 / 68%));
   -webkit-backdrop-filter: blur(24px) saturate(1.5);
   backdrop-filter: blur(24px) saturate(1.5);
+  background: linear-gradient(135deg, rgb(255 255 255 / 92%), rgb(255 255 255 / 68%));
   border: 1px solid rgb(255 255 255 / 95%);
   box-shadow:
     inset 0 1px 0 #fff,
@@ -167,38 +169,38 @@ button {
 }
 
 .button {
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 14px;
   gap: 10px;
+  justify-content: center;
+  letter-spacing: 0.08em;
   min-height: 48px;
   padding: 0 24px;
-  border-radius: 999px;
-  font-size: 14px;
-  letter-spacing: 0.08em;
   white-space: nowrap;
 }
 
 .button--primary {
-  min-height: 56px;
-  padding: 0 30px;
-  font-size: 15px;
-  letter-spacing: 0.1em;
   background: linear-gradient(135deg, #fff, rgb(255 255 255 / 86%));
   border-color: #fff;
   box-shadow:
     inset 0 1px 0 #fff,
     var(--shadow-lift-hover);
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  min-height: 56px;
+  padding: 0 30px;
 }
 
 .chip {
-  display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0 18px;
   border-radius: 999px;
+  display: inline-flex;
   font-family: var(--font-mono);
   font-size: 13px;
+  min-height: 44px;
+  padding: 0 18px;
 }
 
 .chip[aria-pressed='true'],
@@ -206,23 +208,23 @@ button {
   background: rgb(255 255 255 / 45%);
   border-color: rgb(20 24 26 / 22%);
   box-shadow: inset 0 2px 5px rgb(20 24 26 / 24%);
-  transform: none;
   font-weight: 500;
+  transform: none;
 }
 
 .arrow {
-  flex: none;
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
   background: rgb(255 255 255 / 90%);
   border: 1px solid rgb(255 255 255 / 95%);
+  border-radius: 50%;
   box-shadow:
     inset 0 1px 0 #fff,
     var(--shadow-lift);
+  display: inline-flex;
+  flex: none;
+  height: 44px;
+  justify-content: center;
+  width: 44px;
 }
 
 @media (--media-reduced-motion) {

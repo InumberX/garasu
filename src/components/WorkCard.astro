@@ -39,19 +39,19 @@ const { data } = work
 
 <style>
   .card {
+    border-radius: 16px;
     display: flex;
     flex-direction: column;
     gap: 16px;
     padding: 12px 12px 20px;
-    border-radius: 16px;
   }
 
   .card :global(img) {
-    width: 100%;
     aspect-ratio: 4 / 3;
+    border-radius: 8px;
     object-fit: cover;
     object-position: 66% 50%;
-    border-radius: 8px;
+    width: 100%;
   }
 
   .label {
@@ -62,10 +62,10 @@ const { data } = work
   }
 
   .row {
-    display: flex;
-    justify-content: space-between;
     align-items: center;
+    display: flex;
     gap: 16px;
+    justify-content: space-between;
   }
 
   .title {

@@ -15,10 +15,12 @@ npm run preview  # ビルド結果を配信する（zip のリンクはここで
 npm run typecheck   # astro check（型と .astro の検査）
 npm run format      # oxfmt --check（src・scripts・tests の js / mjs / ts）
 npm run format-fix
+npm run stylelint   # stylelint（src の css と .astro の <style>）
+npm run stylelint-fix
 npm run lint        # oxlint、警告もエラー扱い
 npm run lint-fix
 npm test            # node --test（tests/）。workers/ の TypeScript は Node が型を外して読む
-npm run pre-commit  # typecheck -> format-fix -> lint-fix
+npm run pre-commit  # typecheck -> format-fix -> lint-fix -> stylelint-fix
 npm run bundle      # wrangler deploy --dry-run --env=production
 npm run deploy-development  # NO_INDEX=true でビルドして dev-garasu へ
 npm run deploy-production   # ビルドして garasu へ
@@ -129,6 +131,8 @@ scripts/build-downloads.mjs
 
 - **幅で変わる大きさは `clamp()` を手で書かず、`getClampPx` / `getClampRem` を使う。** 値が 2 つある指定は分けて書く（`padding-block-start` と `padding-block-end`）。
 - **ページの中のレイアウトを幅で切り替えるときは、メディアクエリではなくコンテナクエリを使う**（yorozu と同じ）。`<main>` が `container-type: inline-size` を持つ。メディアクエリを使うのは、上の名前付きの条件（幅ではない特性と、トップのメインビジュアルの縦横比）だけ。
+- **stylelint**（`.stylelintrc.json`）が `src` の `.css` と、`.astro` の `<style>`（`postcss-html` で読む）を見る。設定は sugidama のものが元で、`stylelint-config-standard` に、プロパティのアルファベット順（`stylelint-order`）を足している。garasu で足したのは、`@mixin` と `@custom-media` を知らない at-rule として扱わないこと、Astro の `:global()` を許すこと、クラス名を kebab-case（`--modifier` 付きも可）にすること。`-webkit-backdrop-filter` を書くので `property-no-vendor-prefix` は切ってある。
+- 同じセレクターを 2 回書けない（`no-duplicate-selectors`）ので、コンテナクエリの mixin は、そのセレクターの最初のブロックの中に書く。
 - mixin が作る宣言には、mixin の `source` を付けている。無いと Vite がビルドのたびに警告を出す。
 - **対応ブラウザは `package.json` の `browserslist`。** Chrome・Edge・Firefox・Android の Chrome は最新 1 版（after_works と同じ）、Safari と iOS は 17 以上。Safari だけ広いのは、すりガラスの `backdrop-filter` が Safari 17 では `-webkit-` 付きでしか効かないため。
 - `astro.config.mjs` がその一覧から各ブラウザの最も古い版を取り出し、Vite の `build.cssTarget` に渡す。これが無いと、圧縮のときに `-webkit-backdrop-filter` が落ちる（実際に落ちていた）。`css.lightningcss.targets` は圧縮には使われないので、そちらでは効かない。
@@ -158,7 +162,7 @@ scripts/build-downloads.mjs
 
 | ワークフロー | きっかけ | 内容 |
 |---|---|---|
-| `push.yml` | すべてのブランチへの push | `setup` -> (`lint` / `test`) -> `build`。`lint` は format、lint、typecheck の順。`build` はビルドのあと、両環境で `wrangler deploy --dry-run` |
+| `push.yml` | すべてのブランチへの push | `setup` -> (`lint` / `test`) -> `build`。`lint` は format、stylelint、lint、typecheck の順。`build` はビルドのあと、両環境で `wrangler deploy --dry-run` |
 | `deploy.yml` | `develop` / `main` への push | `lint` / `test` -> `npm run deploy-development` / `deploy-production` |
 | `automation-release-pr.yml` | `develop` への push | `develop` -> `main` のリリース PR を作り、未リリースの PR を本文に並べる |
 | `automation-release-note.yml` | `main` への push | `v{YYYY.MM.DD}-{n}` のタグを切り、リリース PR の本文をリリースノートにする |

@@ -103,17 +103,19 @@ const works = await getWorks()
   .page {
     display: flex;
     flex-direction: column;
+
     @mixin getClampPx gap, 28, 40;
     @mixin getClampPx padding-block-start, 48, 72;
+
     padding-block-end: 96px;
   }
 
   .head {
+    align-items: flex-end;
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-end;
     gap: 16px 24px;
+    justify-content: space-between;
   }
 
   .heading {
@@ -128,8 +130,9 @@ const works = await getWorks()
 
   h1 {
     @mixin getClampRem font-size, 44, 64;
-    line-height: 1.1;
+
     letter-spacing: 0.08em;
+    line-height: 1.1;
   }
 
   .count {
@@ -137,9 +140,9 @@ const works = await getWorks()
   }
 
   .filter {
+    align-items: center;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     gap: 12px;
   }
 
@@ -150,13 +153,14 @@ const works = await getWorks()
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+
     @mixin getClampPx gap, 20, 32;
   }
 
   .empty {
+    color: var(--ink-soft);
     font-size: 15px;
     line-height: 2;
-    color: var(--ink-soft);
   }
 
   .more {

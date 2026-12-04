@@ -19,16 +19,17 @@ const onWorks = pathname === '/works' || pathname.startsWith('/works/')
   }
 
   header {
-    display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 16px;
-    min-height: 56px;
-    padding-block: 0;
-    @mixin getClampPx padding-inline, 16, 24;
+    display: flex;
     font-family: var(--font-mono);
     font-size: 13px;
+    gap: 16px;
+    justify-content: space-between;
     letter-spacing: 0.12em;
+    min-height: 56px;
+    padding-block: 0;
+
+    @mixin getClampPx padding-inline, 16, 24;
   }
 
   .mark {
@@ -38,13 +39,14 @@ const onWorks = pathname === '/works' || pathname.startsWith('/works/')
 
   nav {
     display: flex;
+
     @mixin getClampPx gap, 8, 24;
   }
 
   nav a,
   .mark {
-    display: inline-flex;
     align-items: center;
+    display: inline-flex;
     min-height: 44px;
     padding: 0 4px;
   }
