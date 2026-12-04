@@ -3,13 +3,35 @@
   // The top level is what a bare `wrangler deploy` would use, so it is not named after a deployed Worker.
   "name": "garasu-local",
   "compatibility_date": "2026-12-01",
+  "main": "./workers/app.ts",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "html_handling": "drop-trailing-slash",
-    "not_found_handling": "404-page"
+    // ASSETS answers a plain 404 for what it does not have; the Worker (workers/handler.ts)
+    // turns that into the site's 404 page for page navigations.
+    "not_found_handling": "none"
+  },
+  "observability": {
+    "enabled": true
   },
   "env": {
-    "development": { "name": "dev-garasu" },
-    "production": { "name": "garasu" }
+    "development": {
+      "name": "dev-garasu",
+      // An environment's `assets` replaces the top level's whole, so everything is repeated.
+      "assets": {
+        "directory": "./dist",
+        "binding": "ASSETS",
+        "html_handling": "drop-trailing-slash",
+        "not_found_handling": "none",
+        // Every request goes through the Worker first, so the Basic-auth gate also covers
+        // the static files. Staging only: production has no gate, and serves matching
+        // files from the edge without running the Worker.
+        "run_worker_first": true
+      }
+    },
+    "production": {
+      "name": "garasu"
+    }
   }
 }

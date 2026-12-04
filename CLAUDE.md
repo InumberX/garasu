@@ -17,7 +17,7 @@ npm run format      # oxfmt --check（src・scripts・tests の js / mjs / ts）
 npm run format-fix
 npm run lint        # oxlint、警告もエラー扱い
 npm run lint-fix
-npm test            # node --test（tests/）
+npm test            # node --test（tests/）。workers/ の TypeScript は Node が型を外して読む
 npm run pre-commit  # typecheck -> format-fix -> lint-fix
 npm run bundle      # wrangler deploy --dry-run --env=production
 npm run deploy-development  # NO_INDEX=true でビルドして dev-garasu へ
@@ -30,7 +30,7 @@ oxfmt と oxlint の設定は sugidama のものが元（セミコロンなし�
 
 ## 構成
 
-- **Astro の静的出力**を Cloudflare Workers の静的アセットで配信する（`wrangler.jsonc`、Worker のスクリプトはない）。サーバー処理も CMS もない。
+- **Astro の静的出力**を Cloudflare Workers の静的アセットで配信する。Worker（`workers/`）は Basic 認証と 404 だけを受け持つ。サーバー処理も CMS もない。
 - **作品はフレームワークを使わない JavaScript**。サイトの枠（一覧、記事）は Astro が HTML にする。
 - 言語は日本語だけ。英語は未対応。
 
@@ -45,6 +45,7 @@ src/
   pages/             index（トップ）、works/index（一覧）、works/[slug]/index（記事）、works/[slug]/play（作品の全画面）
   layouts/Layout.astro
   styles/global.css  トークンと、板・ボタンの共通の見た目
+workers/             Worker の入口（app.ts）と、Basic 認証・404 の処理（handler.ts）
 scripts/build-downloads.mjs
 ```
 
@@ -101,7 +102,21 @@ scripts/build-downloads.mjs
 
 - `develop` が既定のブランチ。作業ブランチから `develop` へプルリクエストを出す（squash）。`main` は公開用で、`develop` からのプルリクエストで更新する（merge）。
 - `wrangler.jsonc` には `development`（`dev-garasu`）と `production`（`garasu`）の環境があり、トップレベルは `garasu-local`（`--env` なしの deploy が本番に当たらないようにするため）。
-- ステージングは `NO_INDEX=true` でビルドし、全ページに `noindex, nofollow` を付ける（`Layout.astro`）。Basic 認証はない。
+- ステージングは `NO_INDEX=true` でビルドし、全ページに `noindex, nofollow` を付ける（`Layout.astro`）。
+
+### Worker（Basic 認証と 404）
+
+`workers/app.ts` が入口で、中身は `workers/handler.ts`。`@inumberx/cloudflare-workers-basic-auth` の `createWorkerFetch` を使い、yorozu・sugidama・after_works と同じ順で処理する。
+
+1. **Basic 認証。** シークレット `BASIC_AUTH_USER` と `BASIC_AUTH_PASS` の両方があるときだけ有効。片方だけだと 503 で閉じる。設定するのはステージングだけ（`wrangler secret put BASIC_AUTH_USER --env=development`）。
+2. **静的ファイル。** GET / HEAD は `ASSETS` へ回す。
+3. **404。** `ASSETS` に無いものを受ける。ページの遷移（Accept に `text/html`）にはサイトの 404 ページを 404 で返し、それ以外（画像、スクリプト、古い zip のリンク）にはプレーンな 404 を返す。`/404` を直接開いても 404 にする。
+
+- `assets.run_worker_first` はステージングだけ `true`。静的ファイルも認証の内側に入る。本番は一致するファイルを Worker を通さずに配信するので、**本番にシークレットを設定してもページしか守られない**。本番も守るなら `run_worker_first` を本番にも付ける。
+- 環境の `assets` はトップレベルを丸ごと置き換えるので、ステージングは `directory` などを繰り返して書く。
+- `not_found_handling` は `"none"`。`"404-page"` にすると `ASSETS` が 404 ページを返し、Worker の 3. を通らない。
+- `WorkerEnv`（`workers/handler.ts`）は手で保つ。バインディングやシークレットを足したら、ここにも足す。
+- 手元で認証を試すときは `.dev.vars.example` を `.dev.vars` に写して値を入れ、`npm run build` のあと `npx wrangler dev --env=development`。
 
 ワークフローは sugidama・yorozu・after_works と同じ並び。
 
