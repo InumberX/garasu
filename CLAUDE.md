@@ -1,0 +1,99 @@
+# garasu
+
+ブラウザの中でその場で描かれる 3DCG とシェーダー作品の展示サイト。名前は「硝子」。
+
+- 公開 URL（予定）: `garasu.afterworks.jp`（afterworks のサブドメイン）
+- 姉妹プロジェクト: yorozu、sugidama
+- リポジトリは公開、ライセンスは MIT。作品のソースも配布する。
+
+## コマンド
+
+```sh
+npm run dev      # astro dev
+npm run build    # astro build のあと、作品ごとの zip を dist/downloads/ に作る
+npm run preview  # ビルド結果を配信する（zip のリンクはここで確認する。dev では 404）
+npm run check    # astro check（型と .astro の検査）
+npm test         # node --test（tests/）
+```
+
+Node は `.node-version`（22.23.5）。Astro 7 は 22.23.4 以上を要求する。
+
+## 構成
+
+- **Astro の静的出力**を Cloudflare Workers の静的アセットで配信する（`wrangler.jsonc`、Worker のスクリプトはない）。サーバー処理も CMS もない。
+- **作品はフレームワークを使わない JavaScript**。サイトの枠（一覧、記事）は Astro が HTML にする。
+- 言語は日本語だけ。英語は未対応。
+
+```
+src/
+  works/<id>/        1 作品 = 1 ディレクトリ。ディレクトリ名が URL になる
+    index.md         作品の情報（src/content.config.ts のスキーマ）と概要の本文
+    main.js          作品の入口。mount(canvas) を export する
+    thumb.jpg        一覧と記事の静止画
+  fluid/             サイトの背景（白地のガラスの造形）
+  data/tags.ts       タグの語彙
+  pages/             index（トップ）、works/index（一覧）、works/[slug]/index（記事）、works/[slug]/play（作品の全画面）
+  layouts/Layout.astro
+  styles/global.css  トークンと、板・ボタンの共通の見た目
+scripts/build-downloads.mjs
+```
+
+## 作品を足す
+
+`src/works/<id>/` を作り、`index.md`・`main.js`・`thumb.jpg` を置く。一覧・記事・全画面ページ・zip は自動で増える。
+
+- `main.js` は `export const mount = (canvas, options) => ({ dispose }) | null` を持つ。canvas は親要素の大きさに合わせて描く。WebGL2 が使えないときは `null` を返す。
+- 作品はそのディレクトリだけで完結させる（サイトのコードを import しない）。zip にして配るため。
+- 番号（No.001）は公開日の古い順に自動で振る。
+- タグは `src/data/tags.ts` の語彙から選ぶ。語彙にない値はビルドが失敗する。新しいタグは先に語彙へ足す。
+- ソースを配れない作品は `source: false` にする。zip も「ソースを見る」も出ない。
+- 他人のコードを使ったら `THIRD_PARTY_NOTICES.md` に著作権表記を足す（zip に同梱される）。
+
+## ページの役割
+
+| ページ | 役割 |
+|---|---|
+| `/` | 流体のメインビジュアル、新しい作品 3 点、一覧へのボタン |
+| `/works` | 全作品。タグで絞り込む |
+| `/works/<id>` | 記事。静止画、概要、技法、操作、仕様、前後の作品 |
+| `/works/<id>/play` | 作品そのもの。記事から新しいタブで開く。`noindex`、canonical は記事 |
+
+- 記事ページは作品の WebGL を読み込まない。作品のコードと three.js は `/play` を開いたときだけ読まれる。
+- 絞り込みはタグだけ。複数選べて、選んだタグを**すべて**持つ作品が残る。状態は URL に持つ（`/works?tag=glass&tag=particles`）。ロジックは `src/utils/tag-filter.js`（DOM に触らない。`tests/tag-filter.test.js`）。
+- ページネーションはない。全件を出し、`PAGE_SIZE`（24）を超えた分は「さらに表示」で足す。
+
+## 背景の流体
+
+`src/fluid/fluid.js` の `createFluid(canvas)`。`Layout.astro` の `<canvas id="fluid" transition:persist>` に描く。
+
+- **ページ遷移をまたいで残す。** `<ClientRouter />` が中身だけを差し替え、`transition:persist` の canvas はそのまま引き継がれる。WebGL の状態もアニメーションも途切れない。
+- 見た目は 2 つあり、その間を補間する。`hero`（トップ。造形が横長の画面では右、縦長では上に寄る）と `ambient`（それ以外。拡大して中央に置き、淡くする）。ページは `<main data-fluid>` で選ぶ（`Layout` の `fluid` プロパティ）。トップではスクロール量でも `ambient` へ寄る。
+- three.js は、ページの表示が終わってから動的 import で読む。
+- **ルーターはモジュールスクリプトを再実行しない。** ページ固有の初期化は `astro:page-load` に掛ける（`pages/works/index.astro` の絞り込みが例）。流体の見た目の切り替えは `astro:after-swap`。
+- `prefers-reduced-motion` では時間を進めず、大きさか見た目が変わったときだけ描く。`ambient` では解像度を落とし、1 フレームおきに描く。フレームが間に合わないときは解像度を段階的に下げる。
+
+## デザイン
+
+- **デザインの正は claude.ai のアーティファクト「garasu — デザイン案の比較」の C 案（白い硝子）。** PC 幅とスマホ幅のそれぞれに、トップ・作品一覧・記事・全画面の 4 枚がある。
+- 白ベース。書体は題名に明朝（Shippori Mincho）、番号と技法に等幅（IBM Plex Mono）、本文にゴシック（Zen Kaku Gothic New）。`@fontsource` から自前で配信する。
+- **読むものと押せるものを、形と影で分ける（色では分けない）。**
+
+  | 種類 | 見た目 | クラス |
+  |---|---|---|
+  | 読むもの | 四角いすりガラスの板。落ち影なし | `.plate`（本文は `.plate--text`） |
+  | 押せるもの | 落ち影があり浮いている。ホバーで上がり、押すと沈む | `.lift`（`.button`、`.chip`、カード） |
+  | 主要なボタン | より白く、影が大きい | `.button--primary` |
+  | 選択中のタグ | 影が消えて沈んでいる | `.chip[aria-pressed='true']` |
+
+- 押せるものの高さは 44px 以上。
+
+## ブランチと公開
+
+- `develop` が既定のブランチ。作業ブランチから `develop` へプルリクエストを出す（squash）。`main` は公開用で、`develop` からのプルリクエストで更新する（merge）。
+- デプロイは未設定。`wrangler.jsonc` には `development`（`dev-garasu`）と `production`（`garasu`）の環境があり、トップレベルは `garasu-local`（`--env` なしの deploy が本番に当たらないようにするため）。
+- CI は `.github/workflows/push.yml`（`lint` = astro check、`test`、`build`）。
+
+## 規約
+
+- ファイル名・ディレクトリ名は英語 / ローマ字の kebab-case（Astro のコンポーネントとレイアウトは PascalCase）。UI の文言とドキュメントは日本語。
+- セミコロンなし、シングルクォート（yorozu・sugidama と同じ）。

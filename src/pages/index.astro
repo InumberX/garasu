@@ -1,0 +1,116 @@
+---
+import WorkCard from '../components/WorkCard.astro'
+import Layout from '../layouts/Layout.astro'
+import { getWorks } from '../utils/works'
+
+const LATEST_COUNT = 3
+const works = await getWorks()
+const latest = works.slice(0, LATEST_COUNT)
+---
+
+<Layout fluid="hero">
+  <section class="hero container">
+    <div class="copy">
+      <p class="mono muted eyebrow">3DCG / Shader works</p>
+      <h1 class="serif">硝子</h1>
+      <p class="lead">
+        光を通し、曲げ、色に分ける。garasu は、ブラウザの中でその場で描かれる 3DCG とシェーダー作品の展示室です。
+      </p>
+      <a class="button button--primary lift" href="#latest">作品を見る <span aria-hidden="true">↓</span></a>
+    </div>
+  </section>
+
+  <section id="latest" class="latest container">
+    <div class="head">
+      <div class="heading">
+        <h2 class="serif">新しい作品</h2>
+        <span class="mono muted">Latest</span>
+      </div>
+      <a class="button lift" href="/works">すべての作品を見る <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="grid">
+      {latest.map((work) => <WorkCard work={work} />)}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* The glass sits on the right on wide screens and at the top on tall ones (src/fluid/fluid.js),
+     so the copy keeps to the left, or starts below it. */
+  .hero {
+    display: flex;
+    align-items: center;
+    min-height: min(820px, calc(100svh - 80px));
+    padding-block: 48px;
+  }
+
+  .copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 28px;
+    max-width: 520px;
+  }
+
+  .eyebrow {
+    letter-spacing: 0.2em;
+  }
+
+  h1 {
+    font-size: clamp(80px, 10vw, 136px);
+    line-height: 1;
+    letter-spacing: 0.12em;
+  }
+
+  .lead {
+    max-width: 440px;
+    font-size: 15px;
+    line-height: 2;
+    color: var(--ink-soft);
+  }
+
+  @media (max-aspect-ratio: 115 / 100) {
+    .hero {
+      align-items: flex-end;
+      min-height: calc(100svh - 80px);
+      padding-top: 44svh;
+    }
+
+    .copy {
+      gap: 20px;
+    }
+  }
+
+  .latest {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding-block: 64px 96px;
+    scroll-margin-top: 16px;
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .heading {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+  }
+
+  h2 {
+    font-size: clamp(30px, 3vw, 36px);
+    letter-spacing: 0.08em;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: clamp(20px, 2.4vw, 32px);
+  }
+</style>

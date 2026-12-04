@@ -1,0 +1,377 @@
+---
+import { Image, getImage } from 'astro:assets'
+import { render } from 'astro:content'
+
+import { TAGS } from '../../../data/tags'
+import Layout from '../../../layouts/Layout.astro'
+import { downloadUrl, formatDate, getWorks, sourceUrl, type Work } from '../../../utils/works'
+
+export const getStaticPaths = async () => {
+  const works = await getWorks()
+  // getWorks() is newest first, so the previous (older) work is the next item in the list.
+  return works.map((work, index) => ({
+    params: { slug: work.id },
+    props: { work, older: works[index + 1], newer: works[index - 1] },
+  }))
+}
+
+interface Props {
+  work: Work
+  older?: Work
+  newer?: Work
+}
+
+const { work, older, newer } = Astro.props
+const { data } = work
+const { Content } = await render(work)
+const date = formatDate(data.publishedAt)
+const ogImage = await getImage({ src: data.thumb, width: 1200, format: 'jpg' })
+const playUrl = `/works/${work.id}/play`
+---
+
+<Layout title={data.title} description={data.summary} image={ogImage.src}>
+  <article class="container">
+    <div class="top">
+      <nav class="mono muted" aria-label="パンくず"><a href="/works">Works</a> / No.{work.number}</nav>
+      <h1 class="serif">{data.title}</h1>
+      <p class="summary">{data.summary}</p>
+      <div class="meta mono">
+        <time class="muted" datetime={date}>{date}</time>
+        {data.tags.map((tag) => <a class="chip lift" href={`/works?tag=${tag}`}>{TAGS[tag].label}</a>)}
+      </div>
+    </div>
+
+    <div class="stage">
+      <a class="frame lift" href={playUrl} target="_blank" rel="noopener" aria-label={`${data.title} を新しいタブで開く`}>
+        <Image
+          src={data.thumb}
+          alt={data.thumbAlt}
+          widths={[640, 1200, 2000]}
+          sizes="(min-width: 1104px) 1008px, 92vw"
+          loading="eager"
+        />
+        <span class="button button--primary lift open">
+          作品を開く
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3L7 9"></path></svg>
+        </span>
+      </a>
+      <div class="actions">
+        <p class="note">新しいタブで全画面表示します。WebGL2 に対応したブラウザが必要です。</p>
+        {
+          data.source && (
+            <div class="buttons">
+              <a class="button lift" href={sourceUrl(work.id)}>
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5.5 4L1.5 8l4 4M10.5 4l4 4-4 4" /></svg>
+                ソースを見る
+              </a>
+              <a class="button lift" href={downloadUrl(work.id)} download data-astro-reload>
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M4.5 7L8 10.5 11.5 7M2.5 13.5h11" /></svg>
+                一式をダウンロード（zip）
+              </a>
+            </div>
+          )
+        }
+      </div>
+    </div>
+
+    <section class="plate plate--text prose">
+      <h2 class="serif">概要</h2>
+      <Content />
+    </section>
+
+    <section class="techniques">
+      <h2 class="serif">技法</h2>
+      <div class="cards">
+        {
+          data.techniques.map((technique) => (
+            <div class="plate technique">
+              <span class="mono muted">{technique.id}</span>
+              <h3>{technique.name}</h3>
+              <p>{technique.description}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="plate plate--text prose">
+      <h2 class="serif">操作</h2>
+      <p class="pointer">{data.controls.pointer}</p>
+      <p class="touch">{data.controls.touch}</p>
+    </section>
+
+    <section class="plate plate--text prose">
+      <h2 class="serif">仕様</h2>
+      <dl class="mono">
+        {
+          data.specs.map((spec) => (
+            <>
+              <dt class="muted">{spec.label}</dt>
+              <dd>{spec.value}</dd>
+            </>
+          ))
+        }
+        {
+          data.source && (
+            <>
+              <dt class="muted">license</dt>
+              <dd>MIT</dd>
+            </>
+          )
+        }
+      </dl>
+    </section>
+
+    <nav class="around" aria-label="前後の作品">
+      {
+        newer ? (
+          <a class="lift neighbour next" href={`/works/${newer.id}`}>
+            <span class="mono muted">次の作品 →</span>
+            <span class="serif name">{newer.data.title}</span>
+          </a>
+        ) : (
+          <span class="neighbour none next">
+            <span class="mono">次の作品 →</span>
+            <span>これが最新の作品です</span>
+          </span>
+        )
+      }
+      {
+        older ? (
+          <a class="lift neighbour" href={`/works/${older.id}`}>
+            <span class="mono muted">← 前の作品</span>
+            <span class="serif name">{older.data.title}</span>
+          </a>
+        ) : (
+          <span class="neighbour none">
+            <span class="mono">← 前の作品</span>
+            <span>これが最初の作品です</span>
+          </span>
+        )
+      }
+    </nav>
+  </article>
+</Layout>
+
+<style>
+  article {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(40px, 5vw, 72px);
+    max-width: 1104px;
+    padding-block: clamp(40px, 6vw, 72px) 96px;
+  }
+
+  .top {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(16px, 1.6vw, 20px);
+  }
+
+  .top nav {
+    letter-spacing: 0.08em;
+  }
+
+  .top nav a {
+    display: inline-block;
+    padding-block: 12px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  h1 {
+    font-size: clamp(52px, 6.4vw, 80px);
+    line-height: 1.1;
+    letter-spacing: 0.06em;
+  }
+
+  .summary {
+    max-width: 720px;
+    font-size: clamp(16px, 1.4vw, 18px);
+    line-height: 2;
+    color: #1f2624;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .meta time {
+    padding-right: 8px;
+  }
+
+  .stage {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(16px, 2vw, 24px);
+  }
+
+  .frame {
+    position: relative;
+    display: block;
+    padding: clamp(8px, 1vw, 12px);
+    border-radius: 20px;
+  }
+
+  .frame :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: 62% 50%;
+    border-radius: 10px;
+  }
+
+  .open {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .note {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--muted);
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  h2 {
+    font-size: clamp(24px, 2.4vw, 28px);
+    letter-spacing: 0.08em;
+  }
+
+  .prose {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(18px, 2vw, 24px);
+    max-width: 720px;
+    padding: clamp(24px, 3.4vw, 40px);
+  }
+
+  .prose :global(p) {
+    font-size: clamp(15px, 1.3vw, 16px);
+    line-height: 2.1;
+    color: #1f2624;
+  }
+
+  /* The instructions are worded for the input the device has. */
+  .touch {
+    display: none;
+  }
+
+  @media (hover: none) {
+    .pointer {
+      display: none;
+    }
+
+    .touch {
+      display: block;
+    }
+  }
+
+  .techniques {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(16px, 2vw, 24px);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+    gap: clamp(16px, 2vw, 24px);
+  }
+
+  .technique {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: clamp(20px, 2vw, 24px);
+  }
+
+  h3 {
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .technique p {
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--ink-soft);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: minmax(96px, 140px) minmax(0, 1fr);
+    row-gap: 16px;
+    padding-block: 24px;
+    border-block: 1px solid #c9cecb;
+    font-size: 14px;
+    letter-spacing: 0;
+  }
+
+  .around {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: clamp(16px, 2vw, 24px);
+  }
+
+  .neighbour {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: clamp(20px, 2vw, 24px);
+    border-radius: 16px;
+    font-size: 14px;
+  }
+
+  .neighbour.next {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .neighbour.none {
+    border: 1px dashed #8c9491;
+    color: var(--muted);
+  }
+
+  .name {
+    font-size: 24px;
+    letter-spacing: 0.06em;
+  }
+
+  @media (min-width: 640px) {
+    /* Side by side, the older work is on the left and the newer on the right. */
+    .neighbour.next {
+      order: 2;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .frame :global(img) {
+      aspect-ratio: 4 / 3;
+      object-position: 66% 50%;
+    }
+
+    .buttons,
+    .buttons .button {
+      width: 100%;
+    }
+  }
+</style>

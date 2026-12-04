@@ -1,0 +1,62 @@
+---
+const { pathname } = Astro.url
+const onWorks = pathname === '/works' || pathname.startsWith('/works/')
+---
+
+<div class="container bar">
+  <header class="plate">
+    <a href="/" class="mark">garasu</a>
+    <nav aria-label="サイト">
+      <a href="/works" aria-current={onWorks ? 'page' : undefined}>Works</a>
+      <a href="#about">About</a>
+    </nav>
+  </header>
+</div>
+
+<style>
+  .bar {
+    padding-top: clamp(12px, 2vw, 24px);
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    min-height: 56px;
+    padding: 0 clamp(16px, 2vw, 24px);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+  }
+
+  .mark {
+    font-size: 16px;
+    letter-spacing: 0.3em;
+  }
+
+  nav {
+    display: flex;
+    gap: clamp(8px, 2vw, 24px);
+  }
+
+  nav a,
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 4px;
+  }
+
+  nav a[aria-current='page'] {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+
+  @media (hover: hover) {
+    nav a:hover {
+      text-decoration: underline;
+      text-underline-offset: 6px;
+    }
+  }
+</style>
