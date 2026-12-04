@@ -5,7 +5,14 @@ import browserslist from 'browserslist'
 // oldest version of each, in the form Vite's `build.cssTarget` takes (`safari17`, `ios17`, ...).
 // Without it the minifier assumes Vite's default baseline and drops what only older browsers
 // need: it removed `-webkit-backdrop-filter`, which Safari 17 needs for the frosted glass.
-const NAMES = { chrome: 'chrome', and_chr: 'chrome', edge: 'edge', firefox: 'firefox', safari: 'safari', ios_saf: 'ios' }
+const NAMES = {
+  chrome: 'chrome',
+  and_chr: 'chrome',
+  edge: 'edge',
+  firefox: 'firefox',
+  safari: 'safari',
+  ios_saf: 'ios',
+}
 
 const cssTarget = () => {
   const oldest = new Map()

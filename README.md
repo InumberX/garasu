@@ -16,7 +16,7 @@ npm run typecheck  # 型と .astro の検査
 npm run format     # 整形の確認（format-fix で直す）
 npm run stylelint  # CSS の検査（stylelint-fix で直す）
 npm run lint
-npm test
+npm test           # Vitest（1 回だけ走らせるときは npm test -- --run）
 ```
 
 Node は `.node-version` の版（26.13.0）を使う。

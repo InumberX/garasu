@@ -13,13 +13,13 @@ npm run dev      # astro dev
 npm run build    # astro build のあと、作品ごとの zip を dist/downloads/ に作る
 npm run preview  # ビルド結果を配信する（zip のリンクはここで確認する。dev では 404）
 npm run typecheck   # astro check（型と .astro の検査）
-npm run format      # oxfmt --check（src・scripts・tests の js / mjs / ts）
+npm run format      # oxfmt --check（src・scripts・tests・workers と、直下の設定ファイルの js / mjs / ts）
 npm run format-fix
 npm run stylelint   # stylelint（src の css と .astro の <style>）
 npm run stylelint-fix
 npm run lint        # oxlint、警告もエラー扱い
 npm run lint-fix
-npm test            # node --test（tests/）。workers/ の TypeScript は Node が型を外して読む
+npm test            # vitest（監視モード）。1 回だけ走らせるときは npm test -- --run
 npm run pre-commit  # typecheck -> format-fix -> lint-fix -> stylelint-fix
 npm run bundle      # wrangler deploy --dry-run --env=production
 npm run deploy-development  # NO_INDEX=true でビルドして dev-garasu へ
@@ -51,6 +51,12 @@ workers/             Worker の入口（app.ts）と、Basic 認証・404 の処
 scripts/build-downloads.mjs
 ```
 
+## テスト
+
+Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの場所を写して `<ファイル名>.test.ts` を置く（`src/utils/tag-filter.js` → `tests/utils/tag-filter.test.ts`、`workers/handler.ts` → `tests/workers/handler.test.ts`）。`describe` / `it` / `expect` は `vitest` から import する。
+
+`vitest.config.ts` は Astro の `getViteConfig` を通すので、テストからサイトと同じもの（`astro:` のモジュール、`.astro`）を import できる。環境は `node`。DOM が要るテストを足すときは、そのファイルの先頭に `// @vitest-environment jsdom` を書き、`jsdom` を入れる。
+
 ## 作品を足す
 
 `src/works/<id>/` を作り、`index.md`・`main.js`・`thumb.jpg` を置く。一覧・記事・全画面ページ・zip は自動で増える。
@@ -72,7 +78,7 @@ scripts/build-downloads.mjs
 | `/works/<id>/play` | 作品そのもの。記事から新しいタブで開く。`noindex`、canonical は記事 |
 
 - 記事ページは作品の WebGL を読み込まない。作品のコードと three.js は `/play` を開いたときだけ読まれる。
-- 絞り込みはタグだけ。複数選べて、選んだタグを**すべて**持つ作品が残る。状態は URL に持つ（`/works?tag=glass&tag=particles`）。ロジックは `src/utils/tag-filter.js`（DOM に触らない。`tests/tag-filter.test.js`）。
+- 絞り込みはタグだけ。複数選べて、選んだタグを**すべて**持つ作品が残る。状態は URL に持つ（`/works?tag=glass&tag=particles`）。ロジックは `src/utils/tag-filter.js`（DOM に触らない。`tests/utils/tag-filter.test.ts`）。
 - ページネーションはない。全件を出し、`PAGE_SIZE`（24）を超えた分は「さらに表示」で足す。
 
 ## 背景の流体

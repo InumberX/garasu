@@ -62,7 +62,7 @@ jobs:
             ${{ env.cache-version }}-${{ runner.os }}-npm-
 
       - run: npm ci
-      - run: npm run test
+      - run: npm run test -- --run
 
   deploy:
     needs: [lint, test]

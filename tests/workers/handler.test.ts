@@ -1,7 +1,6 @@
-import assert from 'node:assert/strict'
-import { describe, it } from 'node:test'
+import { describe, expect, it } from 'vitest'
 
-import { NOT_FOUND_PATH, createHandleWorkerRequest } from '../../workers/handler.ts'
+import { NOT_FOUND_PATH, createHandleWorkerRequest, type WorkerEnv } from '../../workers/handler.ts'
 
 const NOT_FOUND_HTML = '<!doctype html><title>not found</title>'
 const NOT_FOUND_ETAG = '"not-found-etag"'
@@ -9,9 +8,9 @@ const HTML_ACCEPT = 'text/html,application/xhtml+xml,*/*;q=0.8'
 
 // An ASSETS that has /works and the 404 page, and answers 404 for the rest
 // (`not_found_handling: "none"`).
-const createEnv = (env = {}) => {
-  const requests = []
-  const fetch = async (request) => {
+const createEnv = (env: Partial<WorkerEnv> = {}) => {
+  const requests: Request[] = []
+  const fetch = async (request: Request) => {
     requests.push(request)
     const { pathname } = new URL(request.url)
     if (pathname === NOT_FOUND_PATH) {
@@ -32,33 +31,33 @@ const createEnv = (env = {}) => {
 }
 
 const handle = createHandleWorkerRequest()
-const page = (path, headers = {}) =>
+const page = (path: string, headers: Record<string, string> = {}) =>
   new Request(`https://garasu.test${path}`, { headers: { Accept: HTML_ACCEPT, ...headers } })
-const basic = (user, pass) => `Basic ${btoa(`${user}:${pass}`)}`
+const basic = (user: string, pass: string) => `Basic ${btoa(`${user}:${pass}`)}`
 
 describe('pages and files', () => {
   it('returns a page ASSETS has as it is', async () => {
     const { env } = createEnv()
     const response = await handle(page('/works'), env)
-    assert.equal(response.status, 200)
-    assert.equal(await response.text(), 'works page')
+    expect(response.status).toBe(200)
+    expect(await response.text()).toBe('works page')
   })
 
   it('answers an unknown page with the 404 page and a 404 status', async () => {
     const { env } = createEnv()
     const response = await handle(page('/nope'), env)
-    assert.equal(response.status, 404)
-    assert.match(response.headers.get('Content-Type'), /text\/html/)
-    assert.equal(await response.text(), NOT_FOUND_HTML)
+    expect(response.status).toBe(404)
+    expect(response.headers.get('Content-Type')).toMatch(/text\/html/)
+    expect(await response.text()).toBe(NOT_FOUND_HTML)
   })
 
   it('sends no validators with the 404 page, and still sends it to a conditional request', async () => {
     const { env } = createEnv()
     const first = await handle(page('/nope'), env)
-    assert.equal(first.headers.get('ETag'), null)
+    expect(first.headers.get('ETag')).toBe(null)
     const second = await handle(page('/nope', { 'If-None-Match': NOT_FOUND_ETAG }), env)
-    assert.equal(second.status, 404)
-    assert.equal(await second.text(), NOT_FOUND_HTML)
+    expect(second.status).toBe(404)
+    expect(await second.text()).toBe(NOT_FOUND_HTML)
   })
 
   it('answers a HEAD for an unknown page with a 404 and no body', async () => {
@@ -67,8 +66,8 @@ describe('pages and files', () => {
       new Request('https://garasu.test/nope', { method: 'HEAD', headers: { Accept: HTML_ACCEPT } }),
       env
     )
-    assert.equal(response.status, 404)
-    assert.equal(await response.text(), '')
+    expect(response.status).toBe(404)
+    expect(await response.text()).toBe('')
   })
 
   it('answers an unknown file with a plain 404, not a page', async () => {
@@ -77,16 +76,16 @@ describe('pages and files', () => {
       new Request('https://garasu.test/downloads/gone.zip', { headers: { Accept: '*/*' } }),
       env
     )
-    assert.equal(response.status, 404)
-    assert.equal(await response.text(), 'Not Found')
+    expect(response.status).toBe(404)
+    expect(await response.text()).toBe('Not Found')
   })
 
   for (const path of ['/404', '/404.html', '/404/']) {
     it(`treats the 404 page's own URL ${path} as missing`, async () => {
       const { env } = createEnv()
       const response = await handle(page(path), env)
-      assert.equal(response.status, 404)
-      assert.equal(await response.text(), NOT_FOUND_HTML)
+      expect(response.status).toBe(404)
+      expect(await response.text()).toBe(NOT_FOUND_HTML)
     })
   }
 })
@@ -96,38 +95,38 @@ describe('Basic auth', () => {
 
   it('is off when neither secret is set', async () => {
     const { env } = createEnv()
-    assert.equal((await handle(page('/works'), env)).status, 200)
+    expect((await handle(page('/works'), env)).status).toBe(200)
   })
 
   it('asks for credentials before anything reaches ASSETS', async () => {
     const { env, requests } = createEnv(secrets)
     const response = await handle(page('/works'), env)
-    assert.equal(response.status, 401)
-    assert.match(response.headers.get('WWW-Authenticate'), /Basic realm="garasu"/)
-    assert.equal(requests.length, 0)
+    expect(response.status).toBe(401)
+    expect(response.headers.get('WWW-Authenticate')).toMatch(/Basic realm="garasu"/)
+    expect(requests.length).toBe(0)
   })
 
   it('rejects wrong credentials', async () => {
     const { env } = createEnv(secrets)
     const response = await handle(page('/works', { Authorization: basic('user', 'nope') }), env)
-    assert.equal(response.status, 401)
+    expect(response.status).toBe(401)
   })
 
   it('lets the right credentials through, to pages and to the 404 page', async () => {
     const { env } = createEnv(secrets)
     const headers = { Authorization: basic('user', 'pass') }
-    assert.equal((await handle(page('/works', headers), env)).status, 200)
-    assert.equal((await handle(page('/nope', headers), env)).status, 404)
+    expect((await handle(page('/works', headers), env)).status).toBe(200)
+    expect((await handle(page('/nope', headers), env)).status).toBe(404)
   })
 
   it('covers the 404 page too', async () => {
     const { env } = createEnv(secrets)
-    assert.equal((await handle(page('/nope'), env)).status, 401)
-    assert.equal((await handle(page('/404'), env)).status, 401)
+    expect((await handle(page('/nope'), env)).status).toBe(401)
+    expect((await handle(page('/404'), env)).status).toBe(401)
   })
 
   it('fails closed when only one secret is set', async () => {
     const { env } = createEnv({ BASIC_AUTH_USER: 'user' })
-    assert.equal((await handle(page('/works'), env)).status, 503)
+    expect((await handle(page('/works'), env)).status).toBe(503)
   })
 })

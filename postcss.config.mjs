@@ -41,7 +41,10 @@ names.forEach((name, index) => {
   const next = BREAKPOINTS[names[index + 1]]
   const Name = capitalize(name)
   queryMixins[`getMediaQuery${Name}`] = block('media', `screen and (width >= ${size}px), print`)
-  queryMixins[`getMediaQueryReverse${Name}`] = block('media', `screen and (width < ${size}px), print`)
+  queryMixins[`getMediaQueryReverse${Name}`] = block(
+    'media',
+    `screen and (width < ${size}px), print`
+  )
   if (next) {
     queryMixins[`getMediaQueryBetween${Name}`] = block(
       'media',
@@ -78,14 +81,20 @@ const config = {
         getClampPx: (mixin, property, minSize, maxSize) => {
           const { changing, fixed } = fluid(Number(minSize), Number(maxSize))
           declare(mixin, [
-            [property, `clamp(${minSize}px, ${fixed.toFixed(2)}px + ${changing.toFixed(2)}vi, ${maxSize}px)`],
+            [
+              property,
+              `clamp(${minSize}px, ${fixed.toFixed(2)}px + ${changing.toFixed(2)}vi, ${maxSize}px)`,
+            ],
           ])
         },
         getClampRem: (mixin, property, minSize, maxSize) => {
           const { changing, fixed } = fluid(Number(minSize), Number(maxSize))
           const rem = (px) => `${(px / 16).toFixed(2)}rem`
           declare(mixin, [
-            [property, `clamp(${rem(minSize)}, ${rem(fixed)} + ${changing.toFixed(2)}vi, ${rem(maxSize)})`],
+            [
+              property,
+              `clamp(${rem(minSize)}, ${rem(fixed)} + ${changing.toFixed(2)}vi, ${rem(maxSize)})`,
+            ],
           ])
         },
         getLineClamp: (mixin, maxLine) => {
