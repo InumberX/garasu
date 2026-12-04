@@ -7,6 +7,7 @@
 //   @mixin getContainerQuerySm { ... }         width >= sm, of the nearest container (<main>)
 //   @mixin getContainerQueryReverseSm { ... }  width <  sm
 //   @mixin getMediaQuerySm { ... }             the same against the viewport; also Reverse / Between
+//   @media (--media-hover) { ... }             a named condition from src/styles/custom-media.css
 //
 // postcss-nested then unwraps the `&` rules the mixins produce (and allows nesting in general).
 // `@import` needs no plugin: Vite inlines it.
@@ -97,6 +98,11 @@ const config = {
         },
       },
     },
+    // Makes the @custom-media definitions known to every stylesheet, without an @import in each.
+    '@csstools/postcss-global-data': {
+      files: ['./src/styles/custom-media.css'],
+    },
+    'postcss-custom-media': {},
     'postcss-nested': {},
   },
 }

@@ -101,7 +101,7 @@ scripts/build-downloads.mjs
 
 ## CSS と対応ブラウザ
 
-- **PostCSS を使う**（`postcss.config.mjs`）。`postcss-mixins` で共通の mixin を持ち、`postcss-nested` がそれを展開する（ネストも書ける）。mixin の名前と計算は after_works の `postcss.config.mjs` と同じ。`.astro` の `<style>` にも `global.css` にも効く。`@import` の取り込みは Vite、圧縮は Vite の Lightning CSS、`<style>` のスコープは Astro が行う。
+- **PostCSS を使う**（`postcss.config.mjs`）。`postcss-mixins` で共通の mixin を持ち、`postcss-custom-media` で名前付きのメディア条件を持ち、`postcss-nested` が mixin を展開する（ネストも書ける）。mixin の名前と計算は after_works の `postcss.config.mjs` と同じ。`.astro` の `<style>` にも `global.css` にも効く。`@import` の取り込みは Vite、圧縮は Vite の Lightning CSS、`<style>` のスコープは Astro が行う。
 
   | mixin | 用途 |
   |---|---|
@@ -114,8 +114,21 @@ scripts/build-downloads.mjs
 
   ブレークポイントは xs 360、sm 576、md 768、lg 992、xl 1200、xxl 1400。
 
+- **幅ではないメディア条件は、名前で書く**（`@media (--media-hover) { … }`）。定義は `src/styles/custom-media.css` にあり、`@csstools/postcss-global-data` がすべてのスタイルに読み込ませるので、各ファイルでの `@import` は要らない。
+
+  | 名前 | 条件 |
+  |---|---|
+  | `--media-hover` | `(any-hover: hover)` |
+  | `--media-print` | `print` |
+  | `--media-not-scripting` | `(scripting: none)` |
+  | `--media-no-hover` | `(any-hover: none)`。タッチだけの端末 |
+  | `--media-reduced-motion` | `(prefers-reduced-motion: reduce)` |
+  | `--media-tall` | `(max-aspect-ratio: 115 / 100)`。背景の流体が上に寄るのと同じ縦横比（`src/fluid/fluid.js`）なので、変えるときは両方変える |
+
+  上の 3 つは after_works と同じ定義。
+
 - **幅で変わる大きさは `clamp()` を手で書かず、`getClampPx` / `getClampRem` を使う。** 値が 2 つある指定は分けて書く（`padding-block-start` と `padding-block-end`）。
-- **ページの中のレイアウトを幅で切り替えるときは、メディアクエリではなくコンテナクエリを使う**（yorozu と同じ）。`<main>` が `container-type: inline-size` を持つ。メディアクエリを使うのは、`hover`・`prefers-reduced-motion` のような幅ではない特性と、トップのメインビジュアルの縦横比（背景の流体が画面の縦横比で位置を変えるのに合わせる）だけ。
+- **ページの中のレイアウトを幅で切り替えるときは、メディアクエリではなくコンテナクエリを使う**（yorozu と同じ）。`<main>` が `container-type: inline-size` を持つ。メディアクエリを使うのは、上の名前付きの条件（幅ではない特性と、トップのメインビジュアルの縦横比）だけ。
 - mixin が作る宣言には、mixin の `source` を付けている。無いと Vite がビルドのたびに警告を出す。
 - **対応ブラウザは `package.json` の `browserslist`。** Chrome・Edge・Firefox・Android の Chrome は最新 1 版（after_works と同じ）、Safari と iOS は 17 以上。Safari だけ広いのは、すりガラスの `backdrop-filter` が Safari 17 では `-webkit-` 付きでしか効かないため。
 - `astro.config.mjs` がその一覧から各ブラウザの最も古い版を取り出し、Vite の `build.cssTarget` に渡す。これが無いと、圧縮のときに `-webkit-backdrop-filter` が落ちる（実際に落ちていた）。`css.lightningcss.targets` は圧縮には使われないので、そちらでは効かない。

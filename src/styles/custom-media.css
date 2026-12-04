@@ -1,0 +1,16 @@
+/*
+ * Named media conditions, for `@media (--media-hover) { … }`. PostCSS replaces the names at
+ * build time (postcss.config.mjs loads this file for every stylesheet), so nothing here reaches
+ * the browser. The first three are the ones after_works defines.
+ */
+@custom-media --media-hover (any-hover: hover);
+@custom-media --media-print print;
+@custom-media --media-not-scripting (scripting: none);
+
+/* No input can hover: a touch-only device. */
+@custom-media --media-no-hover (any-hover: none);
+@custom-media --media-reduced-motion (prefers-reduced-motion: reduce);
+
+/* The viewport is tall rather than wide. The background glass moves to the top at the same
+   ratio (src/fluid/fluid.js), so the two must change together. */
+@custom-media --media-tall (max-aspect-ratio: 115 / 100);
