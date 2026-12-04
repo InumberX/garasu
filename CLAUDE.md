@@ -30,6 +30,8 @@ npm run deploy-production   # ビルドして garasu へ
 
 Node は `.node-version`（26.13.0）、`package.json` は `>=26.0.0`。yorozu・sugidama・after_works と同じ。
 
+`.npmrc` は `min-release-age=1`（yorozu・sugidama・after_works と同じ）。公開から 1 日経っていない版は、npm が入れない。
+
 oxfmt と oxlint の設定は sugidama のものが元（セミコロンなし、シングルクォート、`printWidth` 100、import の並び）。`.astro` は oxfmt の対象外で、`astro check` が見る。
 
 ## 構成
