@@ -4,14 +4,22 @@
   "type": "module",
   "license": "MIT",
   "engines": {
-    "node": ">=22.23.4"
+    "node": ">=26.0.0"
   },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/build-downloads.mjs",
     "preview": "astro preview",
-    "check": "astro check",
-    "test": "node --test \"tests/**/*.test.js\""
+    "typecheck": "astro check",
+    "format": "oxfmt --check \"./{src,scripts,tests}/**/*.{js,mjs,ts}\"",
+    "format-fix": "oxfmt --write \"./{src,scripts,tests}/**/*.{js,mjs,ts}\"",
+    "lint": "oxlint . --max-warnings=0",
+    "lint-fix": "oxlint --fix .",
+    "test": "node --test \"tests/**/*.test.js\"",
+    "pre-commit": "npm run typecheck && npm run format-fix && npm run lint-fix",
+    "bundle": "wrangler deploy --dry-run --env=production",
+    "deploy-development": "NO_INDEX=true npm run build && wrangler deploy --env=development",
+    "deploy-production": "npm run build && wrangler deploy --env=production"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",
@@ -24,6 +32,8 @@
     "@astrojs/check": "^0.9.12",
     "esbuild": "^0.28.2",
     "fflate": "^0.8.3",
+    "oxfmt": "^0.75.0",
+    "oxlint": "^1.96.0",
     "typescript": "^6.0.3",
     "wrangler": "^4.171.0"
   }

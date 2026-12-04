@@ -8,7 +8,8 @@ export const REPOSITORY_URL = 'https://github.com/InumberX/garasu'
 export const getWorks = async (): Promise<Work[]> => {
   const entries = await getCollection('works', ({ data }) => !data.draft)
   const oldestFirst = entries.toSorted(
-    (a, b) => a.data.publishedAt.getTime() - b.data.publishedAt.getTime() || a.id.localeCompare(b.id)
+    (a, b) =>
+      a.data.publishedAt.getTime() - b.data.publishedAt.getTime() || a.id.localeCompare(b.id)
   )
   return oldestFirst
     .map((entry, index) => ({ ...entry, number: String(index + 1).padStart(3, '0') }))

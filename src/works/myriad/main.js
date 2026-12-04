@@ -87,7 +87,11 @@ export const mount = (canvas, options = {}) => {
 
   // ── backdrop
   const backdropMat = new ShaderMaterial({
-    uniforms: { ...shared, uCenter: { value: new Vector2(0.5, 0.5) }, uParallax: { value: new Vector2() } },
+    uniforms: {
+      ...shared,
+      uCenter: { value: new Vector2(0.5, 0.5) },
+      uParallax: { value: new Vector2() },
+    },
     vertexShader: S.FULLSCREEN_VERT,
     fragmentShader: S.BACKDROP_FRAG,
     depthTest: false,
@@ -100,7 +104,12 @@ export const mount = (canvas, options = {}) => {
 
   // ── glass
   const glassMat = new ShaderMaterial({
-    uniforms: { ...shared, tBack: { value: null }, uRes: { value: new Vector2(1, 1) }, uRefr: { value: 0.5 } },
+    uniforms: {
+      ...shared,
+      tBack: { value: null },
+      uRes: { value: new Vector2(1, 1) },
+      uRefr: { value: 0.5 },
+    },
     vertexShader: S.GLASS_VERT,
     fragmentShader: S.GLASS_FRAG,
   })
@@ -162,7 +171,12 @@ export const mount = (canvas, options = {}) => {
   scene.add(particles)
 
   // ── render targets
-  const rtOptions = { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false }
+  const rtOptions = {
+    type: HalfFloatType,
+    minFilter: LinearFilter,
+    magFilter: LinearFilter,
+    depthBuffer: false,
+  }
   const rtBack = new WebGLRenderTarget(1, 1, { ...rtOptions, depthBuffer: true })
   const rtMain = new WebGLRenderTarget(1, 1, { ...rtOptions, depthBuffer: true, samples: 4 })
   const down = Array.from({ length: BLOOM_LEVELS }, () => new WebGLRenderTarget(1, 1, rtOptions))

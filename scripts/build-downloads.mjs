@@ -1,3 +1,5 @@
+import { build } from 'esbuild'
+import { strToU8, zipSync } from 'fflate'
 // Writes dist/downloads/<work>.zip for every work whose source is distributed.
 //
 // Each zip holds the work's own files, a standalone index.html (the piece and three.js in one
@@ -5,9 +7,6 @@
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-
-import { build } from 'esbuild'
-import { strToU8, zipSync } from 'fflate'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const worksDir = join(root, 'src/works')
@@ -79,7 +78,11 @@ for (const id of readdirSync(worksDir)) {
     if (/\.(js|mjs|glsl|json)$/.test(name)) files[`src/${name}`] = readFileSync(join(dir, name))
   }
 
-  const zip = zipSync(Object.fromEntries(Object.entries(files).map(([name, data]) => [`${id}/${name}`, data])))
+  const zip = zipSync(
+    Object.fromEntries(Object.entries(files).map(([name, data]) => [`${id}/${name}`, data]))
+  )
   writeFileSync(join(outDir, `${id}.zip`), zip)
-  console.log(`downloads/${id}.zip ${(zip.length / 1024).toFixed(0)} KB (${Object.keys(files).length} files)`)
+  console.log(
+    `downloads/${id}.zip ${(zip.length / 1024).toFixed(0)} KB (${Object.keys(files).length} files)`
+  )
 }

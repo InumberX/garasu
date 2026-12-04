@@ -3,7 +3,8 @@
 /** Tags named in a query string (`?tag=a&tag=b`), keeping only known ones, without repeats. */
 export const parseTags = (search, known) => {
   const seen = new Set()
-  for (const tag of new URLSearchParams(search).getAll('tag')) if (known.includes(tag)) seen.add(tag)
+  for (const tag of new URLSearchParams(search).getAll('tag'))
+    if (known.includes(tag)) seen.add(tag)
   return known.filter((tag) => seen.has(tag))
 }
 

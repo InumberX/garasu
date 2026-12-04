@@ -12,11 +12,21 @@
 npm run dev      # astro dev
 npm run build    # astro build のあと、作品ごとの zip を dist/downloads/ に作る
 npm run preview  # ビルド結果を配信する（zip のリンクはここで確認する。dev では 404）
-npm run check    # astro check（型と .astro の検査）
-npm test         # node --test（tests/）
+npm run typecheck   # astro check（型と .astro の検査）
+npm run format      # oxfmt --check（src・scripts・tests の js / mjs / ts）
+npm run format-fix
+npm run lint        # oxlint、警告もエラー扱い
+npm run lint-fix
+npm test            # node --test（tests/）
+npm run pre-commit  # typecheck -> format-fix -> lint-fix
+npm run bundle      # wrangler deploy --dry-run --env=production
+npm run deploy-development  # NO_INDEX=true でビルドして dev-garasu へ
+npm run deploy-production   # ビルドして garasu へ
 ```
 
-Node は `.node-version`（22.23.5）。Astro 7 は 22.23.4 以上を要求する。
+Node は `.node-version`（26.13.0）、`package.json` は `>=26.0.0`。yorozu・sugidama・after_works と同じ。
+
+oxfmt と oxlint の設定は sugidama のものが元（セミコロンなし、シングルクォート、`printWidth` 100、import の並び）。`.astro` は oxfmt の対象外で、`astro check` が見る。
 
 ## 構成
 
@@ -90,8 +100,19 @@ scripts/build-downloads.mjs
 ## ブランチと公開
 
 - `develop` が既定のブランチ。作業ブランチから `develop` へプルリクエストを出す（squash）。`main` は公開用で、`develop` からのプルリクエストで更新する（merge）。
-- デプロイは未設定。`wrangler.jsonc` には `development`（`dev-garasu`）と `production`（`garasu`）の環境があり、トップレベルは `garasu-local`（`--env` なしの deploy が本番に当たらないようにするため）。
-- CI は `.github/workflows/push.yml`（`lint` = astro check、`test`、`build`）。
+- `wrangler.jsonc` には `development`（`dev-garasu`）と `production`（`garasu`）の環境があり、トップレベルは `garasu-local`（`--env` なしの deploy が本番に当たらないようにするため）。
+- ステージングは `NO_INDEX=true` でビルドし、全ページに `noindex, nofollow` を付ける（`Layout.astro`）。Basic 認証はない。
+
+ワークフローは sugidama・yorozu・after_works と同じ並び。
+
+| ワークフロー | きっかけ | 内容 |
+|---|---|---|
+| `push.yml` | すべてのブランチへの push | `setup` -> (`lint` / `test`) -> `build`。`lint` は format、lint、typecheck の順。`build` はビルドのあと、両環境で `wrangler deploy --dry-run` |
+| `deploy.yml` | `develop` / `main` への push | `lint` / `test` -> `npm run deploy-development` / `deploy-production` |
+| `automation-release-pr.yml` | `develop` への push | `develop` -> `main` のリリース PR を作り、未リリースの PR を本文に並べる |
+| `automation-release-note.yml` | `main` への push | `v{YYYY.MM.DD}-{n}` のタグを切り、リリース PR の本文をリリースノートにする |
+
+`deploy.yml` は、リポジトリのシークレット `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID`、GitHub の Environment `development` と `production` を使う。`.github/dependabot.yml` は、GitHub Actions のメジャー更新を週に 1 本のプルリクエストにまとめる。npm の依存は対象外。
 
 ## 規約
 

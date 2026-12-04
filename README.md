@@ -12,11 +12,13 @@ npm install
 npm run dev      # 開発サーバー
 npm run build    # dist/ に出力し、作品ごとの zip を dist/downloads/ に作る
 npm run preview  # ビルド結果を配信する
-npm run check    # 型と .astro の検査
+npm run typecheck  # 型と .astro の検査
+npm run format     # 整形の確認（format-fix で直す）
+npm run lint
 npm test
 ```
 
-Node は `.node-version` の版（22.23.5）を使う。
+Node は `.node-version` の版（26.13.0）を使う。
 
 ## 構成
 

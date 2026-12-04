@@ -29,6 +29,8 @@ const { title, description = DEFAULT_DESCRIPTION, image, fluid = 'ambient' } = A
 const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} — 3DCG とシェーダー作品の展示室`
 const canonical = new URL(Astro.url.pathname, Astro.site)
 const ogImage = image ? new URL(image, Astro.site) : undefined
+// Set by the staging deploy (npm run deploy-development), so search engines leave it alone.
+const noIndex = process.env.NO_INDEX === 'true'
 ---
 
 <!doctype html>
@@ -38,6 +40,7 @@ const ogImage = image ? new URL(image, Astro.site) : undefined
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noIndex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#f7f8f7" />
