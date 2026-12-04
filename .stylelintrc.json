@@ -23,5 +23,5 @@
       "customSyntax": "postcss-html"
     }
   ],
-  "ignoreFiles": ["**/node_modules/**", "dist/**", "storybook-static/**"]
+  "ignoreFiles": ["**/node_modules/**", "dist/**"]
 }

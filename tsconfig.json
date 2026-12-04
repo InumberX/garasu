@@ -5,7 +5,6 @@
     "**/*"
   ],
   "exclude": [
-    "dist",
-    "storybook-static"
+    "dist"
   ]
 }

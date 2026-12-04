@@ -10,7 +10,7 @@
     "browser": true,
     "node": true
   },
-  "ignorePatterns": ["node_modules", "dist", ".astro", "/public", "storybook-static"],
+  "ignorePatterns": ["node_modules", "dist", ".astro", "/public"],
   "rules": {
     "import/first": "error",
     "import/namespace": "allow",
