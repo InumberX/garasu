@@ -33,6 +33,11 @@ THE SOFTWARE.
 The works and the site's background are drawn with [three.js](https://threejs.org) (MIT).
 Its licence is at `node_modules/three/LICENSE`, and a copy is included in every source download.
 
+## ress
+
+The CSS reset is [ress](https://github.com/filipelinhares/ress) (MIT), loaded from the `ress` package.
+Its licence is at `node_modules/ress/LICENSE.md`.
+
 ## Fonts
 
 IBM Plex Mono, Shippori Mincho and Zen Kaku Gothic New are served from the `@fontsource` packages,

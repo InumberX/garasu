@@ -1,4 +1,11 @@
 /*
+ * ress 6 is the reset (npm `ress`, the version sugidama and after_works use). It sits in a
+ * cascade layer, and everything below is unlayered, so the site's own rules win over it
+ * whatever their specificity or order.
+ */
+@import 'ress/dist/ress.min.css' layer(reset);
+
+/*
  * Tokens and the shared vocabulary of surfaces.
  *
  * Two kinds of glass, told apart by shape and shadow, never by colour:
@@ -22,12 +29,6 @@
   --shadow-lift-hover: 0 4px 8px rgb(20 24 26 / 12%), 0 22px 40px -12px rgb(30 60 70 / 50%);
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
 html {
   background: var(--bg);
   color: var(--ink);
@@ -38,7 +39,6 @@ html {
 }
 
 body {
-  margin: 0;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -48,15 +48,7 @@ main {
   flex: 1;
 }
 
-h1,
-h2,
-h3,
-p,
-dl,
-dd {
-  margin: 0;
-}
-
+/* ress leaves links as the browser draws them. */
 a {
   color: inherit;
   text-decoration: none;
@@ -69,14 +61,18 @@ img {
 }
 
 button {
-  font: inherit;
-  color: inherit;
   cursor: pointer;
 }
 
+/* ress removes the focus outline from links, buttons and form controls; this puts one back. */
 :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
+}
+
+/* ress hides [hidden] in its layer, where any `display` set below would undo it. */
+[hidden] {
+  display: none !important;
 }
 
 /* The background canvas. It keeps its place across navigations (transition:persist). */

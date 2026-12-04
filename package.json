@@ -27,6 +27,7 @@
     "@fontsource/zen-kaku-gothic-new": "^5.3.1",
     "@inumberx/cloudflare-workers-basic-auth": "^1.0.1",
     "astro": "^7.4.14",
+    "ress": "^6.0.0",
     "three": "^0.187.0"
   },
   "devDependencies": {
