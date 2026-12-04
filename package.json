@@ -32,11 +32,20 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "browserslist": "^4.29.6",
     "esbuild": "^0.28.2",
     "fflate": "^0.8.3",
     "oxfmt": "^0.75.0",
     "oxlint": "^1.96.0",
     "typescript": "^6.0.3",
     "wrangler": "^4.171.0"
-  }
+  },
+  "browserslist": [
+    "last 1 Chrome versions",
+    "last 1 Edge versions",
+    "last 1 Firefox versions",
+    "Safari >= 17",
+    "iOS >= 17",
+    "last 1 ChromeAndroid versions"
+  ]
 }

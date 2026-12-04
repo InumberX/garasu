@@ -99,6 +99,13 @@ scripts/build-downloads.mjs
 
 - 押せるものの高さは 44px 以上。
 
+## CSS と対応ブラウザ
+
+- 素の CSS を書く。PostCSS のプラグイン（mixin、custom media など）は入れていない。`@import` の取り込みは Vite、圧縮は Vite の Lightning CSS、`.astro` の `<style>` のスコープは Astro が行う。
+- **対応ブラウザは `package.json` の `browserslist`。** Chrome・Edge・Firefox・Android の Chrome は最新 1 版（after_works と同じ）、Safari と iOS は 17 以上。Safari だけ広いのは、すりガラスの `backdrop-filter` が Safari 17 では `-webkit-` 付きでしか効かないため。
+- `astro.config.mjs` がその一覧から各ブラウザの最も古い版を取り出し、Vite の `build.cssTarget` に渡す。これが無いと、圧縮のときに `-webkit-backdrop-filter` が落ちる（実際に落ちていた）。`css.lightningcss.targets` は圧縮には使われないので、そちらでは効かない。
+- `last 3 Safari versions` のような書き方は使わない。27.2、27.1、27.0 のように小さい版を数えるので、古い版まで届かない。Safari の下限を上げるときは `Safari >= 17` と `iOS >= 17` の数字を変える。
+
 ## ブランチと公開
 
 - `develop` が既定のブランチ。作業ブランチから `develop` へプルリクエストを出す（squash）。`main` は公開用で、`develop` からのプルリクエストで更新する（merge）。
