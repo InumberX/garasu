@@ -1,0 +1,373 @@
+import {
+  WebGLRenderer,
+  WebGLRenderTarget,
+  Scene,
+  OrthographicCamera,
+  Mesh,
+  BufferGeometry,
+  BufferAttribute,
+  ShaderMaterial,
+  Vector2,
+  Vector3,
+  Vector4,
+  FloatType,
+  HalfFloatType,
+  LinearFilter,
+  NearestFilter,
+  ClampToEdgeWrapping,
+} from 'three'
+
+import * as S from './shaders.js'
+
+const SEED_COUNT = 14
+// Simulation steps per second. The crystals cover a wide pane in a little under a minute.
+const STEPS_PER_SECOND = 300
+const MAX_STEPS_PER_FRAME = 10
+// The most cells along the longer side of the pane.
+const MAX_CELLS = 1024
+// The pane thaws and starts again once the crystals have had time to cover it (this many steps
+// for each cell along the longer side) and nobody has touched it for HOLD seconds. The thaw
+// takes THAW seconds.
+const GROW_STEPS_PER_CELL = 15
+const HOLD = 12
+const THAW = 7
+
+/**
+ * Starts the piece on a canvas. The canvas is sized to its parent element.
+ * Returns `{ reset, dispose }`, or `null` when WebGL2 or float render targets are not available.
+ */
+export const mount = (canvas, options = {}) => {
+  const host = canvas.parentElement
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const fixedQuality = options.fixedQuality ?? false
+
+  let renderer
+  try {
+    renderer = new WebGLRenderer({
+      canvas,
+      antialias: false,
+      alpha: false,
+      depth: false,
+      stencil: false,
+      powerPreference: 'high-performance',
+    })
+  } catch {
+    return null
+  }
+  // The growth needs more precision than a half float holds, so the state is a full float
+  // texture where the device can render to one.
+  const gl = renderer.getContext()
+  const stateType = gl.getExtension('EXT_color_buffer_float')
+    ? FloatType
+    : gl.getExtension('EXT_color_buffer_half_float')
+      ? HalfFloatType
+      : null
+  if (!stateType) {
+    renderer.dispose()
+    return null
+  }
+  renderer.setPixelRatio(1)
+  renderer.autoClear = false
+
+  const triangle = new BufferGeometry()
+  triangle.setAttribute(
+    'position',
+    new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)
+  )
+  const scene = new Scene()
+  const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1)
+  const mesh = new Mesh(triangle)
+  mesh.frustumCulled = false
+  scene.add(mesh)
+  const material = (fragmentShader, uniforms, defines = {}) =>
+    new ShaderMaterial({
+      uniforms,
+      defines,
+      vertexShader: S.FULLSCREEN_VERT,
+      fragmentShader,
+      depthTest: false,
+      depthWrite: false,
+    })
+  const pass = (mat, renderTarget) => {
+    mesh.material = mat
+    renderer.setRenderTarget(renderTarget)
+    renderer.render(scene, camera)
+  }
+
+  // ── simulation
+  const texel = new Vector2(1, 1)
+  const cells = new Vector2(1, 1)
+  const seeds = Array.from({ length: SEED_COUNT }, () => new Vector3())
+  const simMat = material(
+    S.SIM_FRAG,
+    {
+      tState: { value: null },
+      uTexel: { value: texel },
+      uCells: { value: cells },
+      uStep: { value: 0 },
+      uSeed: { value: Math.random() },
+      uReset: { value: 0 },
+      uSeeds: { value: seeds },
+      uHeatSeg: { value: new Vector4() },
+      uHeat: { value: 0 },
+      uHeatRadius: { value: 20 },
+      uThaw: { value: 0 },
+    },
+    { SEED_COUNT }
+  )
+  const reliefMat = material(S.RELIEF_FRAG, { tState: { value: null }, uTexel: { value: texel } })
+  const wetMat = material(S.WET_FRAG, { tState: { value: null }, uTexel: { value: texel } })
+  const displayMat = material(S.DISPLAY_FRAG, {
+    tRelief: { value: null },
+    tWet: { value: null },
+    uRes: { value: new Vector2(1, 1) },
+    uCells: { value: cells },
+    uTime: { value: 0 },
+    uFade: { value: 0 },
+    uParallax: { value: new Vector2() },
+  })
+
+  const stateOptions = {
+    type: stateType,
+    minFilter: NearestFilter,
+    magFilter: NearestFilter,
+    wrapS: ClampToEdgeWrapping,
+    wrapT: ClampToEdgeWrapping,
+    depthBuffer: false,
+  }
+  const smoothOptions = {
+    type: HalfFloatType,
+    minFilter: LinearFilter,
+    magFilter: LinearFilter,
+    depthBuffer: false,
+  }
+  let state = [new WebGLRenderTarget(1, 1, stateOptions), new WebGLRenderTarget(1, 1, stateOptions)]
+  const relief = new WebGLRenderTarget(1, 1, smoothOptions)
+  const wet = new WebGLRenderTarget(1, 1, smoothOptions)
+  displayMat.uniforms.tRelief.value = relief.texture
+  displayMat.uniforms.tWet.value = wet.texture
+
+  let stepCount = 0
+  const step = () => {
+    simMat.uniforms.tState.value = state[0].texture
+    simMat.uniforms.uStep.value = stepCount++ % 4096
+    pass(simMat, state[1])
+    state = [state[1], state[0]]
+  }
+
+  // A bare pane with a few specks for the ice to start from: most along the edges, where a
+  // real window is coldest, and a few out on the glass.
+  let age = 0
+  let thawAt = -1
+  const reset = () => {
+    const { x: w, y: h } = cells
+    seeds.forEach((seed, i) => {
+      const along = Math.random()
+      const inset = 2 + Math.random() * 10
+      const edge = i % 5
+      if (edge === 0) seed.set(along * w, inset, 0)
+      else if (edge === 1) seed.set(along * w, h - inset, 0)
+      else if (edge === 2) seed.set(inset, along * h, 0)
+      else if (edge === 3) seed.set(w - inset, along * h, 0)
+      else seed.set((0.15 + 0.7 * Math.random()) * w, (0.15 + 0.7 * Math.random()) * h, 0)
+      seed.z = 3.5 + Math.random() * 2
+    })
+    simMat.uniforms.uSeed.value = Math.random()
+    simMat.uniforms.uThaw.value = 0
+    simMat.uniforms.uHeat.value = 0
+    simMat.uniforms.uReset.value = 1
+    step()
+    simMat.uniforms.uReset.value = 0
+    age = 0
+    thawAt = -1
+  }
+
+  // ── layout
+  let width = 1
+  let height = 1
+  let scale = 1
+  let elapsed = 0
+  let heatRadius = 14
+  let growSteps = 0
+  const resize = () => {
+    const cssW = Math.max(host.clientWidth, 1)
+    const cssH = Math.max(host.clientHeight, 1)
+    const dpr = Math.min(devicePixelRatio || 1, 2) * scale
+    width = Math.max(Math.round(cssW * dpr), 2)
+    height = Math.max(Math.round(cssH * dpr), 2)
+    renderer.setSize(width, height, false)
+    displayMat.uniforms.uRes.value.set(width, height)
+
+    // One cell per CSS pixel, up to MAX_CELLS along the longer side. The grid is rounded to
+    // steps of 16 cells, so a small change of the size (a mobile browser's toolbar) keeps the
+    // frost that is there.
+    const k = Math.min(1, MAX_CELLS / Math.max(cssW, cssH))
+    const gridW = Math.max(Math.round((cssW * k) / 16) * 16, 32)
+    const gridH = Math.max(Math.round((cssH * k) / 16) * 16, 32)
+    if (gridW === cells.x && gridH === cells.y) return
+    cells.set(gridW, gridH)
+    texel.set(1 / gridW, 1 / gridH)
+    state.forEach((rt) => rt.setSize(gridW, gridH))
+    relief.setSize(gridW, gridH)
+    wet.setSize(gridW, gridH)
+    heatRadius = Math.max(Math.min(gridW, gridH) * 0.05, 14)
+    growSteps = Math.max(gridW, gridH) * GROW_STEPS_PER_CELL
+    reset()
+  }
+  const resizeObserver = new ResizeObserver(resize)
+  resizeObserver.observe(host)
+  resize()
+
+  // ── interaction: the pointer is warm. Moving it melts a trail; holding it down melts more.
+  const pointer = new Vector2(-1, -1)
+  const previous = new Vector2(-1, -1)
+  const parallax = new Vector2()
+  const parallaxTarget = new Vector2()
+  let pointerAt = -10
+  let touchedAt = -100
+  let pressed = false
+  let fresh = true
+  const onPointerMove = (event) => {
+    const rect = host.getBoundingClientRect()
+    const x = (event.clientX - rect.left) / rect.width
+    const y = 1 - (event.clientY - rect.top) / rect.height
+    pointer.set(x * cells.x, y * cells.y)
+    parallaxTarget.set(x * 2 - 1, y * 2 - 1)
+    if (fresh) previous.copy(pointer)
+    fresh = false
+    pointerAt = elapsed
+  }
+  const onPointerDown = (event) => {
+    // a touch starts a new stroke where it lands, not where the last one ended
+    fresh = true
+    onPointerMove(event)
+    pressed = true
+  }
+  const onPointerUp = (event) => {
+    pressed = false
+    if (event.pointerType !== 'mouse') pointerAt = -10
+  }
+  const onPointerLeave = () => {
+    pressed = false
+    fresh = true
+    pointerAt = -10
+  }
+  host.addEventListener('pointermove', onPointerMove, { passive: true })
+  host.addEventListener('pointerdown', onPointerDown, { passive: true })
+  host.addEventListener('pointerup', onPointerUp, { passive: true })
+  host.addEventListener('pointercancel', onPointerLeave, { passive: true })
+  host.addEventListener('pointerleave', onPointerLeave, { passive: true })
+
+  // ── loop
+  let last = 0
+  let raf = 0
+  let running = false
+  let visible = true
+  let frameAvg = 16
+  let slowSince = 0
+  let owed = 0
+  let rate = 1
+
+  const frame = (now) => {
+    raf = requestAnimationFrame(frame)
+    const dt = Math.min((now - last) / 1000 || 0.016, 0.1)
+    last = now
+    elapsed += dt
+
+    // when the frame budget is missed: first slow the growth, then lower the resolution
+    frameAvg += (dt * 1000 - frameAvg) * 0.05
+    if (!fixedQuality && elapsed > 2.5 && frameAvg > 24 && (rate > 0.4 || scale > 0.5)) {
+      if (elapsed - slowSince > 1.2) {
+        if (rate > 0.4) rate = Math.max(0.4, rate * 0.7)
+        else {
+          scale = Math.max(0.5, scale * 0.85)
+          resize()
+        }
+        slowSince = elapsed
+        frameAvg = 16
+      }
+    } else if (frameAvg <= 24) slowSince = elapsed
+
+    // the pane thaws on its own once it has been frozen and untouched for a while
+    const touched = pressed || elapsed - pointerAt < 0.25
+    if (touched) touchedAt = elapsed
+    if (!reduced && thawAt < 0 && age > growSteps && elapsed - touchedAt > HOLD) thawAt = elapsed
+    let thaw = 0
+    if (thawAt >= 0) {
+      thaw = (elapsed - thawAt) / THAW
+      if (thaw >= 1.25) reset()
+    }
+    simMat.uniforms.uThaw.value = thawAt >= 0 ? Math.min(thaw, 1) + 1e-4 : 0
+
+    owed += dt * STEPS_PER_SECOND * rate * (reduced ? 0.35 : 1)
+    const steps = Math.min(Math.floor(owed), MAX_STEPS_PER_FRAME)
+    owed = Math.min(owed - steps, MAX_STEPS_PER_FRAME)
+    const heat = touched ? 1 : 0
+    simMat.uniforms.uHeatRadius.value = heatRadius * (pressed ? 1.8 : 1)
+    for (let i = 0; i < steps; i++) {
+      // the stroke since the last frame, a part of it in each step
+      const a = i / steps
+      const b = (i + 1) / steps
+      simMat.uniforms.uHeatSeg.value.set(
+        previous.x + (pointer.x - previous.x) * a,
+        previous.y + (pointer.y - previous.y) * a,
+        previous.x + (pointer.x - previous.x) * b,
+        previous.y + (pointer.y - previous.y) * b
+      )
+      simMat.uniforms.uHeat.value = heat
+      step()
+    }
+    age += steps
+    if (steps > 0) previous.copy(pointer)
+
+    reliefMat.uniforms.tState.value = state[0].texture
+    pass(reliefMat, relief)
+    wetMat.uniforms.tState.value = state[0].texture
+    pass(wetMat, wet)
+
+    parallax.lerp(parallaxTarget, reduced ? 0 : 1 - Math.exp(-dt * 2.5))
+    displayMat.uniforms.uParallax.value.copy(parallax)
+    displayMat.uniforms.uTime.value = reduced ? 0 : elapsed % 3600
+    displayMat.uniforms.uFade.value = Math.min(elapsed / 1.2, 1)
+    pass(displayMat, null)
+  }
+
+  const update = () => {
+    const should = visible && !document.hidden
+    if (should && !running) {
+      running = true
+      last = performance.now()
+      raf = requestAnimationFrame(frame)
+    } else if (!should && running) {
+      running = false
+      cancelAnimationFrame(raf)
+    }
+  }
+  const intersection = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting
+    update()
+  })
+  intersection.observe(host)
+  document.addEventListener('visibilitychange', update)
+  update()
+
+  return {
+    reset,
+    dispose: () => {
+      running = false
+      cancelAnimationFrame(raf)
+      intersection.disconnect()
+      resizeObserver.disconnect()
+      document.removeEventListener('visibilitychange', update)
+      host.removeEventListener('pointermove', onPointerMove)
+      host.removeEventListener('pointerdown', onPointerDown)
+      host.removeEventListener('pointerup', onPointerUp)
+      host.removeEventListener('pointercancel', onPointerLeave)
+      host.removeEventListener('pointerleave', onPointerLeave)
+      ;[...state, relief, wet].forEach((rt) => rt.dispose())
+      ;[simMat, reliefMat, wetMat, displayMat].forEach((mat) => mat.dispose())
+      triangle.dispose()
+      renderer.dispose()
+    },
+  }
+}

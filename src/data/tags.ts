@@ -3,6 +3,7 @@
 export const TAGS = {
   glass: { label: 'glass' },
   particles: { label: 'particles' },
+  simulation: { label: 'simulation' },
 } as const
 
 export type TagId = keyof typeof TAGS
