@@ -211,7 +211,7 @@ export const mount = (canvas, options = {}) => {
   let elapsed = 0
   let heatRadius = 14
   let growSteps = 0
-  // the canvas has been cleared (a new size) and needs drawing again
+  // the canvas may have been cleared (a new size, a return to view) and needs drawing again
   let dirty = true
   const resize = () => {
     const cssW = Math.max(host.clientWidth, 1)
@@ -319,11 +319,12 @@ export const mount = (canvas, options = {}) => {
     const touched = pressed || elapsed - pointerAt < 0.25
     if (touched) {
       touchedAt = elapsed
-      settledAfter = Math.max(settledAfter, age + growSteps * 0.5)
+      // long enough for the melted trail to dry and freeze over again
+      settledAfter = Math.max(settledAfter, age + growSteps)
     }
     // With reduced motion nothing thaws, so a pane that has frozen over no longer changes:
     // leave the last frame on the canvas and compute nothing until it is touched or resized.
-    if (reduced && !dirty && age > settledAfter && elapsed > 1.5) return
+    if (reduced && !dirty && age > settledAfter) return
     if (!reduced && thawAt < 0 && age > growSteps && elapsed - touchedAt > HOLD) thawAt = elapsed
     let thaw = 0
     if (thawAt >= 0) {
@@ -379,6 +380,8 @@ export const mount = (canvas, options = {}) => {
     const should = visible && !document.hidden
     if (should && !running) {
       running = true
+      // a browser may drop a canvas's picture while it is out of sight
+      dirty = true
       last = performance.now()
       raf = requestAnimationFrame(frame)
     } else if (!should && running) {

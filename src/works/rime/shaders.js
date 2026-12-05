@@ -205,16 +205,15 @@ precision highp float;
 uniform sampler2D tState;
 uniform vec2 uTexel;
 varying vec2 vUv;
-vec3 tap(vec2 o){
-  vec4 s=texture2D(tState,vUv+o*uTexel);
-  return vec3(s.r,s.b,s.a);
+vec2 tap(vec2 o){
+  return texture2D(tState,vUv+o*uTexel).rb;
 }
-vec3 smoothTap(vec2 o){
+vec2 smoothTap(vec2 o){
   return 0.25*tap(o)+0.125*(tap(o+vec2(1.0,0.0))+tap(o-vec2(1.0,0.0))+tap(o+vec2(0.0,1.0))+tap(o-vec2(0.0,1.0)))
     +0.0625*(tap(o+vec2(1.0,1.0))+tap(o+vec2(-1.0,1.0))+tap(o+vec2(1.0,-1.0))+tap(o-vec2(1.0,1.0)));
 }
 void main(){
-  vec3 c=smoothTap(vec2(0.0));
+  vec2 c=smoothTap(vec2(0.0));
   float hx=smoothTap(vec2(1.0,0.0)).y-smoothTap(vec2(-1.0,0.0)).y;
   float hy=smoothTap(vec2(0.0,1.0)).y-smoothTap(vec2(0.0,-1.0)).y;
   gl_FragColor=vec4(c.x,c.y,hx,hy);
