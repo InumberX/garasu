@@ -1,0 +1,5 @@
+/* The container the getContainerQuery* mixins measure: page layout follows its width. */
+.main {
+  container-type: inline-size;
+  flex: 1;
+}

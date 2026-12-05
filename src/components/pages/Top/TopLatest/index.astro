@@ -1,0 +1,27 @@
+---
+import type { Work } from '../../../../utils/works'
+import BaseButton from '../../../ui/buttons/BaseButton/index.astro'
+import LayoutInner from '../../../ui/layouts/LayoutInner/index.astro'
+import WorkCardList from '../../../ui/lists/WorkCardList/index.astro'
+import MonoText from '../../../ui/typographies/MonoText/index.astro'
+import SectionTitle from '../../../ui/typographies/SectionTitle/index.astro'
+import styles from './index.module.css'
+
+interface Props {
+  id: string
+  works: Work[]
+}
+
+const { id, works } = Astro.props
+---
+
+<LayoutInner as="section" id={id} class={styles.latest}>
+  <div class={styles.head}>
+    <div class={styles.heading}>
+      <SectionTitle size="large">新しい作品</SectionTitle>
+      <MonoText muted>Latest</MonoText>
+    </div>
+    <BaseButton href="/works">すべての作品を見る <span aria-hidden="true">→</span></BaseButton>
+  </div>
+  <WorkCardList works={works} />
+</LayoutInner>

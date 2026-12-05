@@ -1,0 +1,32 @@
+.head {
+  display: flex;
+  flex-direction: column;
+
+  @mixin getClampPx gap, 16, 20;
+}
+
+.breadcrumb a {
+  display: inline-block;
+  padding-block: 12px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.summary {
+  color: #1f2624;
+  line-height: 2;
+  max-width: 720px;
+
+  @mixin getClampRem font-size, 16, 18;
+}
+
+.meta {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.date {
+  padding-right: 8px;
+}

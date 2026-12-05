@@ -1,0 +1,18 @@
+.section {
+  display: flex;
+  flex-direction: column;
+
+  @mixin getClampPx gap, 18, 24;
+
+  max-width: 720px;
+
+  @mixin getClampPx padding, 24, 40;
+}
+
+/* The paragraphs come from the work's Markdown, or from the page that fills the slot. */
+.section p {
+  @mixin getClampRem font-size, 15, 16;
+
+  color: #1f2624;
+  line-height: 2.1;
+}

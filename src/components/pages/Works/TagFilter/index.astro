@@ -1,0 +1,22 @@
+---
+import { TAGS, TAG_IDS } from '../../../../data/tags'
+import BaseTag from '../../../ui/tags/BaseTag/index.astro'
+import MonoText from '../../../ui/typographies/MonoText/index.astro'
+import styles from './index.module.css'
+---
+
+<div
+  class={styles.filter}
+  role="group"
+  aria-label="タグで絞り込む（複数選択できます）"
+  data-filter
+  data-tags={TAG_IDS.join(' ')}
+>
+  <MonoText muted class={styles.label}>tag</MonoText>
+  <BaseTag pressed data-tag-all>すべて</BaseTag>
+  {TAG_IDS.map((id) => <BaseTag data-tag={id}>{TAGS[id].label}</BaseTag>)}
+</div>
+
+<script>
+  import './filter.ts'
+</script>

@@ -1,13 +1,8 @@
 ---
-import Layout from '../layouts/Layout/index.astro'
-import styles from './_404.module.css'
+import NotFoundMessage from '../components/pages/NotFound/NotFoundMessage/index.astro'
+import LayoutDefault from '../layouts/LayoutDefault/index.astro'
 ---
 
-<Layout title="ページが見つかりません" description="お探しのページは見つかりませんでした。">
-  <div class:list={[styles.page, 'container']}>
-    <p class="mono muted">404</p>
-    <h1 class:list={[styles.title, 'serif']}>ページが見つかりません</h1>
-    <p class={styles.text}>お探しのページは、移動したか、なくなった可能性があります。</p>
-    <a class="button lift" href="/works">作品一覧へ <span aria-hidden="true">→</span></a>
-  </div>
-</Layout>
+<LayoutDefault title="ページが見つかりません" description="お探しのページは見つかりませんでした。">
+  <NotFoundMessage />
+</LayoutDefault>

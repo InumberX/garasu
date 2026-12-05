@@ -1,0 +1,28 @@
+---
+import type { Work } from '../../../../utils/works'
+import BasePanel from '../../../ui/panels/BasePanel/index.astro'
+import MonoText from '../../../ui/typographies/MonoText/index.astro'
+import SectionTitle from '../../../ui/typographies/SectionTitle/index.astro'
+import styles from './index.module.css'
+
+interface Props {
+  techniques: Work['data']['techniques']
+}
+
+const { techniques } = Astro.props
+---
+
+<section class={styles.techniques}>
+  <SectionTitle>技法</SectionTitle>
+  <div class={styles.cards}>
+    {
+      techniques.map((technique) => (
+        <BasePanel class={styles.technique}>
+          <MonoText muted>{technique.id}</MonoText>
+          <h3 class={styles.name}>{technique.name}</h3>
+          <p class={styles.text}>{technique.description}</p>
+        </BasePanel>
+      ))
+    }
+  </div>
+</section>

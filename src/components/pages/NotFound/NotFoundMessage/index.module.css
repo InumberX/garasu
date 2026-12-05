@@ -1,0 +1,8 @@
+.message {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  @mixin getClampPx padding-block, 64, 128;
+}

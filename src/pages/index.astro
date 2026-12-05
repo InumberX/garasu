@@ -1,36 +1,14 @@
 ---
-import WorkCard from '../components/WorkCard/index.astro'
-import Layout from '../layouts/Layout/index.astro'
-import { getWorks } from '../utils/works'
-import styles from './_index.module.css'
+import TopHero from '../components/pages/Top/TopHero/index.astro'
+import TopLatest from '../components/pages/Top/TopLatest/index.astro'
+import LayoutDefault from '../layouts/LayoutDefault/index.astro'
+import { getLatestWorks } from '../utils/works'
 
-const LATEST_COUNT = 3
-const works = await getWorks()
-const latest = works.slice(0, LATEST_COUNT)
+const LATEST_ID = 'latest'
+const works = await getLatestWorks()
 ---
 
-<Layout fluid="hero">
-  <section class:list={[styles.hero, 'container']}>
-    <div class={styles.copy}>
-      <p class:list={[styles.eyebrow, 'mono muted']}>3DCG / Shader works</p>
-      <h1 class:list={[styles.title, 'serif']}>硝子</h1>
-      <p class={styles.lead}>
-        光を通し、曲げ、色に分ける。garasu は、ブラウザの中でその場で描かれる 3DCG とシェーダー作品の展示室です。
-      </p>
-      <a class="button button--primary lift" href="#latest">作品を見る <span aria-hidden="true">↓</span></a>
-    </div>
-  </section>
-
-  <section id="latest" class:list={[styles.latest, 'container']}>
-    <div class={styles.head}>
-      <div class={styles.heading}>
-        <h2 class:list={[styles.headingTitle, 'serif']}>新しい作品</h2>
-        <span class="mono muted">Latest</span>
-      </div>
-      <a class="button lift" href="/works">すべての作品を見る <span aria-hidden="true">→</span></a>
-    </div>
-    <div class={styles.grid}>
-      {latest.map((work) => <WorkCard work={work} />)}
-    </div>
-  </section>
-</Layout>
+<LayoutDefault fluid="hero">
+  <TopHero targetId={LATEST_ID} />
+  <TopLatest id={LATEST_ID} works={works} />
+</LayoutDefault>

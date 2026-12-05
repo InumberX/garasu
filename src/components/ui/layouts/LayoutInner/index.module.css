@@ -1,0 +1,10 @@
+.inner {
+  margin-inline: auto;
+  max-width: var(--page);
+  padding-inline: var(--gutter);
+  width: 100%;
+}
+
+.narrow {
+  max-width: 1104px;
+}

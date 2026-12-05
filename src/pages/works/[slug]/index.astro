@@ -1,17 +1,16 @@
 ---
-import { Image, getImage } from 'astro:assets'
 import { render } from 'astro:content'
 
-import { TAGS } from '../../../data/tags'
-import Layout from '../../../layouts/Layout/index.astro'
-import {
-  downloadUrl,
-  formatDate,
-  getArticlePaths,
-  sourceUrl,
-  type Work,
-} from '../../../utils/works'
-import styles from './_index.module.css'
+import WorkControls from '../../../components/pages/WorkDetail/WorkControls/index.astro'
+import WorkHead from '../../../components/pages/WorkDetail/WorkHead/index.astro'
+import WorkNeighbours from '../../../components/pages/WorkDetail/WorkNeighbours/index.astro'
+import WorkSection from '../../../components/pages/WorkDetail/WorkSection/index.astro'
+import WorkSpecs from '../../../components/pages/WorkDetail/WorkSpecs/index.astro'
+import WorkStage from '../../../components/pages/WorkDetail/WorkStage/index.astro'
+import WorkTechniques from '../../../components/pages/WorkDetail/WorkTechniques/index.astro'
+import LayoutPageWrapper from '../../../components/ui/layouts/LayoutPageWrapper/index.astro'
+import LayoutDefault from '../../../layouts/LayoutDefault/index.astro'
+import { getArticlePaths, getOgImagePath, type Work } from '../../../utils/works'
 
 export const getStaticPaths = getArticlePaths
 
@@ -24,131 +23,19 @@ interface Props {
 const { work, older, newer } = Astro.props
 const { data } = work
 const { Content } = await render(work)
-const date = formatDate(data.publishedAt)
-const ogImage = await getImage({ src: data.thumb, width: 1200, format: 'jpg' })
-const playUrl = `/works/${work.id}/play`
+const image = await getOgImagePath(work)
 ---
 
-<Layout title={data.title} description={data.summary} image={ogImage.src}>
-  <article class:list={[styles.article, 'container']}>
-    <div class={styles.top}>
-      <nav class:list={[styles.breadcrumb, 'mono muted']} aria-label="パンくず"><a href="/works">Works</a> / No.{work.number}</nav>
-      <h1 class:list={[styles.title, 'serif']}>{data.title}</h1>
-      <p class={styles.summary}>{data.summary}</p>
-      <div class:list={[styles.meta, 'mono']}>
-        <time class:list={[styles.date, 'muted']} datetime={date}>{date}</time>
-        {data.tags.map((tag) => <a class="chip lift" href={`/works?tag=${tag}`}>{TAGS[tag].label}</a>)}
-      </div>
-    </div>
-
-    <div class={styles.stage}>
-      <a class:list={[styles.frame, 'lift']} href={playUrl} target="_blank" rel="noopener" aria-label={`${data.title} を新しいタブで開く`}>
-        <Image
-          src={data.thumb}
-          alt={data.thumbAlt}
-          widths={[640, 1200, 2000]}
-          sizes="(min-width: 1104px) 1008px, 92vw"
-          loading="eager"
-        />
-        <span class:list={[styles.open, 'button button--primary lift']}>
-          作品を開く
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3L7 9"></path></svg>
-        </span>
-      </a>
-      <div class={styles.actions}>
-        <p class={styles.note}>新しいタブで全画面表示します。WebGL2 に対応したブラウザが必要です。</p>
-        {
-          data.source && (
-            <div class={styles.buttons}>
-              <a class="button lift" href={sourceUrl(work.id)}>
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5.5 4L1.5 8l4 4M10.5 4l4 4-4 4" /></svg>
-                ソースを見る
-              </a>
-              <a class="button lift" href={downloadUrl(work.id)} download data-astro-reload>
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M4.5 7L8 10.5 11.5 7M2.5 13.5h11" /></svg>
-                一式をダウンロード（zip）
-              </a>
-            </div>
-          )
-        }
-      </div>
-    </div>
-
-    <section class:list={[styles.prose, 'plate plate--text']}>
-      <h2 class:list={[styles.heading, 'serif']}>概要</h2>
+<LayoutDefault title={data.title} description={data.summary} image={image}>
+  <LayoutPageWrapper as="article" size="narrow" gap="large">
+    <WorkHead work={work} />
+    <WorkStage work={work} />
+    <WorkSection title="概要">
       <Content />
-    </section>
-
-    <section class={styles.techniques}>
-      <h2 class:list={[styles.heading, 'serif']}>技法</h2>
-      <div class={styles.cards}>
-        {
-          data.techniques.map((technique) => (
-            <div class:list={[styles.technique, 'plate']}>
-              <span class="mono muted">{technique.id}</span>
-              <h3 class={styles.techniqueName}>{technique.name}</h3>
-              <p class={styles.techniqueText}>{technique.description}</p>
-            </div>
-          ))
-        }
-      </div>
-    </section>
-
-    <section class:list={[styles.prose, 'plate plate--text']}>
-      <h2 class:list={[styles.heading, 'serif']}>操作</h2>
-      <p class={styles.pointer}>{data.controls.pointer}</p>
-      <p class={styles.touch}>{data.controls.touch}</p>
-    </section>
-
-    <section class:list={[styles.prose, 'plate plate--text']}>
-      <h2 class:list={[styles.heading, 'serif']}>仕様</h2>
-      <dl class:list={[styles.specs, 'mono']}>
-        {
-          data.specs.map((spec) => (
-            <>
-              <dt class="muted">{spec.label}</dt>
-              <dd>{spec.value}</dd>
-            </>
-          ))
-        }
-        {
-          data.source && (
-            <>
-              <dt class="muted">license</dt>
-              <dd>MIT</dd>
-            </>
-          )
-        }
-      </dl>
-    </section>
-
-    <nav class={styles.around} aria-label="前後の作品">
-      {
-        newer ? (
-          <a class:list={[styles.neighbour, styles.next, 'lift']} href={`/works/${newer.id}`}>
-            <span class="mono muted">次の作品 →</span>
-            <span class:list={[styles.name, 'serif']}>{newer.data.title}</span>
-          </a>
-        ) : (
-          <span class:list={[styles.neighbour, styles.none, styles.next]}>
-            <span class="mono">次の作品 →</span>
-            <span>これが最新の作品です</span>
-          </span>
-        )
-      }
-      {
-        older ? (
-          <a class:list={[styles.neighbour, 'lift']} href={`/works/${older.id}`}>
-            <span class="mono muted">← 前の作品</span>
-            <span class:list={[styles.name, 'serif']}>{older.data.title}</span>
-          </a>
-        ) : (
-          <span class:list={[styles.neighbour, styles.none]}>
-            <span class="mono">← 前の作品</span>
-            <span>これが最初の作品です</span>
-          </span>
-        )
-      }
-    </nav>
-  </article>
-</Layout>
+    </WorkSection>
+    <WorkTechniques techniques={data.techniques} />
+    <WorkControls controls={data.controls} />
+    <WorkSpecs specs={data.specs} source={data.source} />
+    <WorkNeighbours older={older} newer={newer} />
+  </LayoutPageWrapper>
+</LayoutDefault>

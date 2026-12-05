@@ -1,0 +1,32 @@
+.title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+}
+
+.hero {
+  @mixin getClampRem font-size, 80, 136;
+
+  letter-spacing: 0.12em;
+  line-height: 1;
+}
+
+.large {
+  @mixin getClampRem font-size, 52, 80;
+
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+}
+
+.medium {
+  @mixin getClampRem font-size, 44, 64;
+
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+}
+
+.small {
+  @mixin getClampRem font-size, 32, 56;
+
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+}

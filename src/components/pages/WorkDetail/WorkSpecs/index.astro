@@ -1,0 +1,27 @@
+---
+import type { Work } from '../../../../utils/works'
+import WorkSection from '../WorkSection/index.astro'
+import styles from './index.module.css'
+
+interface Props {
+  specs: Work['data']['specs']
+  /** Whether the work's source is distributed, and so under the site's licence. */
+  source: boolean
+}
+
+const { specs, source } = Astro.props
+const rows = source ? [...specs, { label: 'license', value: 'MIT' }] : specs
+---
+
+<WorkSection title="仕様">
+  <dl class={styles.specs}>
+    {
+      rows.map((row) => (
+        <>
+          <dt class={styles.label}>{row.label}</dt>
+          <dd>{row.value}</dd>
+        </>
+      ))
+    }
+  </dl>
+</WorkSection>

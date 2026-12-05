@@ -1,0 +1,17 @@
+---
+import BasePanel from '../../../ui/panels/BasePanel/index.astro'
+import SectionTitle from '../../../ui/typographies/SectionTitle/index.astro'
+import styles from './index.module.css'
+
+// One titled block of an article's text, on a plate.
+interface Props {
+  title: string
+}
+
+const { title } = Astro.props
+---
+
+<BasePanel as="section" variant="text" class={styles.section}>
+  <SectionTitle>{title}</SectionTitle>
+  <slot />
+</BasePanel>

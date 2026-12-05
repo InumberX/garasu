@@ -1,0 +1,20 @@
+---
+import MonoText from '../../../ui/typographies/MonoText/index.astro'
+import PageTitle from '../../../ui/typographies/PageTitle/index.astro'
+import styles from './index.module.css'
+
+interface Props {
+  /** How many works there are. The filter script rewrites the count as tags are picked. */
+  total: number
+}
+
+const { total } = Astro.props
+---
+
+<div class={styles.head}>
+  <div class={styles.heading}>
+    <MonoText as="p" muted tracking="wide">Works</MonoText>
+    <PageTitle>作品一覧</PageTitle>
+  </div>
+  <MonoText as="p" class={styles.count} aria-live="polite" data-count>{total} / {total} works</MonoText>
+</div>

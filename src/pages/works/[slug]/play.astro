@@ -1,9 +1,7 @@
 ---
-import '@fontsource/ibm-plex-mono/400.css'
-import '../../../styles/global.css'
-
+import PlayStage from '../../../components/pages/WorkPlay/PlayStage/index.astro'
+import LayoutPlay from '../../../layouts/LayoutPlay/index.astro'
 import { getPlayPaths, type Work } from '../../../utils/works'
-import styles from './_play.module.css'
 
 export const getStaticPaths = getPlayPaths
 
@@ -12,43 +10,8 @@ interface Props {
 }
 
 const { work } = Astro.props
-const { data } = work
-const articleUrl = new URL(`/works/${work.id}`, Astro.site)
 ---
 
-<!doctype html>
-<html lang="ja">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{data.title} | garasu</title>
-    <meta name="description" content={data.summary} />
-    <!-- The article is the page to index; this one is only the piece itself. -->
-    <meta name="robots" content="noindex" />
-    <link rel="canonical" href={articleUrl} />
-    {/* The icon is a render of the glass, so there is no SVG one: the .ico holds 16 to 64px. */}
-    <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" />
-    <link rel="apple-touch-icon" href="/apple-icon.png" type="image/png" sizes="180x180" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#06080b" />
-  </head>
-  <body>
-    <main class={styles.stage} data-stage data-slug={work.id}>
-      <canvas class={styles.canvas} id="work" aria-label={data.thumbAlt} role="img"></canvas>
-      <p class={styles.fallback} data-fallback hidden>
-        この作品の表示には WebGL2 が必要です。お使いのブラウザでは表示できませんでした。
-      </p>
-      <a class:list={[styles.back, 'button lift mono']} href={`/works/${work.id}`}>
-        <span class={styles.mark}>garasu</span>
-        <span class={styles.rule} aria-hidden="true"></span>
-        <span>No.{work.number} {data.title}</span>
-      </a>
-      <button type="button" class:list={[styles.full, 'lift']} aria-label="全画面表示に切り替える" data-fullscreen>
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"></path></svg>
-      </button>
-    </main>
-    <script>
-      import './_play.ts'
-    </script>
-  </body>
-</html>
+<LayoutPlay title={work.data.title} description={work.data.summary} canonicalPath={`/works/${work.id}`}>
+  <PlayStage work={work} />
+</LayoutPlay>

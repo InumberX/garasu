@@ -1,0 +1,10 @@
+---
+import styles from './index.module.css'
+---
+
+{/* The site's background glass (src/fluid). The router keeps this canvas across navigations. */}
+<canvas class={styles.canvas} aria-hidden="true" data-fluid-canvas transition:persist></canvas>
+
+<script>
+  import './background.ts'
+</script>

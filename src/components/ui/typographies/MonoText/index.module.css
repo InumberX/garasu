@@ -1,0 +1,24 @@
+.mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.tight {
+  letter-spacing: 0.04em;
+}
+
+.snug {
+  letter-spacing: 0.08em;
+}
+
+.normal {
+  letter-spacing: 0.12em;
+}
+
+.wide {
+  letter-spacing: 0.2em;
+}
+
+.muted {
+  color: var(--muted);
+}

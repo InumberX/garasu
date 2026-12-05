@@ -1,0 +1,11 @@
+---
+import styles from './index.module.css'
+
+interface Props {
+  size?: 'medium' | 'large'
+}
+
+const { size = 'medium' } = Astro.props
+---
+
+<h2 class:list={[styles.title, styles[size]]}><slot /></h2>

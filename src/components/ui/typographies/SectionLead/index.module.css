@@ -1,0 +1,5 @@
+.lead {
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 2;
+}

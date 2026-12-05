@@ -1,0 +1,21 @@
+.latest {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding-block: 64px 96px;
+  scroll-margin-top: 16px;
+}
+
+.head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.heading {
+  align-items: baseline;
+  display: flex;
+  gap: 20px;
+}

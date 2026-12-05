@@ -1,0 +1,14 @@
+/* The instructions are worded for the input the device has. */
+.touch {
+  display: none;
+}
+
+@media (--media-no-hover) {
+  .pointer {
+    display: none;
+  }
+
+  .touch {
+    display: block;
+  }
+}

@@ -7,6 +7,7 @@
 //   @mixin getContainerQuerySm { ... }         width >= sm, of the nearest container (<main>)
 //   @mixin getContainerQueryReverseSm { ... }  width <  sm
 //   @mixin getMediaQuerySm { ... }             the same against the viewport; also Reverse / Between
+//   @mixin getSurfacePlate; / getSurfaceLift;  the two kinds of glass (src/styles/mixins.css)
 //   @media (--media-hover) { ... }             a named condition from src/styles/custom-media.css
 //
 // postcss-nested then unwraps the `&` rules the mixins produce (and allows nesting in general).
@@ -73,6 +74,8 @@ const fluid = (minSize, maxSize) => {
 const config = {
   plugins: {
     'postcss-mixins': {
+      // The mixins written in CSS (the glass surfaces); the ones below are computed.
+      mixinsFiles: ['./src/styles/mixins.css'],
       mixins: {
         ...queryMixins,
         getFontSize: (mixin, fontSize) => {

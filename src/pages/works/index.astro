@@ -1,45 +1,18 @@
 ---
-import WorkCard from '../../components/WorkCard/index.astro'
-import { TAGS, TAG_IDS } from '../../data/tags'
-import Layout from '../../layouts/Layout/index.astro'
+import TagFilter from '../../components/pages/Works/TagFilter/index.astro'
+import WorksHead from '../../components/pages/Works/WorksHead/index.astro'
+import WorksResult from '../../components/pages/Works/WorksResult/index.astro'
+import LayoutPageWrapper from '../../components/ui/layouts/LayoutPageWrapper/index.astro'
+import LayoutDefault from '../../layouts/LayoutDefault/index.astro'
 import { getWorks } from '../../utils/works'
-import styles from './_index.module.css'
 
 const works = await getWorks()
 ---
 
-<Layout title="作品一覧" description="garasu の作品一覧。タグで絞り込めます。">
-  <div class:list={[styles.page, 'container']}>
-    <div class={styles.head}>
-      <div class={styles.heading}>
-        <p class:list={[styles.eyebrow, 'mono muted']}>Works</p>
-        <h1 class:list={[styles.title, 'serif']}>作品一覧</h1>
-      </div>
-      <p class:list={[styles.count, 'mono']} aria-live="polite" data-count>{works.length} / {works.length} works</p>
-    </div>
-
-    <div class={styles.filter} role="group" aria-label="タグで絞り込む（複数選択できます）" data-filter data-tags={TAG_IDS.join(' ')}>
-      <span class:list={[styles.filterLabel, 'mono muted']}>tag</span>
-      <button type="button" class="chip lift" aria-pressed="true" data-tag-all>すべて</button>
-      {
-        TAG_IDS.map((id) => (
-          <button type="button" class="chip lift" aria-pressed="false" data-tag={id}>
-            {TAGS[id].label}
-          </button>
-        ))
-      }
-    </div>
-
-    <div class={styles.grid} data-list>
-      {works.map((work, index) => <WorkCard work={work} eager={index < 3} />)}
-    </div>
-
-    <p class={styles.empty} data-empty hidden>選んだタグをすべて持つ作品はまだありません。</p>
-
-    <button type="button" class:list={[styles.more, 'button lift']} data-more hidden>さらに表示</button>
-  </div>
-</Layout>
-
-<script>
-  import './_filter.ts'
-</script>
+<LayoutDefault title="作品一覧" description="garasu の作品一覧。タグで絞り込めます。">
+  <LayoutPageWrapper>
+    <WorksHead total={works.length} />
+    <TagFilter />
+    <WorksResult works={works} />
+  </LayoutPageWrapper>
+</LayoutDefault>

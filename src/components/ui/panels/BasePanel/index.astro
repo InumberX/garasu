@@ -1,0 +1,17 @@
+---
+import type { HTMLAttributes, HTMLTag } from 'astro/types'
+
+import styles from './index.module.css'
+
+type Props = HTMLAttributes<'div'> & {
+  as?: HTMLTag
+  /** `text` is a little more opaque, for body text over the background. */
+  variant?: 'default' | 'text'
+}
+
+const { as: Tag = 'div', variant = 'default', class: className, ...rest } = Astro.props
+---
+
+<Tag class:list={[styles.panel, variant === 'text' && styles.text, className]} {...rest}>
+  <slot />
+</Tag>

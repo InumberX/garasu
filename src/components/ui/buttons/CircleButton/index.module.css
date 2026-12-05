@@ -1,0 +1,11 @@
+.button {
+  @mixin getSurfaceLift;
+
+  align-items: center;
+  border-radius: 50%;
+  color: var(--ink);
+  display: inline-flex;
+  height: 48px;
+  justify-content: center;
+  width: 48px;
+}

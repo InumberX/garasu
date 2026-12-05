@@ -1,0 +1,23 @@
+---
+import type { Work } from '../../../../utils/works'
+import BaseButton from '../../../ui/buttons/BaseButton/index.astro'
+import WorkCardList from '../../../ui/lists/WorkCardList/index.astro'
+import SectionLead from '../../../ui/typographies/SectionLead/index.astro'
+import styles from './index.module.css'
+
+// The works, and what the filter script shows around them: a line when nothing matches, and a
+// button for the works past the first PAGE_SIZE.
+interface Props {
+  works: Work[]
+}
+
+const { works } = Astro.props
+---
+
+<WorkCardList works={works} eagerCount={3} />
+
+<SectionLead data-empty hidden>選んだタグをすべて持つ作品はまだありません。</SectionLead>
+
+<div class={styles.more} data-more hidden>
+  <BaseButton>さらに表示</BaseButton>
+</div>

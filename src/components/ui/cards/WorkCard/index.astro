@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets'
+
+import { TAGS } from '../../../../data/tags'
+import type { Work } from '../../../../utils/works'
+import CircleArrow from '../../icons/CircleArrow/index.astro'
+import MonoText from '../../typographies/MonoText/index.astro'
+import styles from './index.module.css'
+
+interface Props {
+  work: Work
+  /** Load the image at once: for cards visible without scrolling. */
+  eager?: boolean
+}
+
+const { work, eager = false } = Astro.props
+const { data } = work
+---
+
+<a class={styles.card} href={`/works/${work.id}`} data-work data-tags={data.tags.join(' ')}>
+  <Image
+    src={data.thumb}
+    alt=""
+    widths={[400, 800]}
+    sizes="(min-width: 1000px) 400px, (min-width: 660px) 46vw, 92vw"
+    loading={eager ? 'eager' : 'lazy'}
+  />
+  <span class={styles.label}>
+    <MonoText muted>No.{work.number} · {data.publishedAt.getUTCFullYear()}</MonoText>
+    <span class={styles.row}>
+      <span class={styles.title}>{data.title}</span>
+      <CircleArrow />
+    </span>
+    <MonoText muted tracking="tight">{data.tags.map((tag) => TAGS[tag].label).join(' / ')}</MonoText>
+  </span>
+</a>

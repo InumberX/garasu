@@ -1,0 +1,54 @@
+---
+import { Image } from 'astro:assets'
+
+import { downloadUrl, playUrl, sourceUrl, type Work } from '../../../../utils/works'
+import BaseButton from '../../../ui/buttons/BaseButton/index.astro'
+import SvgIcon from '../../../ui/icons/SvgIcon/index.astro'
+import styles from './index.module.css'
+
+// The still of the work, which opens the work itself in a new tab, and the links to its source.
+interface Props {
+  work: Work
+}
+
+const { work } = Astro.props
+const { data } = work
+---
+
+<div class={styles.stage}>
+  <a
+    class={styles.frame}
+    href={playUrl(work.id)}
+    target="_blank"
+    rel="noopener"
+    aria-label={`${data.title} を新しいタブで開く`}
+  >
+    <Image
+      src={data.thumb}
+      alt={data.thumbAlt}
+      widths={[640, 1200, 2000]}
+      sizes="(min-width: 1104px) 1008px, 92vw"
+      loading="eager"
+    />
+    <span class={styles.open}>
+      <BaseButton as="span" variant="primary">作品を開く <SvgIcon name="open" /></BaseButton>
+    </span>
+  </a>
+  <div class={styles.actions}>
+    <p class={styles.note}>新しいタブで全画面表示します。WebGL2 に対応したブラウザが必要です。</p>
+    {
+      data.source && (
+        <div class={styles.buttons}>
+          <BaseButton href={sourceUrl(work.id)} fullOnNarrow>
+            <SvgIcon name="code" />
+            ソースを見る
+          </BaseButton>
+          <BaseButton href={downloadUrl(work.id)} download data-astro-reload fullOnNarrow>
+            <SvgIcon name="download" />
+            一式をダウンロード（zip）
+          </BaseButton>
+        </div>
+      )
+    }
+  </div>
+</div>

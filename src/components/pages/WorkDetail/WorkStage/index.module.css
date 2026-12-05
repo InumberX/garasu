@@ -1,0 +1,60 @@
+.stage {
+  display: flex;
+  flex-direction: column;
+
+  @mixin getClampPx gap, 16, 24;
+}
+
+.frame {
+  @mixin getSurfaceLift;
+
+  border-radius: 20px;
+  display: block;
+  position: relative;
+
+  @mixin getClampPx padding, 8, 12;
+}
+
+.frame img {
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  object-fit: cover;
+  object-position: 62% 50%;
+  width: 100%;
+
+  @mixin getContainerQueryReverseSm {
+    aspect-ratio: 4 / 3;
+    object-position: 66% 50%;
+  }
+}
+
+.open {
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
+}
+
+.actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  @mixin getContainerQueryReverseSm {
+    width: 100%;
+  }
+}

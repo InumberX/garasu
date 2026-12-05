@@ -1,0 +1,45 @@
+---
+import { ClientRouter } from 'astro:transitions'
+
+import '@fontsource/ibm-plex-mono/400.css'
+import '@fontsource/ibm-plex-mono/500.css'
+import '@fontsource/shippori-mincho/400.css'
+import '@fontsource/zen-kaku-gothic-new/400.css'
+import '@fontsource/zen-kaku-gothic-new/500.css'
+import '../../styles/global.css'
+
+import AppHead from '../../components/common/AppHead/index.astro'
+import LayoutBackground from '../../components/common/LayoutBackground/index.astro'
+import LayoutFooter from '../../components/common/LayoutFooter/index.astro'
+import LayoutHeader from '../../components/common/LayoutHeader/index.astro'
+import LayoutMain from '../../components/ui/layouts/LayoutMain/index.astro'
+
+// The site's pages: the background glass, the header, the page and the footer.
+interface Props {
+  /** The page's own title; the site name is appended. Omit on the top page. */
+  title?: string
+  description?: string
+  /** An image for link previews, as a path from the site root. Defaults to the site's OGP image. */
+  image?: string
+  /** How the background glass looks behind this page. */
+  fluid?: 'hero' | 'ambient'
+}
+
+const { title, description, image, fluid = 'ambient' } = Astro.props
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <AppHead title={title} description={description} image={image} />
+    <ClientRouter />
+  </head>
+  <body>
+    <LayoutBackground />
+    <LayoutHeader />
+    <LayoutMain fluid={fluid}>
+      <slot />
+    </LayoutMain>
+    <LayoutFooter />
+  </body>
+</html>

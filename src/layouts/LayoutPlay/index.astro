@@ -1,0 +1,35 @@
+---
+import '@fontsource/ibm-plex-mono/400.css'
+import '../../styles/global.css'
+
+import AppHead from '../../components/common/AppHead/index.astro'
+import styles from './index.module.css'
+
+// A work on its own, in the tab the article opens: no header, footer or background glass, and
+// no client router. The article is the page to index, so this one names it as canonical and
+// stays out of search engines.
+interface Props {
+  title: string
+  description: string
+  /** The article's path. */
+  canonicalPath: string
+}
+
+const { title, description, canonicalPath } = Astro.props
+---
+
+<!doctype html>
+<html lang="ja" class={styles.root}>
+  <head>
+    <AppHead
+      title={title}
+      description={description}
+      canonicalPath={canonicalPath}
+      noIndex
+      themeColor="#06080b"
+    />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,13 @@
+.title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.medium {
+  @mixin getClampRem font-size, 24, 28;
+}
+
+.large {
+  @mixin getClampRem font-size, 30, 36;
+}

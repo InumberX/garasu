@@ -1,0 +1,33 @@
+.techniques {
+  display: flex;
+  flex-direction: column;
+
+  @mixin getClampPx gap, 16, 24;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+
+  @mixin getClampPx gap, 16, 24;
+}
+
+.technique {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  @mixin getClampPx padding, 20, 24;
+}
+
+.name {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.text {
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.9;
+}

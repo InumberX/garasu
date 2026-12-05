@@ -48,14 +48,30 @@ src/
     thumb.jpg        一覧と記事の静止画
   fluid/             サイトの背景（白地のガラスの造形）
   data/tags.ts       タグの語彙
-  components/<Name>/ index.astro と index.module.css
-  layouts/Layout/    index.astro と background.ts（背景の流体を起動する）
-  pages/             index（トップ）、works/index（一覧）、works/[slug]/index（記事）、works/[slug]/play（作品の全画面）
-  styles/            global.css（トークンと、板・ボタンの共通の見た目）、custom-media.css
-  utils/             works.ts（作品の取得、静的パス）、meta.ts（<head> の値）、tag-filter.js
+  components/        下の「コンポーネント」を参照
+  layouts/           LayoutDefault（サイトのページ）、LayoutPlay（作品の全画面）
+  pages/             ルート。index（トップ）、works/index（一覧）、works/[slug]/index（記事）、works/[slug]/play（作品の全画面）、404
+  styles/            global.css（トークンと要素の既定）、mixins.css（ガラスの面）、custom-media.css
+  utils/             works.ts（作品の取得、静的パス、URL）、meta.ts（<head> の値）、tag-filter.js
 workers/             Worker の入口（app.ts）と、Basic 認証・404 の処理（handler.ts）
 scripts/build-downloads.mjs
 ```
+
+## コンポーネント
+
+after_works・yorozu と同じ 3 層に分ける。どれも `<Name>/index.astro` と `index.module.css`（スタイルが要るときだけ）。
+
+| 層 | 置くもの | 今あるもの |
+|---|---|---|
+| `components/common/` | サイトに 1 つだけある枠の部品 | `AppHead`（`<head>` の中身）、`LayoutHeader`、`LayoutFooter`、`LayoutBackground`（背景の流体の canvas と起動のスクリプト） |
+| `components/ui/<種類>/` | 使い回す部品。種類は複数形 | `buttons/`（`BaseButton`、`CircleButton`）、`tags/BaseTag`、`panels/BasePanel`、`cards/WorkCard`、`lists/WorkCardList`、`icons/`（`SvgIcon`、`CircleArrow`）、`typographies/`（`PageTitle`、`SectionTitle`、`SectionLead`、`MonoText`）、`layouts/`（`LayoutMain`、`LayoutInner`、`LayoutPageWrapper`） |
+| `components/pages/<ページ>/` | そのページだけの部品 | `Top/`、`Works/`、`WorkDetail/`、`WorkPlay/`、`NotFound/` |
+
+- **ルート（`src/pages/*.astro`）は、データの取得とページの組み立てだけを持つ。** レイアウトを選び、`components/pages/` の部品を並べる。ルートに HTML の要素やスタイルを直接書かない。
+- **見た目を持つものは必ず部品にする。** `global.css` に共通のクラスは置かない（置くのはトークンと、`a`・`img`・`button` などの要素の既定だけ）。
+- 部品の見た目の違いは props で選ぶ（`BaseButton` の `variant`・`size`、`PageTitle` の `size`、`MonoText` の `tracking` など）。置き場所や並べ方（余白、位置、幅）は、使う側が外側の要素か、`class` で渡したクラスで決める。**`class` で渡してよいのは、部品自身が持たないプロパティだけ**（同じプロパティを渡すと、どちらが勝つかは CSS の読み込み順で決まり、当てにできない）。
+- `BaseButton` は `href` があればリンク、無ければボタン。すでにリンクの中にある見た目だけのボタンは `as="span"`。`BaseTag` は `href` があればリンク、無ければ `aria-pressed` を持つ切り替えボタン。
+- レイアウト（`src/layouts/`）は `<html>` から始まるページ全体の枠。`LayoutDefault` はヘッダー・フッター・背景の流体・クライアントルーターを持つ。`LayoutPlay` はどれも持たず、暗い背景だけ。`<head>` はどちらも `AppHead` に任せる。
 
 ## ファイルの分け方
 
@@ -63,16 +79,16 @@ scripts/build-downloads.mjs
 
 | 中身 | 置き場所 | 読み込み方 |
 |---|---|---|
-| HTML | `index.astro`（ページは `src/pages/` の各ファイル） | — |
-| CSS | 同じ場所の CSS Modules。コンポーネントは `index.module.css`、ページは `_<ページ名>.module.css` | 先頭の `---` の中で `import styles from './index.module.css'`、`class={styles.name}` |
-| ブラウザで動く TS | 同じ場所の `.ts`。ページは `_<名前>.ts` | `<script>import './_filter.ts'</script>` |
+| HTML | `index.astro` | — |
+| CSS | 同じ場所の `index.module.css`（CSS Modules） | 先頭の `---` の中で `import styles from './index.module.css'`、`class={styles.name}` |
+| ブラウザで動く TS | 同じ場所の `.ts`（`TagFilter/filter.ts`、`PlayStage/play.ts`、`LayoutBackground/background.ts`） | `<script>import './filter.ts'</script>` |
 | ビルド時に動く TS | `src/utils/` の関数 | 先頭の `---` の中で import して呼ぶ。`---` の中に残すのは、import・props の受け取り・関数の呼び出しだけ |
 
 - **`.astro` に `<style>` を書かない。** `<script>` の中身は import の 1 行だけにする。
-- **`src/pages/` に置くページ以外のファイルは、名前を `_` で始める**（`_index.module.css`、`_filter.ts`）。Astro は `src/pages/` の `.ts` をエンドポイントとして公開するので、`_` が無いと URL になる。
-- CSS Modules のクラス名は camelCase（`styles.techniqueName` と書けるように）。`global.css` の共通のクラスは kebab-case のまま。stylelint がそれぞれ検査する。
-- 共通のクラスと併用するときは `class:list={[styles.card, 'lift']}`。
-- CSS Modules の中で共通のクラスを指すときは `:global(.button)`。要素は `.card img` のように、モジュールのクラスの子孫として書く（要素だけのセレクターはサイト全体に効いてしまう）。
+- **`src/pages/` にはルートの `.astro` だけを置く。** Astro は `src/pages/` の `.ts` をエンドポイントとして公開するので、スクリプトやスタイルを置くと URL になる（どうしても置くなら、名前を `_` で始める）。
+- CSS Modules のクラス名は camelCase（`styles.fullOnNarrow` と書けるように）。stylelint が検査する。
+- 複数のクラスを付けるときは `class:list={[styles.neighbour, styles.link]}`。
+- 要素は `.card img` のように、モジュールのクラスの子孫として書く（要素だけのセレクターはサイト全体に効いてしまう）。
 - スクリプトから要素を探すときは、クラス名ではなく `data-` 属性を使う（クラス名はビルドで変わる）。
 
 ## テスト
@@ -119,12 +135,12 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 
 ## 背景の流体
 
-`src/fluid/fluid.js` の `createFluid(canvas)`。`layouts/Layout/index.astro` の `<canvas id="fluid" transition:persist>` に描く。起動するのは `layouts/Layout/background.ts`。
+`src/fluid/fluid.js` の `createFluid(canvas)`。`components/common/LayoutBackground` の canvas（`transition:persist`）に描く。起動するのは同じ場所の `background.ts`。
 
 - **ページ遷移をまたいで残す。** `<ClientRouter />` が中身だけを差し替え、`transition:persist` の canvas はそのまま引き継がれる。WebGL の状態もアニメーションも途切れない。
-- 見た目は 2 つあり、その間を補間する。`hero`（トップ。造形が横長の画面では右、縦長では上に寄る）と `ambient`（それ以外。拡大して中央に置き、淡くする）。ページは `<main data-fluid>` で選ぶ（`Layout` の `fluid` プロパティ）。トップではスクロール量でも `ambient` へ寄る。
+- 見た目は 2 つあり、その間を補間する。`hero`（トップ。造形が横長の画面では右、縦長では上に寄る）と `ambient`（それ以外。拡大して中央に置き、淡くする）。ページは `<main data-fluid>` で選ぶ（`LayoutDefault` の `fluid` プロパティ。`ui/layouts/LayoutMain` が属性を付ける）。トップではスクロール量でも `ambient` へ寄る。
 - three.js は、ページの表示が終わってから動的 import で読む。
-- **ルーターはモジュールスクリプトを再実行しない。** ページ固有の初期化は `astro:page-load` に掛ける（`pages/works/_filter.ts` の絞り込みが例）。流体の見た目の切り替えは `astro:after-swap`。
+- **ルーターはモジュールスクリプトを再実行しない。** ページ固有の初期化は `astro:page-load` に掛ける（`components/pages/Works/TagFilter/filter.ts` の絞り込みが例）。流体の見た目の切り替えは `astro:after-swap`。
 - `prefers-reduced-motion` では時間を進めず、大きさか見た目が変わったときだけ描く。`ambient` では解像度を落とし、1 フレームおきに描く。フレームが間に合わないときは解像度を段階的に下げる。
 
 ## デザイン
@@ -132,20 +148,20 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 - **デザインの正は claude.ai のアーティファクト「garasu — デザイン案の比較」の C 案（白い硝子）。** PC 幅とスマホ幅のそれぞれに、トップ・作品一覧・記事・全画面の 4 枚がある。
 - **リセットは ress 6**（npm の `ress`。sugidama・after_works と同じ版）。`global.css` の先頭で `reset` レイヤーに入れて読み込む。作品の全画面ページ（`/play`）も `global.css` を読むので同じリセットが効き、zip の単体 HTML には `scripts/build-downloads.mjs` が同じ ress を `reset` レイヤーで埋め込む。サイト自身のスタイルはレイヤーの外なので、詳細度や順序によらず ress に勝つ。ress が消すフォーカスの輪郭は `:focus-visible` で戻し、`[hidden]` は `display` を持つ要素でも隠れるよう `!important` で指定している。リンクの色と下線は ress が触らないので、`global.css` で外している。
 - 白ベース。書体は題名に明朝（Shippori Mincho）、番号と技法に等幅（IBM Plex Mono）、本文にゴシック（Zen Kaku Gothic New）。`@fontsource` から自前で配信する。
-- **読むものと押せるものを、形と影で分ける（色では分けない）。**
+- **読むものと押せるものを、形と影で分ける（色では分けない）。** 2 つの面は `src/styles/mixins.css` の mixin で、部品が自分の CSS Modules に取り込む。
 
-  | 種類 | 見た目 | クラス |
-  |---|---|---|
-  | 読むもの | 四角いすりガラスの板。落ち影なし | `.plate`（本文は `.plate--text`） |
-  | 押せるもの | 落ち影があり浮いている。ホバーで上がり、押すと沈む | `.lift`（`.button`、`.chip`、カード） |
-  | 主要なボタン | より白く、影が大きい | `.button--primary` |
-  | 選択中のタグ | 影が消えて沈んでいる | `.chip[aria-pressed='true']` |
+  | 種類 | 見た目 | mixin | 使っている部品 |
+  |---|---|---|---|
+  | 読むもの | 四角いすりガラスの板。落ち影なし | `getSurfacePlate` | `BasePanel`（本文用は `variant="text"`） |
+  | 押せるもの | 落ち影があり浮いている。ホバーで上がり、押すと沈む | `getSurfaceLift` | `BaseButton`、`CircleButton`、`BaseTag`、`WorkCard`、記事の静止画の枠、前後の作品 |
+  | 主要なボタン | より白く、影が大きい | — | `BaseButton` の `variant="primary"` |
+  | 選択中のタグ | 影が消えて沈んでいる | — | `BaseTag` の `pressed` |
 
 - 押せるものの高さは 44px 以上。
 
 ## アイコンと OGP
 
-`public/` に置く。`layouts/Layout/index.astro` と `/play` のページが読む。
+`public/` に置く。`components/common/AppHead` が読み、両方のレイアウトが使う。
 
 | ファイル | 用途 |
 |---|---|
@@ -176,6 +192,7 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
   | `@mixin getLineClamp 3;` | 行数で切る |
   | `@mixin getContainerQuerySm { … }` / `getContainerQueryReverseSm` | コンテナの幅が sm 以上 / 未満 |
   | `@mixin getMediaQuerySm { … }` / `Reverse` / `Between` | 同じものを画面の幅で |
+  | `@mixin getSurfacePlate;` / `@mixin getSurfaceLift;` | ガラスの 2 つの面（`src/styles/mixins.css` に CSS で定義。ほかは `postcss.config.mjs` で計算） |
 
   ブレークポイントは xs 360、sm 576、md 768、lg 992、xl 1200、xxl 1400。
 
@@ -193,8 +210,8 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
   上の 3 つは after_works と同じ定義。
 
 - **幅で変わる大きさは `clamp()` を手で書かず、`getClampPx` / `getClampRem` を使う。** 値が 2 つある指定は分けて書く（`padding-block-start` と `padding-block-end`）。
-- **ページの中のレイアウトを幅で切り替えるときは、メディアクエリではなくコンテナクエリを使う**（yorozu と同じ）。`<main>` が `container-type: inline-size` を持つ。メディアクエリを使うのは、上の名前付きの条件（幅ではない特性と、トップのメインビジュアルの縦横比）だけ。
-- **stylelint**（`.stylelintrc.json`）が `src` の `.css` を見る。設定は sugidama のものが元で、`stylelint-config-standard` に、プロパティのアルファベット順（`stylelint-order`）を足している。garasu で足したのは、`@mixin` と `@custom-media` を知らない at-rule として扱わないこと、CSS Modules の `:global()` を許すこと、クラス名の形（`global.css` は kebab-case で `--modifier` 付きも可、`*.module.css` は camelCase）。`-webkit-backdrop-filter` を書くので `property-no-vendor-prefix` は切ってある。
+- **ページの中のレイアウトを幅で切り替えるときは、メディアクエリではなくコンテナクエリを使う**（yorozu と同じ）。`ui/layouts/LayoutMain` の `<main>` が `container-type: inline-size` を持つ。メディアクエリを使うのは、上の名前付きの条件（幅ではない特性と、トップのメインビジュアルの縦横比）だけ。
+- **stylelint**（`.stylelintrc.json`）が `src` の `.css` を見る。設定は sugidama のものが元で、`stylelint-config-standard` に、プロパティのアルファベット順（`stylelint-order`）を足している。garasu で足したのは、`@mixin`・`@define-mixin`・`@custom-media` を知らない at-rule として扱わないこと、CSS Modules の `:global()` を許すこと、クラス名の形（`*.module.css` は camelCase）。mixin を定義する `mixins.css` だけ、ネストの検査を 2 つ切ってある。`-webkit-backdrop-filter` を書くので `property-no-vendor-prefix` は切ってある。
 - 同じセレクターを 2 回書けない（`no-duplicate-selectors`）ので、コンテナクエリの mixin は、そのセレクターの最初のブロックの中に書く。
 - mixin が作る宣言には、mixin の `source` を付けている。無いと Vite がビルドのたびに警告を出す。
 - **対応ブラウザは `package.json` の `browserslist`。** Chrome・Edge・Firefox・Android の Chrome は最新 1 版（after_works と同じ）、Safari と iOS は 17 以上。Safari だけ広いのは、すりガラスの `backdrop-filter` が Safari 17 では `-webkit-` 付きでしか効かないため。

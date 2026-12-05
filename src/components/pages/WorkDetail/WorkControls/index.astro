@@ -1,0 +1,16 @@
+---
+import type { Work } from '../../../../utils/works'
+import WorkSection from '../WorkSection/index.astro'
+import styles from './index.module.css'
+
+interface Props {
+  controls: Work['data']['controls']
+}
+
+const { controls } = Astro.props
+---
+
+<WorkSection title="操作">
+  <p class={styles.pointer}>{controls.pointer}</p>
+  <p class={styles.touch}>{controls.touch}</p>
+</WorkSection>

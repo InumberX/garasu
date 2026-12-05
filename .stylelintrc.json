@@ -25,6 +25,7 @@
       {
         "ignoreAtRules": [
           "mixin",
+          "define-mixin",
           "custom-media"
         ]
       }
@@ -64,6 +65,15 @@
             "message": "Class names in a CSS module are camelCase, so they read as styles.name"
           }
         ]
+      }
+    },
+    {
+      "files": [
+        "src/styles/mixins.css"
+      ],
+      "rules": {
+        "nesting-selector-no-missing-scoping-root": null,
+        "no-invalid-position-declaration": null
       }
     }
   ],

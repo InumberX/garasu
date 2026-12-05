@@ -1,0 +1,19 @@
+---
+import type { HTMLAttributes, HTMLTag } from 'astro/types'
+
+import styles from './index.module.css'
+
+// The monospaced label: numbers, dates, technique names, the small English captions.
+type Props = HTMLAttributes<'span'> & {
+  as?: HTMLTag
+  muted?: boolean
+  /** Letter spacing, from tightest to widest. */
+  tracking?: 'tight' | 'snug' | 'normal' | 'wide'
+}
+
+const { as: Tag = 'span', muted = false, tracking = 'normal', class: className, ...rest } = Astro.props
+---
+
+<Tag class:list={[styles.mono, styles[tracking], muted && styles.muted, className]} {...rest}>
+  <slot />
+</Tag>

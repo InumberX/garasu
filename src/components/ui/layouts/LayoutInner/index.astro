@@ -1,0 +1,17 @@
+---
+import type { HTMLAttributes, HTMLTag } from 'astro/types'
+
+import styles from './index.module.css'
+
+type Props = HTMLAttributes<'div'> & {
+  as?: HTMLTag
+  /** `narrow` is the width of an article. */
+  size?: 'default' | 'narrow'
+}
+
+const { as: Tag = 'div', size = 'default', class: className, ...rest } = Astro.props
+---
+
+<Tag class:list={[styles.inner, size === 'narrow' && styles.narrow, className]} {...rest}>
+  <slot />
+</Tag>

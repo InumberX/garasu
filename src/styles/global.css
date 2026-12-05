@@ -6,12 +6,8 @@
 @import url('ress/dist/ress.min.css') layer(reset);
 
 /*
- * Tokens and the shared vocabulary of surfaces.
- *
- * Two kinds of glass, told apart by shape and shadow, never by colour:
- * - a plate (.plate) is read: a rectangle with no drop shadow, lying on the page;
- * - a lifted piece (.lift, and .button / .chip / .card--link built on it) is pressed: it casts a
- *   shadow, rises on hover and sinks when pressed. A selected chip stays sunk.
+ * Tokens and the defaults of bare elements. Everything with a look of its own is a component
+ * with its CSS module; the two glass surfaces they share are mixins in mixins.css.
  */
 :root {
   --bg: #f7f8f7;
@@ -46,12 +42,6 @@ body {
   min-height: 100svh;
 }
 
-/* The container the getContainerQuery* mixins measure: page layout follows its width. */
-main {
-  container-type: inline-size;
-  flex: 1;
-}
-
 /* ress leaves links as the browser draws them. */
 a {
   color: inherit;
@@ -79,161 +69,8 @@ button {
   display: none !important;
 }
 
-/* The background canvas. It keeps its place across navigations (transition:persist). */
-#fluid {
-  height: 100%;
-  inset: 0;
-  opacity: 0;
-  pointer-events: none;
-  position: fixed;
-  transition: opacity 1.2s ease;
-  width: 100%;
-  z-index: -1;
-}
-
-#fluid.is-ready {
-  opacity: 1;
-}
-
-.container {
-  margin-inline: auto;
-  max-width: var(--page);
-  padding-inline: var(--gutter);
-  width: 100%;
-}
-
-.mono {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  letter-spacing: 0.12em;
-}
-
-.muted {
-  color: var(--muted);
-}
-
-.serif {
-  font-family: var(--font-serif);
-  font-weight: 400;
-}
-
-.visually-hidden {
-  clip-path: inset(50%);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
-}
-
-/* ── glass that is read */
-.plate {
-  -webkit-backdrop-filter: blur(24px) saturate(1.5);
-  backdrop-filter: blur(24px) saturate(1.5);
-  background: linear-gradient(135deg, rgb(255 255 255 / 80%), rgb(255 255 255 / 46%));
-  border: 1px solid rgb(255 255 255 / 95%);
-  border-radius: 16px;
-  box-shadow: var(--glass-edge);
-}
-
-.plate--text {
-  background: linear-gradient(135deg, rgb(255 255 255 / 86%), rgb(255 255 255 / 60%));
-}
-
-/* ── glass that is pressed */
-.lift {
-  -webkit-backdrop-filter: blur(24px) saturate(1.5);
-  backdrop-filter: blur(24px) saturate(1.5);
-  background: linear-gradient(135deg, rgb(255 255 255 / 92%), rgb(255 255 255 / 68%));
-  border: 1px solid rgb(255 255 255 / 95%);
-  box-shadow:
-    inset 0 1px 0 #fff,
-    var(--shadow-lift);
-  transition:
-    box-shadow 0.25s ease,
-    transform 0.25s ease;
-}
-
-@media (--media-hover) {
-  .lift:hover {
-    box-shadow:
-      inset 0 1px 0 #fff,
-      var(--shadow-lift-hover);
-    transform: translateY(-2px);
-  }
-}
-
-.lift:active {
-  box-shadow: inset 0 2px 5px rgb(20 24 26 / 24%);
-  transform: translateY(1px);
-}
-
-.button {
-  align-items: center;
-  border-radius: 999px;
-  display: inline-flex;
-  font-size: 14px;
-  gap: 10px;
-  justify-content: center;
-  letter-spacing: 0.08em;
-  min-height: 48px;
-  padding: 0 24px;
-  white-space: nowrap;
-}
-
-.button--primary {
-  background: linear-gradient(135deg, #fff, rgb(255 255 255 / 86%));
-  border-color: #fff;
-  box-shadow:
-    inset 0 1px 0 #fff,
-    var(--shadow-lift-hover);
-  font-size: 15px;
-  letter-spacing: 0.1em;
-  min-height: 56px;
-  padding: 0 30px;
-}
-
-.chip {
-  align-items: center;
-  border-radius: 999px;
-  display: inline-flex;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  min-height: 44px;
-  padding: 0 18px;
-}
-
-.chip[aria-pressed='true'],
-.chip[aria-pressed='true']:hover {
-  background: rgb(255 255 255 / 45%);
-  border-color: rgb(20 24 26 / 22%);
-  box-shadow: inset 0 2px 5px rgb(20 24 26 / 24%);
-  font-weight: 500;
-  transform: none;
-}
-
-.arrow {
-  align-items: center;
-  background: rgb(255 255 255 / 90%);
-  border: 1px solid rgb(255 255 255 / 95%);
-  border-radius: 50%;
-  box-shadow:
-    inset 0 1px 0 #fff,
-    var(--shadow-lift);
-  display: inline-flex;
-  flex: none;
-  height: 44px;
-  justify-content: center;
-  width: 44px;
-}
-
 @media (--media-reduced-motion) {
   html {
     scroll-behavior: auto;
-  }
-
-  .lift,
-  #fluid {
-    transition: none;
   }
 }

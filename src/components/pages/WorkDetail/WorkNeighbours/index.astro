@@ -1,0 +1,41 @@
+---
+import type { Work } from '../../../../utils/works'
+import MonoText from '../../../ui/typographies/MonoText/index.astro'
+import styles from './index.module.css'
+
+interface Props {
+  older?: Work
+  newer?: Work
+}
+
+const { older, newer } = Astro.props
+---
+
+<nav class={styles.around} aria-label="前後の作品">
+  {
+    newer ? (
+      <a class:list={[styles.neighbour, styles.link, styles.next]} href={`/works/${newer.id}`}>
+        <MonoText muted>次の作品 →</MonoText>
+        <span class={styles.name}>{newer.data.title}</span>
+      </a>
+    ) : (
+      <span class:list={[styles.neighbour, styles.none, styles.next]}>
+        <MonoText>次の作品 →</MonoText>
+        <span>これが最新の作品です</span>
+      </span>
+    )
+  }
+  {
+    older ? (
+      <a class:list={[styles.neighbour, styles.link]} href={`/works/${older.id}`}>
+        <MonoText muted>← 前の作品</MonoText>
+        <span class={styles.name}>{older.data.title}</span>
+      </a>
+    ) : (
+      <span class:list={[styles.neighbour, styles.none]}>
+        <MonoText>← 前の作品</MonoText>
+        <span>これが最初の作品です</span>
+      </span>
+    )
+  }
+</nav>
