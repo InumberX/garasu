@@ -47,6 +47,17 @@ describe('toSitemapXml', () => {
     )
   })
 
+  it('dates a changed article by its update', () => {
+    const updated = toSitemapXml({
+      site: SITE,
+      works: {
+        ja: [{ id: 'a', publishedAt: new Date('2026-01-01'), updatedAt: new Date('2026-02-03') }],
+        en: [],
+      },
+    })
+    expect(updated).toContain('<lastmod>2026-02-03</lastmod>')
+  })
+
   it('escapes what XML reserves', () => {
     const escaped = toSitemapXml({
       site: SITE,

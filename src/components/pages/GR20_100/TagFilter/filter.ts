@@ -1,4 +1,11 @@
-import { PAGE_SIZE, matches, parseTags, toSearch, toggle } from '../../../../utils/tag-filter.js'
+import {
+  PAGE_SIZE,
+  matches,
+  parseTags,
+  toSearch,
+  toggle,
+  withSearch,
+} from '../../../../utils/tag-filter.js'
 
 // Runs on every visit to this page: the router does not re-run module scripts, so the setup
 // hangs off its page-load event (which also fires on the first load).
@@ -42,7 +49,7 @@ const setup = () => {
   const langLinks = [...document.querySelectorAll<HTMLAnchorElement>('a[data-lang-switch]')]
   const syncLangLinks = () => {
     const search = toSearch(selected, known)
-    for (const link of langLinks) link.href = new URL(link.href).pathname + search
+    for (const link of langLinks) link.href = withSearch(link.href, search)
   }
 
   const select = (next: string[]) => {

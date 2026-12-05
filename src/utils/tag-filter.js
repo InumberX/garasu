@@ -16,6 +16,9 @@ export const toSearch = (selected, known) => {
   return text ? `?${text}` : ''
 }
 
+/** A link's path with the selection as its query, replacing whatever query it had. */
+export const withSearch = (href, search) => new URL(href).pathname + search
+
 /** A work matches when it carries every selected tag. No selection matches everything. */
 export const matches = (workTags, selected) => selected.every((tag) => workTags.includes(tag))
 

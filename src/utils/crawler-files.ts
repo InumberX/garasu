@@ -20,25 +20,21 @@ const escapeXml = (text: string) =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&apos;')
 
-type SitemapWork = { id: string; publishedAt: Date }
+type SitemapWork = { id: string; publishedAt: Date; updatedAt?: Date }
+export type SitemapWorks = Record<Lang, SitemapWork[]>
 
 /**
  * The top page and the list in every language, then each work's article in the languages it
- * has. The play pages are left out: they are noindex and name the article as canonical.
+ * has, dated by its last update (`updatedAt`) or, without one, its publication. The play pages
+ * are left out: they are noindex and name the article as canonical.
  */
-export const toSitemapXml = ({
-  site,
-  works,
-}: {
-  site: string
-  works: Record<Lang, SitemapWork[]>
-}) => {
+export const toSitemapXml = ({ site, works }: { site: string; works: SitemapWorks }) => {
   const urls = LANGS.flatMap((lang) => [
     { path: toLangPath(lang, '/') },
     { path: toLangPath(lang, '/works') },
     ...works[lang].map((work) => ({
       path: toLangPath(lang, `/works/${work.id}`),
-      lastmod: work.publishedAt.toISOString().slice(0, 10),
+      lastmod: (work.updatedAt ?? work.publishedAt).toISOString().slice(0, 10),
     })),
   ])
   const entries = urls.map(({ path, lastmod }: { path: string; lastmod?: string }) =>

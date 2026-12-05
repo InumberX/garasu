@@ -190,7 +190,7 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 - **404**: `404.html` と `en/404.html` ができ、Worker が URL の言語のものを返す（`/en` の下なら英語）。
 - **hreflang**: 両方の言語にあるページは、`<link rel="alternate" hreflang>` で `ja`・`en`・`x-default`（日本語）を名乗る（`getPageMeta()` の `alternates`）。もう一方の言語に無いページ（英語版の無い作品の記事、404）と、noindex の全画面ページには出さない。yorozu・sugidama には無い、garasu だけのもの。
 - 404 の言語の切り替えは、もう一方の言語のトップへ行く。
-- **`robots.txt` と `sitemap.xml`**: ビルドが作る（`src/pages/robots.txt.ts`・`sitemap.xml.ts`、中身は `src/utils/crawler-files.ts`）。`robots.txt` は `NO_INDEX` が `true` の環境（ステージング、ローカル）では全体を `Disallow` にする。サイトマップには、トップと作品一覧を両方の言語で、記事をその言語の版がある分だけ載せる（`lastmod` は公開日）。全画面ページは noindex なので載せない。
+- **`robots.txt` と `sitemap.xml`**: ビルドが作る（`src/pages/robots.txt.ts`・`sitemap.xml.ts`、中身は `src/utils/crawler-files.ts`）。`robots.txt` は `NO_INDEX` が `true` の環境（ステージング、ローカル）では全体を `Disallow` にする。サイトマップには、トップと作品一覧を両方の言語で、記事をその言語の版がある分だけ載せる（`lastmod` は `updatedAt`、無ければ公開日。公開後に作品を直したら、`index.md` に `updatedAt` を書く）。全画面ページは noindex なので載せない。
 - トップの題字「硝子」は英語でもそのまま（`lang="ja"` を付ける）。
 
 ## 背景の流体

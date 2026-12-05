@@ -17,6 +17,9 @@ const works = defineCollection({
       title: z.string(),
       summary: z.string(),
       publishedAt: z.coerce.date(),
+      // Set when a published work is changed: the sitemap's <lastmod>. The number and the order
+      // stay with publishedAt.
+      updatedAt: z.coerce.date().optional(),
       tags: z.array(z.enum(TAG_IDS)).min(1),
       techniques: z.array(z.object({ id: z.string(), name: z.string(), description: z.string() })),
       controls: z.object({ pointer: z.string(), touch: z.string() }),

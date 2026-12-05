@@ -37,6 +37,12 @@ type PageMetaInput = {
 const toPublicPath = (pathname: string) =>
   pathname.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '') || '/'
 
+/**
+ * True on staging and in a local build (site-env.mjs), so search engines leave them alone: the
+ * pages carry noindex and robots.txt disallows everything.
+ */
+export const isNoIndex = () => process.env.NO_INDEX === 'true'
+
 /** The values a page's <head> shows, worked out from what the page passes its layout. */
 export const getPageMeta = ({
   title,
@@ -64,6 +70,5 @@ export const getPageMeta = ({
         ),
       }))
     : [],
-  // True on staging and in a local build (site-env.mjs), so search engines leave them alone.
-  noIndex: process.env.NO_INDEX === 'true',
+  noIndex: isNoIndex(),
 })
