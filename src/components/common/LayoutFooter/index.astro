@@ -1,12 +1,10 @@
 ---
-import { getCopyright } from '../../../utils/copyright'
 import { getLangFromPathname } from '../../../utils/i18n'
 import LayoutInner from '../../ui/layouts/LayoutInner/index.astro'
 import styles from './index.module.css'
 import { MESSAGES } from './messages'
 
 const t = MESSAGES[getLangFromPathname(Astro.url.pathname)]
-const copyright = getCopyright()
 ---
 
 <LayoutInner as="footer">
@@ -16,7 +14,7 @@ const copyright = getCopyright()
       <a href="https://github.com/InumberX/garasu">GitHub</a>
       <a href="https://yorozu.afterworks.jp">yorozu</a>
       <a href="https://sugidama.afterworks.jp">sugidama</a>
-      <small class={styles.LayoutFooter__copyright} lang="en" translate="no">{copyright}</small>
+      <small class={styles.LayoutFooter__copyright} lang="en" translate="no">© NiNE, ALL RIGHTS RESERVED.</small>
     </div>
   </div>
 </LayoutInner>

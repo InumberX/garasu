@@ -53,7 +53,7 @@ src/
   layouts/           LayoutDefault（サイトのページ）、LayoutPlay（作品の全画面）
   pages/             robots.txt.ts、sitemap.xml.ts と、[...lang]/ の下のルート: index（トップ）、works/index（一覧）、works/[slug]/index（記事）、works/[slug]/play（作品の全画面）、404
   styles/            global.css（トークンと要素の既定）、mixins.css（ガラスの面）、custom-media.css
-  utils/             works.ts（作品の取得、静的パス、URL）、copyright.ts（フッターの著作権表記）、work-list.ts（言語ごとの作品の並び）、i18n.ts（言語）、meta.ts（<head> の値）、crawler-files.ts（robots.txt と sitemap.xml の中身）、tag-filter.js
+  utils/             works.ts（作品の取得、静的パス、URL）、work-list.ts（言語ごとの作品の並び）、i18n.ts（言語）、meta.ts（<head> の値）、crawler-files.ts（robots.txt と sitemap.xml の中身）、tag-filter.js
 workers/             Worker の入口（app.ts）と、Basic 認証・404 の処理（handler.ts）
 scripts/             build-downloads.mjs（zip）、check-layers.mjs（ビルド結果のレイヤーの検査）
 ```
