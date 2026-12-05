@@ -2,9 +2,11 @@
 import type { HTMLTag } from 'astro/types'
 
 import LayoutInner from '../LayoutInner/index.astro'
+import LayoutSection from '../LayoutSection/index.astro'
 import styles from './index.module.css'
 
-// The column a page's blocks stack in, with the page's space above and below.
+// A page that is one column of blocks: the band (LayoutSection), the width (LayoutInner) and
+// the space between the blocks.
 type Props = {
   as?: HTMLTag
   /** The width, as LayoutInner's `size`. */
@@ -16,6 +18,8 @@ type Props = {
 const { as = 'div', size = 'large', gap = 'medium' } = Astro.props
 ---
 
-<LayoutInner as={as} size={size} class:list={[styles.wrapper, styles[gap]]}>
-  <slot />
-</LayoutInner>
+<LayoutSection as={as} topSpace="small" bottomSpace="medium">
+  <LayoutInner size={size} class:list={[styles.wrapper, styles[gap]]}>
+    <slot />
+  </LayoutInner>
+</LayoutSection>

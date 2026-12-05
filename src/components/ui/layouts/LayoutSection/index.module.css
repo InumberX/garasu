@@ -1,0 +1,31 @@
+.topNone {
+  padding-block-start: 0;
+}
+
+.topSmall {
+  @mixin getClampPx padding-block-start, 40, 72;
+}
+
+.topMedium {
+  @mixin getClampPx padding-block-start, 64, 96;
+}
+
+.topLarge {
+  @mixin getClampPx padding-block-start, 64, 128;
+}
+
+.bottomNone {
+  padding-block-end: 0;
+}
+
+.bottomSmall {
+  @mixin getClampPx padding-block-end, 40, 72;
+}
+
+.bottomMedium {
+  @mixin getClampPx padding-block-end, 64, 96;
+}
+
+.bottomLarge {
+  @mixin getClampPx padding-block-end, 64, 128;
+}

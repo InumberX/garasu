@@ -1,0 +1,35 @@
+---
+import type { HTMLAttributes, HTMLTag } from 'astro/types'
+
+import styles from './index.module.css'
+
+// One band of a page: it owns the space above and below, and nothing else. The width is
+// LayoutInner's, inside it.
+type Space = 'none' | 'small' | 'medium' | 'large'
+
+type Props = HTMLAttributes<'section'> & {
+  as?: HTMLTag
+  topSpace?: Space
+  bottomSpace?: Space
+}
+
+const TOP = { none: styles.topNone, small: styles.topSmall, medium: styles.topMedium, large: styles.topLarge }
+const BOTTOM = {
+  none: styles.bottomNone,
+  small: styles.bottomSmall,
+  medium: styles.bottomMedium,
+  large: styles.bottomLarge,
+}
+
+const {
+  as: Tag = 'section',
+  topSpace = 'medium',
+  bottomSpace = 'medium',
+  class: className,
+  ...rest
+} = Astro.props
+---
+
+<Tag class:list={[TOP[topSpace], BOTTOM[bottomSpace], className]} {...rest}>
+  <slot />
+</Tag>

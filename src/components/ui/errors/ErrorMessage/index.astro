@@ -1,5 +1,6 @@
 ---
 import LayoutInner from '../../layouts/LayoutInner/index.astro'
+import LayoutSection from '../../layouts/LayoutSection/index.astro'
 import MonoText from '../../typographies/MonoText/index.astro'
 import PageTitle from '../../typographies/PageTitle/index.astro'
 import SectionLead from '../../typographies/SectionLead/index.astro'
@@ -16,9 +17,11 @@ type Props = {
 const { code, title, text } = Astro.props
 ---
 
-<LayoutInner class={styles.message}>
-  <MonoText as="p" muted>{code}</MonoText>
-  <PageTitle size="small">{title}</PageTitle>
-  <SectionLead>{text}</SectionLead>
-  <slot />
-</LayoutInner>
+<LayoutSection as="div" topSpace="large" bottomSpace="large">
+  <LayoutInner class={styles.message}>
+    <MonoText as="p" muted>{code}</MonoText>
+    <PageTitle size="small">{title}</PageTitle>
+    <SectionLead>{text}</SectionLead>
+    <slot />
+  </LayoutInner>
+</LayoutSection>
