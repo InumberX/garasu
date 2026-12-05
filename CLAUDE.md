@@ -125,21 +125,22 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 
 ## アイコンと OGP
 
-yorozu と同じ一式を `public/` に置く。`Layout.astro` と `/play` のページが読む。
+`public/` に置く。`Layout.astro` と `/play` のページが読む。
 
 | ファイル | 用途 |
 |---|---|
-| `favicon.svg` | マークの元。背景は透明 |
-| `favicon.ico` | SVG のアイコンに対応しないブラウザ用。16・24・32・48px |
-| `apple-icon.png` | 180px。白地にマークと、床に落ちる影と光 |
-| `android-icon-192.png`、`android-icon-512.png` | `manifest.webmanifest` の `any` |
-| `android-icon-maskable-512.png` | 同じく `maskable`。マークを安全領域（中央の 80%）に収めてある |
+| `favicon.ico` | タブ用。16・24・32・48・64px。角をわずかに丸め、白いタブでも輪郭が残るよう薄い縁の線を 1 本入れてある |
+| `apple-icon.png` | 180px。四角いっぱいで不透明（iOS が角を丸める） |
+| `android-icon-192.png`、`android-icon-512.png` | `manifest.webmanifest` の `any`。角を丸めてある |
+| `android-icon-maskable-512.png` | 同じく `maskable`。四角いっぱいで不透明 |
 | `manifest.webmanifest` | 名前、色、上の 3 つのアイコン |
 | `assets/img/img-ogp.jpg` | 1200×630。サイト全体の OGP 画像 |
 
-- マークは、ガラスの造形を上から 3 色（緑・青・橙）の光で照らした形。色は背景の流体と同じ系統で、小さくしても読めるよう彩度を上げてある。
-- PNG と ico は SVG から書き出したもの。白地の版の元は `design/icon-tile.svg` と `design/icon-tile-maskable.svg`。マークを変えたら全部を書き出し直す。
-- OGP 画像は、サイトの背景の流体を実際に描画した画像に、サイトと同じ書体で文字を重ねたもの。
+- **アイコンは、サイトの背景の流体を実際に描画した画像。** 四角の全体をガラスの表面に見立て、中に形を置かない。描いた図（つやのある玉、斜めの反射の板など）はサイトの淡い透明感と結びつかず、採らなかった。
+- 元の画像は `design/icon-source.png`（1024px）。`src/fluid/fluid.js` を、正方形の canvas・視点のずらしなし・造形の拡大 3 倍・時刻 12・カメラの位置 (0.6, 0.2) で描いたもの。すべてのアイコンはこれを縮めて作る（縮小は sharp の lanczos3）。
+- 実写の画像なので `favicon.svg` はない（yorozu にはある）。
+- 淡い画像なので、16px では「淡い色の四角」に見える。ガラスの質感が分かるのは 32px 以上。
+- OGP 画像は、同じ流体を描画した画像に、サイトと同じ書体で文字を重ねたもの。
 - **ページごとの OGP**: 記事ページは作品の静止画（`thumb`）、それ以外は `img-ogp.jpg`。`twitter:card` は常に `summary_large_image`。
 - OGP 画像を差し替えるときは、ファイル名を変える。SNS は画像の URL で覚えているので、同じ名前のままだと古い画像が出続ける。
 
