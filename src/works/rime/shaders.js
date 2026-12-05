@@ -168,7 +168,7 @@ void main(){
       float d=length(cell-uSeeds[i].xy);
       float dot_=smoothstep(uSeeds[i].z,uSeeds[i].z-2.0,d);
       state.r=max(state.r,dot_);
-      state.b=max(state.b,dot_*1.4);
+      state.b=max(state.b,dot_*0.9);
     }
   }
   gl_FragColor=state;
@@ -224,6 +224,8 @@ uniform vec2 uCells;
 uniform float uTime;
 uniform float uFade;
 uniform vec2 uParallax;
+uniform float uSeed;
+uniform vec3 uSeeds[SEED_COUNT];
 varying vec2 vUv;
 ${HASH}
 
@@ -268,49 +270,87 @@ void main(){
   // keep the horizon and the sun in view on a tall screen
   float fit=min(1.0,aspect/0.9);
   vec4 relief=texture2D(tRelief,vUv);
-  float ice=smoothstep(0.08,0.75,relief.x);
+  vec2 px=vUv*uRes;
+  vec2 cell=vUv*uCells;
+
+  // The ice is not smooth: it is made of fine needles that lie along the crystal's three axes
+  // (the same axes the simulation grows its branches along). On the flank of a branch the
+  // needles follow the branch; where the surface is level all three show.
+  float theta0=6.2832*fbm(vUv*vec2(uCells.x/uCells.y,1.0)*1.3+uSeed*7.31);
+  float steep=length(relief.zw);
+  vec2 along=steep>1e-5?vec2(-relief.w,relief.z)/steep:vec2(0.0);
+  float sure=smoothstep(0.01,0.08,steep);
+  float fibre=0.0;
+  vec2 bend=vec2(0.0);
+  float total=0.0;
+  for(int k=0;k<3;k++){
+    float a=theta0+float(k)*1.0472;
+    vec2 d=vec2(cos(a),sin(a));
+    vec2 n=vec2(-d.y,d.x);
+    float w=mix(1.0,3.0*pow(abs(dot(along,d)),6.0),sure)+0.02;
+    vec2 q=vec2(dot(cell,d)*0.07,dot(cell,n)*0.85)+float(k)*31.7;
+    float v=vnoise(q)*0.65+vnoise(q*vec2(2.1,2.3)+5.0)*0.35;
+    fibre+=w*v;
+    bend+=w*(v-0.5)*n;
+    total+=w;
+  }
+  fibre/=total;
+  bend/=total;
+
+  // the needles also fray the edge of the ice
+  float edge=relief.x*(1.0-relief.x)*4.0;
+  float ice=smoothstep(0.08,0.75,relief.x+(fibre-0.5)*0.55*edge);
   float thick=relief.y;
   float wet=texture2D(tWet,vUv).r*(1.0-ice);
 
-  // the frost's own grain: finer than the simulation's cells
-  vec2 px=vUv*uRes;
+  // and a grain finer than the needles
   float grain=vnoise(px*0.55)*0.6+vnoise(px*0.21)*0.4;
-  vec2 slope=relief.zw*uCells.y*0.011;
-  slope+=(vec2(vnoise(px*0.33+11.0),vnoise(px*0.33+47.0))-0.5)*0.55*ice;
+  // the speck each crystal started from stands out as a bead, so the relief is levelled there
+  float core=1.0;
+  for(int i=0;i<SEED_COUNT;i++)core=min(core,smoothstep(2.0,10.0,length(cell-uSeeds[i].xy)));
+  vec2 slope=relief.zw*uCells.y*0.011*core;
+  slope+=bend*1.5*ice;
+  slope+=(vec2(vnoise(px*0.33+11.0),vnoise(px*0.33+47.0))-0.5)*0.4*ice;
   vec3 nrm=normalize(vec3(-slope,1.0));
 
   // water left on the glass bends the view a little
   vec2 drip=(vec2(vnoise(px*0.045+3.0),vnoise(px*0.045+19.0))-0.5)*wet;
 
-  float depth=clamp(thick*0.8-0.05,0.0,1.0);
+  float depth=mix(0.75,clamp(thick*0.8-0.05,0.0,1.0),core);
   float blur=ice*(0.55+0.45*depth);
   vec2 q=p/fit+vec2(0.0,(1.0-fit)*0.1)-uParallax*0.012+nrm.xy*0.035*ice+drip*0.03;
   vec3 col=outside(q,blur);
 
   // the ice: lit from behind and to the side by the low sun
-  vec3 light=normalize(vec3(SUN.x*fit-p.x,SUN.y-p.y,0.55));
+  vec2 sun=SUN*vec2(fit,1.0);
+  vec3 light=normalize(vec3(sun-p,0.55));
   float lit=clamp(dot(nrm,light),0.0,1.0);
-  float glow=exp(-dot(p-SUN*vec2(fit,1.0),p-SUN*vec2(fit,1.0))*2.2);
+  float glow=exp(-dot(p-sun,p-sun)*2.2);
   vec3 shade=mix(vec3(0.69,0.78,0.90),vec3(0.86,0.80,0.84),glow);
   vec3 bright=mix(vec3(1.0,1.0,1.0),vec3(1.0,0.95,0.88),glow);
-  vec3 body=mix(shade,bright,smoothstep(0.25,0.95,lit*0.75+depth*0.35+(grain-0.5)*0.25));
-  float cover=ice*(0.24+0.62*depth+0.08*grain);
+  float tone=lit*0.75+depth*0.35+(grain-0.5)*0.22+(fibre-0.5)*0.45;
+  vec3 body=mix(shade,bright,smoothstep(0.25,0.95,tone));
+  float cover=ice*(0.24+0.62*depth+0.08*grain+0.16*(fibre-0.5));
   col=mix(col,body,clamp(cover,0.0,0.94));
 
   // the rim of the ice, where meltwater gathers and catches the light
-  float rim=relief.x*(1.0-relief.x)*4.0;
-  col+=vec3(1.0,0.97,0.92)*rim*0.03;
+  col+=vec3(1.0,0.97,0.92)*edge*0.03;
   col+=vec3(1.0)*wet*0.035*smoothstep(0.55,0.9,vnoise(px*0.09));
 
-  // glints: facets that happen to face the light, turning with time and the pointer
+  // Glints: each small facet has its own tilt, and lights up when that tilt throws the sun
+  // at the eye. So they gather around the sun, and shift as the pointer moves the eye.
   vec2 cellSize=vec2(max(uRes.y/420.0,1.5));
   vec2 id=floor(px/cellSize);
   vec2 f=fract(px/cellSize)-0.5;
   vec2 rnd=hash22(id);
-  float phase=rnd.x*6.2832+uTime*(0.25+rnd.y*0.6)+dot(uParallax,rnd-0.5)*9.0;
-  float glint=pow(max(sin(phase),0.0),40.0)*step(0.8,hash12(id+3.7));
-  glint*=smoothstep(0.5,0.1,length(f))*ice*(0.35+depth);
-  col+=mix(vec3(1.0,0.96,0.9),0.6+0.4*cos(6.2832*(rnd.y+vec3(0.0,0.33,0.67))),0.35)*glint*(0.8+1.4*glow);
+  vec2 tilt=(rnd-0.5)*1.1+nrm.xy*0.4;
+  tilt+=0.05*vec2(sin(uTime*(0.3+rnd.x)+rnd.y*40.0),cos(uTime*(0.25+rnd.y)+rnd.x*40.0));
+  vec3 facet=normalize(vec3(tilt,1.0));
+  vec3 eye=normalize(vec3(uParallax*0.1,1.0));
+  vec3 halfway=normalize(normalize(vec3(sun-p,0.45))+eye);
+  float glint=pow(max(dot(facet,halfway),0.0),450.0);
+  glint*=smoothstep(0.5,0.1,length(f))*ice*(0.3+depth)*(0.35+1.6*glow);
+  col+=mix(vec3(1.0,0.96,0.9),0.6+0.4*cos(6.2832*(rnd.y+vec3(0.0,0.33,0.67))),0.3)*glint*1.6;
 
   // lens: a little fall-off toward the corners, and dither so the pale sky does not band
   vec2 v=vUv-0.5;

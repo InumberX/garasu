@@ -10,7 +10,7 @@ techniques:
     description: An ice crystal grows more easily in six directions. Making the interface freeze more or less readily depending on its direction breaks a flat edge up into branches. The directions turn slightly from place to place on the pane, so the branches curve.
   - id: relief
     name: Thickness and shading
-    description: Ice that froze first, in colder water, is laid down thicker, and that thickness is recorded. The surface direction is taken from its relief and shaded by the low morning sun.
+    description: Ice that froze first, in colder water, is laid down thicker, and that thickness is recorded. The surface direction is taken from its relief and shaded by the low morning sun. Fine needles lying along the crystal's axes are laid over the surface, and only the facets turned to throw the sun at the eye light up.
   - id: defocus
     name: A view out of focus
     description: The focus is on the glass, so the snowy landscape outside is blurred. The thicker the frost, the whiter and more diffuse the view behind it.

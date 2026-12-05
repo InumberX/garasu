@@ -117,15 +117,21 @@ export const mount = (canvas, options = {}) => {
   )
   const reliefMat = material(S.RELIEF_FRAG, { tState: { value: null }, uTexel: { value: texel } })
   const wetMat = material(S.WET_FRAG, { tState: { value: null }, uTexel: { value: texel } })
-  const displayMat = material(S.DISPLAY_FRAG, {
-    tRelief: { value: null },
-    tWet: { value: null },
-    uRes: { value: new Vector2(1, 1) },
-    uCells: { value: cells },
-    uTime: { value: 0 },
-    uFade: { value: 0 },
-    uParallax: { value: new Vector2() },
-  })
+  const displayMat = material(
+    S.DISPLAY_FRAG,
+    {
+      tRelief: { value: null },
+      tWet: { value: null },
+      uRes: { value: new Vector2(1, 1) },
+      uCells: { value: cells },
+      uTime: { value: 0 },
+      uFade: { value: 0 },
+      uParallax: { value: new Vector2() },
+      uSeed: simMat.uniforms.uSeed,
+      uSeeds: simMat.uniforms.uSeeds,
+    },
+    { SEED_COUNT }
+  )
 
   const stateOptions = {
     type: stateType,
@@ -170,7 +176,7 @@ export const mount = (canvas, options = {}) => {
       else if (edge === 2) seed.set(inset, along * h, 0)
       else if (edge === 3) seed.set(w - inset, along * h, 0)
       else seed.set((0.15 + 0.7 * Math.random()) * w, (0.15 + 0.7 * Math.random()) * h, 0)
-      seed.z = 3.5 + Math.random() * 2
+      seed.z = 3 + Math.random()
     })
     simMat.uniforms.uSeed.value = Math.random()
     simMat.uniforms.uThaw.value = 0
