@@ -1,5 +1,6 @@
 ---
 import { getPageMeta } from '../../../utils/meta'
+import GoogleAnalytics from '../GoogleAnalytics/index.astro'
 
 type Props = {
   /** The page's own title; the site name is appended. Omit on the top page. */
@@ -42,3 +43,4 @@ const meta = getPageMeta({
 <meta property="og:type" content={meta.ogType} />
 <meta property="og:image" content={meta.ogImage} />
 <meta name="twitter:card" content="summary_large_image" />
+<GoogleAnalytics />

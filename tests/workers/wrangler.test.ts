@@ -50,6 +50,12 @@ describe('wrangler.jsonc', () => {
     expect(environments.production?.vars?.NO_INDEX).toBe('false')
   })
 
+  it('measures each environment under its own Google Analytics property', () => {
+    const ids = Object.values(environments).map((env) => String(env.vars?.GOOGLE_ANALYTICS_ID))
+    for (const id of ids) expect(id).toMatch(/^G-[A-Z0-9]+$/)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
   it('marks staging in the site name', () => {
     expect(environments.production?.vars?.SITE_NAME).toBe('garasu')
     expect(environments.development?.vars?.SITE_NAME).not.toBe('garasu')
@@ -62,6 +68,7 @@ describe('readSiteEnv', () => {
       SITE_URL: 'http://localhost:4321',
       SITE_NAME: 'garasu(development)',
       NO_INDEX: 'true',
+      GOOGLE_ANALYTICS_ID: '',
     })
   })
 

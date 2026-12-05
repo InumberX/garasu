@@ -1,4 +1,5 @@
-// The per-environment values the site is built with: SITE_URL, SITE_NAME and NO_INDEX.
+// The per-environment values the site is built with: SITE_URL, SITE_NAME, NO_INDEX
+// and GOOGLE_ANALYTICS_ID.
 //
 // They live in wrangler.jsonc, under each environment's `vars`, as sugidama's do, so a deploy
 // from a laptop and one from CI build the same site and nothing is configured in GitHub.
@@ -8,12 +9,14 @@
 import { fileURLToPath } from 'node:url'
 import { experimental_readRawConfig } from 'wrangler'
 
-export const SITE_ENV_KEYS = ['SITE_URL', 'SITE_NAME', 'NO_INDEX']
+export const SITE_ENV_KEYS = ['SITE_URL', 'SITE_NAME', 'NO_INDEX', 'GOOGLE_ANALYTICS_ID']
 
 const LOCAL = {
   SITE_URL: 'http://localhost:4321',
   SITE_NAME: 'garasu(development)',
   NO_INDEX: 'true',
+  // None: a local build is not measured.
+  GOOGLE_ANALYTICS_ID: '',
 }
 
 const CONFIG_PATH = fileURLToPath(new URL('./wrangler.jsonc', import.meta.url))
