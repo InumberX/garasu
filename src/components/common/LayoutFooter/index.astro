@@ -7,7 +7,7 @@ import { MESSAGES } from './messages'
 const t = MESSAGES[getLangFromPathname(Astro.url.pathname)]
 ---
 
-<LayoutInner as="footer" id="about">
+<LayoutInner as="footer">
   <div class={styles.LayoutFooter__inner}>
     <p class={styles.LayoutFooter__text}>{t.about}</p>
     <div class={styles.LayoutFooter__links}>

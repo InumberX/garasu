@@ -17,20 +17,22 @@ const { otherLangPath } = Astro.props
 const { pathname } = Astro.url
 const lang = getLangFromPathname(pathname)
 const t = MESSAGES[lang]
+const home = toLangPath(lang, '/')
 const works = toLangPath(lang, '/works')
 // The 404 page stands in for a path that does not exist, so its own language leads to the top.
 const isNotFound = switchLangPath(pathname, 'ja') === '/404'
-const ownPath = isNotFound ? toLangPath(lang, '/') : switchLangPath(pathname, lang)
+const ownPath = isNotFound ? home : switchLangPath(pathname, lang)
+const onHome = switchLangPath(pathname, lang) === home
 const onWorks = switchLangPath(pathname, lang).startsWith(works)
 ---
 
 <LayoutInner class={styles.LayoutHeader}>
   <BasePanel as="header" class={styles.LayoutHeader__panel}>
-    <a href={toLangPath(lang, '/')} class={styles.LayoutHeader__mark}>garasu</a>
+    <a href={home} class={styles.LayoutHeader__mark}>garasu</a>
     <div class={styles.LayoutHeader__menu}>
       <nav class={styles.LayoutHeader__nav} aria-label={t.nav}>
+        <a href={home} aria-current={onHome ? 'page' : undefined}>Home</a>
         <a href={works} aria-current={onWorks ? 'page' : undefined}>Works</a>
-        <a href="#about">About</a>
       </nav>
       <nav class:list={[styles.LayoutHeader__nav, styles.LayoutHeader__langs]} aria-label={t.language}>
         {
