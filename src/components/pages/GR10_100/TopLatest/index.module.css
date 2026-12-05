@@ -1,24 +1,26 @@
-/* Where the hero's button scrolls to. */
-.section {
-  scroll-margin-top: 16px;
-}
+@layer component-page {
+  /* Where the hero's button scrolls to. */
+  .section {
+    scroll-margin-top: 16px;
+  }
 
-.latest {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-}
+  .latest {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
 
-.head {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  justify-content: space-between;
-}
+  .head {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: space-between;
+  }
 
-.heading {
-  align-items: baseline;
-  display: flex;
-  gap: 20px;
+  .heading {
+    align-items: baseline;
+    display: flex;
+    gap: 20px;
+  }
 }

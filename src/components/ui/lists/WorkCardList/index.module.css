@@ -1,6 +1,8 @@
-.list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+@layer component-ui-middle {
+  .list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
 
-  @mixin getClampPx gap, 20, 32;
+    @mixin getClampPx gap, 20, 32;
+  }
 }

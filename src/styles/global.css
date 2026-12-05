@@ -1,70 +1,80 @@
 /*
- * ress 6 is the reset (npm `ress`, the version sugidama and after_works use). It sits in a
- * cascade layer, and everything below is unlayered, so the site's own rules win over it
- * whatever their specificity or order.
+ * Cascade layers, weakest first (the order after_works uses):
+ *
+ *   reset, lib, base, component-ui-primitive, component-ui-low, component-ui-middle,
+ *   component-ui-high, component-common, component-page, util
+ *
+ * The statement that sets this order is not written here: postcss.config.mjs puts it at the top
+ * of every stylesheet, because the build splits the CSS into files and the order must be known
+ * whichever of them the browser reads first.
+ *
+ * ress 6 is the reset (npm `ress`, the version sugidama and after_works use).
  */
 @import url('ress/dist/ress.min.css') layer(reset);
 
 /*
  * Tokens and the defaults of bare elements. Everything with a look of its own is a component
- * with its CSS module; the two glass surfaces they share are mixins in mixins.css.
+ * with its CSS module, in the layer its directory names; the two glass surfaces they share are
+ * mixins in mixins.css.
  */
-:root {
-  --bg: #f7f8f7;
-  --ink: #14181a;
-  --ink-soft: #2e3634;
-  --muted: #4f5957;
-  --line: #d9dedb;
-  --font-serif: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
-  --font-sans: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+@layer base {
+  :root {
+    --bg: #f7f8f7;
+    --ink: #14181a;
+    --ink-soft: #2e3634;
+    --muted: #4f5957;
+    --line: #d9dedb;
+    --font-serif: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+    --font-sans: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
-  @mixin getClampPx --gutter, 20, 48;
+    @mixin getClampPx --gutter, 20, 48;
 
-  --page: 1344px;
-  --glass-edge: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(20 24 26 / 6%);
-  --shadow-lift: 0 2px 4px rgb(20 24 26 / 10%), 0 14px 28px -10px rgb(30 60 70 / 40%);
-  --shadow-lift-hover: 0 4px 8px rgb(20 24 26 / 12%), 0 22px 40px -12px rgb(30 60 70 / 50%);
-}
+    --page: 1344px;
+    --glass-edge: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(20 24 26 / 6%);
+    --shadow-lift: 0 2px 4px rgb(20 24 26 / 10%), 0 14px 28px -10px rgb(30 60 70 / 40%);
+    --shadow-lift-hover: 0 4px 8px rgb(20 24 26 / 12%), 0 22px 40px -12px rgb(30 60 70 / 50%);
+  }
 
-html {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  scroll-behavior: smooth;
-  -webkit-text-size-adjust: 100%;
-}
-
-/* ress leaves links as the browser draws them. */
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-img {
-  display: block;
-  height: auto;
-  max-width: 100%;
-}
-
-button {
-  cursor: pointer;
-}
-
-/* ress removes the focus outline from links, buttons and form controls; this puts one back. */
-:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
-}
-
-/* ress hides [hidden] in its layer, where any `display` set below would undo it. */
-[hidden] {
-  display: none !important;
-}
-
-@media (--media-reduced-motion) {
   html {
-    scroll-behavior: auto;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* ress leaves links as the browser draws them. */
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  img {
+    display: block;
+    height: auto;
+    max-width: 100%;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  /* ress removes the focus outline from links, buttons and form controls; this puts one back. */
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  /* ress hides [hidden] in its layer, where any `display` set below would undo it. */
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (--media-reduced-motion) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 }

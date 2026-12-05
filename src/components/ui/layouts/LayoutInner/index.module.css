@@ -1,18 +1,20 @@
-/* Centres its content and keeps it off the edges of the screen. */
-.inner {
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-  width: 100%;
-}
+@layer component-ui-low {
+  /* Centres its content and keeps it off the edges of the screen. */
+  .inner {
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    width: 100%;
+  }
 
-.large {
-  max-width: var(--page);
-}
+  .large {
+    max-width: var(--page);
+  }
 
-.medium {
-  max-width: 1104px;
-}
+  .medium {
+    max-width: 1104px;
+  }
 
-.small {
-  max-width: 768px;
+  .small {
+    max-width: 768px;
+  }
 }

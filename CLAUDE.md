@@ -10,7 +10,7 @@
 
 ```sh
 npm run dev      # astro dev
-npm run build    # astro build のあと、作品ごとの zip を dist/downloads/ に作る
+npm run build    # astro build のあと、レイヤーの順序を検査し、作品ごとの zip を dist/downloads/ に作る
 npm run preview  # ビルド結果を配信する（zip のリンクはここで確認する。dev では 404）
 npm run typecheck   # astro check（型と .astro の検査）
 npm run format      # oxfmt --check（src・scripts・tests・workers と、直下の設定ファイルの js / mjs / ts）
@@ -54,7 +54,7 @@ src/
   styles/            global.css（トークンと要素の既定）、mixins.css（ガラスの面）、custom-media.css
   utils/             works.ts（作品の取得、静的パス、URL）、meta.ts（<head> の値）、tag-filter.js
 workers/             Worker の入口（app.ts）と、Basic 認証・404 の処理（handler.ts）
-scripts/build-downloads.mjs
+scripts/             build-downloads.mjs（zip）、check-layers.mjs（ビルド結果のレイヤーの検査）
 ```
 
 ## コンポーネント
@@ -69,7 +69,7 @@ after_works・yorozu と同じ 3 層に分ける。どれも `<Name>/index.astro
 
 - **ルート（`src/pages/*.astro`）は、データの取得とページの組み立てだけを持つ。** レイアウトを選び、枠の部品（`ui/layouts/`）と `components/pages/` の部品を並べる。ルートに HTML の要素やスタイルを直接書かない。
 - **見た目を持つものは必ず部品にする。** `global.css` に共通のクラスは置かない（置くのはトークンと、`a`・`img`・`button` などの要素の既定だけ）。
-- 部品の見た目の違いは props で選ぶ（`BaseButton` の `variant`・`size`、`PageTitle` の `size`、`MonoText` の `tracking` など）。置き場所や並べ方（余白、位置、幅）は、使う側が外側の要素か、`class` で渡したクラスで決める。**`class` で渡してよいのは、部品自身が持たないプロパティだけ**（同じプロパティを渡すと、どちらが勝つかは CSS の読み込み順で決まり、当てにできない）。
+- 部品の見た目の違いは props で選ぶ（`BaseButton` の `variant`・`size`、`PageTitle` の `size`、`MonoText` の `tracking` など）。置き場所や並べ方（余白、位置、幅）は、使う側が外側の要素か、`class` で渡したクラスで決める。`class` で渡すスタイルがどちらに勝つかは、レイヤーで決まる（下の「カスケードレイヤー」）。同じレイヤーの部品どうしでは、**渡してよいのは部品自身が持たないプロパティだけ**。
 - **画面の枠は、役割ごとの部品を外から順に重ねて作る**（名前と役割は after_works・yorozu と同じ。`LayoutStack` だけ garasu で足した）。
 
   | 部品 | 受け持つもの | 置く場所 |
@@ -121,7 +121,7 @@ yorozu（`YZ`）・sugidama（`SG`）と同じ書式。接頭辞は **`GR`**、�
 | 中身 | 置き場所 | 読み込み方 |
 |---|---|---|
 | HTML | `index.astro` | — |
-| CSS | 同じ場所の `index.module.css`（CSS Modules） | 先頭の `---` の中で `import styles from './index.module.css'`、`class={styles.name}` |
+| CSS | 同じ場所の `index.module.css`（CSS Modules）。全体を `@layer` で囲む | 先頭の `---` の中で `import styles from './index.module.css'`、`class={styles.name}` |
 | ブラウザで動く TS | 同じ場所の `.ts`（`TagFilter/filter.ts`、`PlayStage/play.ts`、`LayoutBackground/background.ts`） | `<script>import './filter.ts'</script>` |
 | ビルド時に動く TS | `src/utils/` の関数 | 先頭の `---` の中で import して呼ぶ。`---` の中に残すのは、import・props の受け取り・関数の呼び出しだけ |
 
@@ -187,7 +187,7 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 ## デザイン
 
 - **デザインの正は claude.ai のアーティファクト「garasu — デザイン案の比較」の C 案（白い硝子）。** PC 幅とスマホ幅のそれぞれに、トップ・作品一覧・記事・全画面の 4 枚がある。
-- **リセットは ress 6**（npm の `ress`。sugidama・after_works と同じ版）。`global.css` の先頭で `reset` レイヤーに入れて読み込む。作品の全画面ページ（`/play`）も `global.css` を読むので同じリセットが効き、zip の単体 HTML には `scripts/build-downloads.mjs` が同じ ress を `reset` レイヤーで埋め込む。サイト自身のスタイルはレイヤーの外なので、詳細度や順序によらず ress に勝つ。ress が消すフォーカスの輪郭は `:focus-visible` で戻し、`[hidden]` は `display` を持つ要素でも隠れるよう `!important` で指定している。リンクの色と下線は ress が触らないので、`global.css` で外している。
+- **リセットは ress 6**（npm の `ress`。sugidama・after_works と同じ版）。`global.css` の先頭で `reset` レイヤーに入れて読み込む。作品の全画面ページ（`/play`）も `global.css` を読むので同じリセットが効き、zip の単体 HTML には `scripts/build-downloads.mjs` が同じ ress を `reset` レイヤーで埋め込む。サイト自身のスタイルは後ろのレイヤーにあるので、詳細度や順序によらず ress に勝つ（「カスケードレイヤー」）。ress が消すフォーカスの輪郭は `:focus-visible` で戻し、`[hidden]` は `display` を持つ要素でも隠れるよう `!important` で指定している。リンクの色と下線は ress が触らないので、`global.css` で外している。
 - 白ベース。書体は題名に明朝（Shippori Mincho）、番号と技法に等幅（IBM Plex Mono）、本文にゴシック（Zen Kaku Gothic New）。`@fontsource` から自前で配信する。
 - **読むものと押せるものを、形と影で分ける（色では分けない）。** 2 つの面は `src/styles/mixins.css` の mixin で、部品が自分の CSS Modules に取り込む。
 
@@ -220,6 +220,32 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 - OGP 画像は、同じ流体を描画した画像に、サイトと同じ書体で文字を重ねたもの。
 - **ページごとの OGP**: 記事ページは作品の静止画（`thumb`）、それ以外は `img-ogp.jpg`。`twitter:card` は常に `summary_large_image`。
 - OGP 画像を差し替えるときは、ファイル名を変える。SNS は画像の URL で覚えているので、同じ名前のままだと古い画像が出続ける。
+
+## カスケードレイヤー
+
+after_works と同じ名前と順序。弱い方から順に:
+
+```
+reset, lib, base, component-ui-primitive, component-ui-low, component-ui-middle, component-ui-high, component-common, component-page, util
+```
+
+**CSS Modules は、必ず全体を `@layer` で囲む。** どのレイヤーかは置き場所で決まる。
+
+| 置き場所 | レイヤー |
+|---|---|
+| ress | `reset` |
+| `src/styles/global.css` の規則、`src/layouts/` | `base` |
+| `components/ui/` の単純な部品（buttons、tags、panels、icons、typographies、layouts、cards） | `component-ui-low` |
+| `components/ui/` の、ほかの部品を並べる部品（`lists/`、`errors/`） | `component-ui-middle` |
+| `components/common/` | `component-common` |
+| `components/pages/` | `component-page` |
+
+`lib`（外部のスタイル）、`component-ui-primitive`、`component-ui-high`、`util` は、今は使っていない。
+
+- 後ろのレイヤーほど強い。**画面の部品（`component-page`）が `class` で渡したスタイルは、`ui` の部品自身のスタイルに、詳細度や読み込み順によらず勝つ。** 同じレイヤーの部品どうし（`ui` の部品が `ui` の部品に渡す場合）は、これまでどおり、相手が持たないプロパティだけを渡す。
+- **順序の宣言（`@layer reset, lib, …;`）は、どの CSS ファイルにも書かない。** `postcss.config.mjs` の `LAYERS` が元で、同じファイルのプラグインが、すべてのスタイルシートの先頭に宣言を足す。ビルドは CSS を複数のファイルと `<style>` に分け、ページによって読む順番が違う。レイヤーの順序は最初に名前が出た場所で決まるので、どのスタイルシートも、使う前に全部の名前を順に宣言しておく必要がある。
+- 検査は 2 つ。`tests/styles/layers.test.ts` は、各 CSS Modules が置き場所に合うレイヤーで囲まれていることを見る。`scripts/check-layers.mjs`（`npm run build` の途中で走る）は、ビルド結果のすべてのスタイルシートが、全レイヤーを正しい順序で宣言していることを見る。
+- `[hidden]` の `!important` は `base` にある。`!important` 付きの宣言は、通常の宣言にレイヤーによらず勝つ。
 
 ## CSS と対応ブラウザ
 

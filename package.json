@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/build-downloads.mjs",
+    "build": "astro build && node scripts/check-layers.mjs && node scripts/build-downloads.mjs",
     "preview": "astro preview",
     "typecheck": "astro check",
     "format": "oxfmt --check \"./{src,scripts,tests,workers}/**/*.{js,mjs,ts}\" \"./*.{mjs,ts}\"",

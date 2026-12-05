@@ -12,7 +12,11 @@
 //
 // postcss-nested then unwraps the `&` rules the mixins produce (and allows nesting in general).
 // `@import` needs no plugin: Vite inlines it.
+import postcssGlobalData from '@csstools/postcss-global-data'
 import postcss from 'postcss'
+import postcssCustomMedia from 'postcss-custom-media'
+import postcssMixins from 'postcss-mixins'
+import postcssNested from 'postcss-nested'
 
 const BREAKPOINTS = {
   xs: 360,
@@ -71,9 +75,36 @@ const fluid = (minSize, maxSize) => {
   return { changing: slope * 100, fixed: minSize - slope * MIN_VIEWPORT }
 }
 
+// The cascade layers, weakest first: the names and order after_works uses. A component's CSS
+// module is wrapped in the layer its directory names (tests/styles/layers.test.ts checks it).
+export const LAYERS = [
+  'reset',
+  'lib',
+  'base',
+  'component-ui-primitive',
+  'component-ui-low',
+  'component-ui-middle',
+  'component-ui-high',
+  'component-common',
+  'component-page',
+  'util',
+]
+
+// Puts the layer order at the top of every stylesheet. The build splits the CSS into files, and
+// a layer takes its place from where it is first named, so each file has to name them all in
+// order before it uses one. Repeating the same order is harmless.
+const layerOrder = () => ({
+  postcssPlugin: 'garasu-layer-order',
+  Once(root) {
+    root.prepend(postcss.atRule({ name: 'layer', params: LAYERS.join(', '), source: root.source }))
+  },
+})
+layerOrder.postcss = true
+
 const config = {
-  plugins: {
-    'postcss-mixins': {
+  plugins: [
+    layerOrder(),
+    postcssMixins({
       // The mixins written in CSS (the glass surfaces); the ones below are computed.
       mixinsFiles: ['./src/styles/mixins.css'],
       mixins: {
@@ -109,14 +140,12 @@ const config = {
           ])
         },
       },
-    },
+    }),
     // Makes the @custom-media definitions known to every stylesheet, without an @import in each.
-    '@csstools/postcss-global-data': {
-      files: ['./src/styles/custom-media.css'],
-    },
-    'postcss-custom-media': {},
-    'postcss-nested': {},
-  },
+    postcssGlobalData({ files: ['./src/styles/custom-media.css'] }),
+    postcssCustomMedia(),
+    postcssNested(),
+  ],
 }
 
 export default config

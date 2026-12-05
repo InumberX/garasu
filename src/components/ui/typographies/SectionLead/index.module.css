@@ -1,5 +1,7 @@
-.lead {
-  color: var(--ink-soft);
-  font-size: 15px;
-  line-height: 2;
+@layer component-ui-low {
+  .lead {
+    color: var(--ink-soft);
+    font-size: 15px;
+    line-height: 2;
+  }
 }

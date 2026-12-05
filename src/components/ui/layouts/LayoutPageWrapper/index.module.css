@@ -1,12 +1,14 @@
-.wrapper {
-  @mixin getClampPx padding-block-start, 40, 72;
-  @mixin getClampPx padding-block-end, 64, 96;
-}
+@layer component-ui-low {
+  .wrapper {
+    @mixin getClampPx padding-block-start, 40, 72;
+    @mixin getClampPx padding-block-end, 64, 96;
+  }
 
-.topNoSpace {
-  padding-block-start: 0;
-}
+  .topNoSpace {
+    padding-block-start: 0;
+  }
 
-.bottomNoSpace {
-  padding-block-end: 0;
+  .bottomNoSpace {
+    padding-block-end: 0;
+  }
 }

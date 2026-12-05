@@ -1,4 +1,6 @@
-.more {
-  display: flex;
-  justify-content: center;
+@layer component-page {
+  .more {
+    display: flex;
+    justify-content: center;
+  }
 }

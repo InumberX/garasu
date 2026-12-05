@@ -1,42 +1,44 @@
-.around {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+@layer component-page {
+  .around {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
 
-  @mixin getClampPx gap, 16, 24;
-}
-
-.neighbour {
-  border-radius: 16px;
-  display: flex;
-  flex-direction: column;
-  font-size: 14px;
-  gap: 8px;
-
-  @mixin getClampPx padding, 20, 24;
-}
-
-.link {
-  @mixin getSurfaceLift;
-}
-
-.next {
-  align-items: flex-end;
-  text-align: right;
-
-  /* Side by side, the older work is on the left and the newer on the right. */
-  @mixin getContainerQuerySm {
-    order: 2;
+    @mixin getClampPx gap, 16, 24;
   }
-}
 
-.none {
-  border: 1px dashed #8c9491;
-  color: var(--muted);
-}
+  .neighbour {
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    font-size: 14px;
+    gap: 8px;
 
-.name {
-  font-family: var(--font-serif);
-  font-size: 24px;
-  font-weight: 400;
-  letter-spacing: 0.06em;
+    @mixin getClampPx padding, 20, 24;
+  }
+
+  .link {
+    @mixin getSurfaceLift;
+  }
+
+  .next {
+    align-items: flex-end;
+    text-align: right;
+
+    /* Side by side, the older work is on the left and the newer on the right. */
+    @mixin getContainerQuerySm {
+      order: 2;
+    }
+  }
+
+  .none {
+    border: 1px dashed #8c9491;
+    color: var(--muted);
+  }
+
+  .name {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+  }
 }

@@ -1,14 +1,16 @@
-/* One column. minmax(0, 1fr) lets a block shrink below its content's width, so a long word or
-   a wide image cannot push the column past the screen. */
-.stack {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
+@layer component-ui-low {
+  /* One column. minmax(0, 1fr) lets a block shrink below its content's width, so a long word or
+     a wide image cannot push the column past the screen. */
+  .stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
 
-.medium {
-  @mixin getClampPx gap, 28, 40;
-}
+  .medium {
+    @mixin getClampPx gap, 28, 40;
+  }
 
-.large {
-  @mixin getClampPx gap, 40, 72;
+  .large {
+    @mixin getClampPx gap, 40, 72;
+  }
 }

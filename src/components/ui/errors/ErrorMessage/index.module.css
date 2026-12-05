@@ -1,6 +1,8 @@
-.message {
-  align-items: flex-start;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+@layer component-ui-middle {
+  .message {
+    align-items: flex-start;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
 }

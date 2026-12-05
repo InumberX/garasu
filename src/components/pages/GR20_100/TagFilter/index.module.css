@@ -1,10 +1,12 @@
-.filter {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
+@layer component-page {
+  .filter {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
 
-.label {
-  padding-right: 8px;
+  .label {
+    padding-right: 8px;
+  }
 }

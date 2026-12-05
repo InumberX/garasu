@@ -1,10 +1,12 @@
-/* Glass that is read: a rectangle with no drop shadow. */
-.panel {
-  @mixin getSurfacePlate;
+@layer component-ui-low {
+  /* Glass that is read: a rectangle with no drop shadow. */
+  .panel {
+    @mixin getSurfacePlate;
 
-  border-radius: 16px;
-}
+    border-radius: 16px;
+  }
 
-.text {
-  background: linear-gradient(135deg, rgb(255 255 255 / 86%), rgb(255 255 255 / 60%));
+  .text {
+    background: linear-gradient(135deg, rgb(255 255 255 / 86%), rgb(255 255 255 / 60%));
+  }
 }
