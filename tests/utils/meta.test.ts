@@ -53,6 +53,27 @@ describe('getPageMeta', () => {
     expect(canonical('/en/works.html')).toBe('https://garasu.test/en/works')
   })
 
+  it('names the page in every language, and the Japanese one as the default', () => {
+    const expected = [
+      { hreflang: 'ja', href: 'https://garasu.test/works/myriad' },
+      { hreflang: 'en', href: 'https://garasu.test/en/works/myriad' },
+      { hreflang: 'x-default', href: 'https://garasu.test/works/myriad' },
+    ]
+    for (const [lang, pathname] of [
+      ['ja', '/works/myriad.html'],
+      ['en', '/en/works/myriad.html'],
+    ] as const) {
+      const { alternates } = getPageMeta({ lang, pathname, site: SITE, hasAlternates: true })
+      expect(alternates.map(({ hreflang, href }) => ({ hreflang, href: href.href }))).toEqual(
+        expected
+      )
+    }
+  })
+
+  it('names no alternates for a page that says it has none', () => {
+    expect(getPageMeta({ lang: 'ja', pathname: '/404.html', site: SITE }).alternates).toEqual([])
+  })
+
   it('asks search engines to stay away only when NO_INDEX is true', () => {
     vi.stubEnv('NO_INDEX', 'false')
     expect(getPageMeta({ lang: 'ja', pathname: '/', site: SITE }).noIndex).toBe(false)

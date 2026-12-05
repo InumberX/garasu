@@ -188,7 +188,9 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 - **言語の切り替え**: ヘッダーの `JA` / `EN`。同じページのもう一方の言語へ行く（`switchLangPath()`）。英語版の無い作品の記事では、英語の作品一覧へ行く（`LayoutDefault` の `otherLangPath`）。
 - **作品**: 英語の一覧・記事・全画面ページに出るのは `index.en.md` のある作品だけ。作品の番号（No.001）は言語によらず同じ。zip とソースへのリンクは共通。
 - **404**: `404.html` と `en/404.html` ができ、Worker が URL の言語のものを返す（`/en` の下なら英語）。
-- `hreflang` の `<link>` は出していない（yorozu・sugidama と同じ）。トップの題字「硝子」は英語でもそのまま（`lang="ja"` を付ける）。
+- **hreflang**: 両方の言語にあるページは、`<link rel="alternate" hreflang>` で `ja`・`en`・`x-default`（日本語）を名乗る（`getPageMeta()` の `alternates`）。もう一方の言語に無いページ（英語版の無い作品の記事、404）と、noindex の全画面ページには出さない。yorozu・sugidama には無い、garasu だけのもの。
+- 404 の言語の切り替えは、もう一方の言語のトップへ行く。
+- トップの題字「硝子」は英語でもそのまま（`lang="ja"` を付ける）。
 
 ## 背景の流体
 

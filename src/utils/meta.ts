@@ -1,4 +1,4 @@
-import { defineMessages, type Lang } from './i18n'
+import { DEFAULT_LANG, LANGS, defineMessages, switchLangPath, type Lang } from './i18n'
 
 // Set from the environment being built (site-env.mjs); it marks staging in every title.
 export const SITE_NAME = process.env.SITE_NAME ?? 'garasu(development)'
@@ -26,6 +26,8 @@ type PageMetaInput = {
   image?: string
   pathname: string
   lang: Lang
+  /** Whether the page exists in every language, and so names them all as its alternates. */
+  hasAlternates?: boolean
   site: URL | undefined
 }
 
@@ -41,6 +43,7 @@ export const getPageMeta = ({
   image,
   pathname,
   lang,
+  hasAlternates = false,
   site,
 }: PageMetaInput) => ({
   siteName: SITE_NAME,
@@ -49,6 +52,17 @@ export const getPageMeta = ({
   canonical: new URL(toPublicPath(pathname), site),
   ogImage: new URL(image ?? DEFAULT_OG_IMAGE, site),
   ogType: title ? 'article' : 'website',
+  // The page in each language, for <link rel="alternate" hreflang>: every language names all of
+  // them, itself included, and the default language is also `x-default`.
+  alternates: hasAlternates
+    ? [...LANGS, 'x-default' as const].map((hreflang) => ({
+        hreflang,
+        href: new URL(
+          switchLangPath(pathname, hreflang === 'x-default' ? DEFAULT_LANG : hreflang),
+          site
+        ),
+      }))
+    : [],
   // True on staging and in a local build (site-env.mjs), so search engines leave them alone.
   noIndex: process.env.NO_INDEX === 'true',
 })

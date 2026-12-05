@@ -3,14 +3,18 @@ import NotFoundMessage from '../../components/ui/errors/NotFoundMessage/index.as
 import { MESSAGES } from '../../components/ui/errors/NotFoundMessage/messages'
 import LayoutPageWrapper from '../../components/ui/layouts/LayoutPageWrapper/index.astro'
 import LayoutDefault from '../../layouts/LayoutDefault/index.astro'
-import { fromLangParam, getLangPaths } from '../../utils/i18n'
+import { fromLangParam, getLangPaths, getOtherLang, toLangPath } from '../../utils/i18n'
 
 export const getStaticPaths = getLangPaths
 
-const t = MESSAGES[fromLangParam(Astro.params.lang)]
+const lang = fromLangParam(Astro.params.lang)
+const t = MESSAGES[lang]
+// This page stands in for whatever path is missing, so it has no counterpart: the language
+// switch leads to the other language's top page.
+const otherLangPath = toLangPath(getOtherLang(lang), '/')
 ---
 
-<LayoutDefault title={t.title} description={t.description}>
+<LayoutDefault title={t.title} description={t.description} otherLangPath={otherLangPath}>
   <LayoutPageWrapper>
     <NotFoundMessage />
   </LayoutPageWrapper>

@@ -25,7 +25,10 @@ type Props = {
   image?: string
   /** How the background glass looks behind this page. */
   fluid?: 'hero' | 'ambient'
-  /** Where the header's language switch leads, when this page has no counterpart in the other language. */
+  /**
+   * Where the header's language switch leads, when this page has no counterpart in the other
+   * language. Such a page names no hreflang alternates either.
+   */
   otherLangPath?: string
 }
 
@@ -35,7 +38,7 @@ const { title, description, image, fluid = 'ambient', otherLangPath } = Astro.pr
 <!doctype html>
 <html lang={getLangFromPathname(Astro.url.pathname)}>
   <head>
-    <AppHead title={title} description={description} image={image} />
+    <AppHead title={title} description={description} image={image} hasAlternates={!otherLangPath} />
     <ClientRouter />
   </head>
   <body>

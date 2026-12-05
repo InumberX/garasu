@@ -14,15 +14,26 @@ type Props = {
   /** Keeps this page out of search engines whatever the environment. */
   noIndex?: boolean
   themeColor?: string
+  /** Whether this page exists in the other language too (and is one to index). */
+  hasAlternates?: boolean
 }
 
-const { title, description, image, canonicalPath, noIndex = false, themeColor = '#f7f8f7' } = Astro.props
+const {
+  title,
+  description,
+  image,
+  canonicalPath,
+  noIndex = false,
+  themeColor = '#f7f8f7',
+  hasAlternates = false,
+} = Astro.props
 const meta = getPageMeta({
   title,
   description,
   image,
   pathname: canonicalPath ?? Astro.url.pathname,
   lang: getLangFromPathname(Astro.url.pathname),
+  hasAlternates,
   site: Astro.site,
 })
 ---
@@ -33,6 +44,7 @@ const meta = getPageMeta({
 <meta name="description" content={meta.description} />
 {(noIndex || meta.noIndex) && <meta name="robots" content="noindex, nofollow" />}
 <link rel="canonical" href={meta.canonical} />
+{meta.alternates.map(({ hreflang, href }) => <link rel="alternate" hreflang={hreflang} href={href} />)}
 {/* The icon is a render of the glass, so there is no SVG one: the .ico holds 16 to 64px. */}
 <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" />
 <link rel="apple-touch-icon" href="/apple-icon.png" type="image/png" sizes="180x180" />
