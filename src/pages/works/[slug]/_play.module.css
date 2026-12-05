@@ -1,0 +1,67 @@
+:global(html) {
+  background: #06080b;
+}
+
+.stage {
+  height: 100svh;
+  overflow: hidden;
+  position: relative;
+  touch-action: none;
+}
+
+.canvas {
+  display: block;
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.fallback {
+  color: #e9efec;
+  display: grid;
+  font-size: 15px;
+  inset: 0;
+  line-height: 2;
+  padding: 24px;
+  place-items: center;
+  position: absolute;
+  text-align: center;
+}
+
+.back,
+.full {
+  color: var(--ink);
+  position: absolute;
+
+  @mixin getClampPx bottom, 16, 24;
+}
+
+.back {
+  @mixin getClampPx left, 16, 24;
+
+  font-size: 12px;
+  gap: 14px;
+  padding: 0 20px;
+}
+
+.mark {
+  letter-spacing: 0.26em;
+}
+
+.rule {
+  background: rgb(20 24 26 / 40%);
+  height: 16px;
+  width: 1px;
+}
+
+.full {
+  @mixin getClampPx right, 16, 24;
+
+  align-items: center;
+  border-radius: 50%;
+  display: inline-flex;
+  height: 48px;
+  justify-content: center;
+  width: 48px;
+}

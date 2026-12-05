@@ -15,7 +15,7 @@ npm run preview  # ビルド結果を配信する（zip のリンクはここで
 npm run typecheck   # astro check（型と .astro の検査）
 npm run format      # oxfmt --check（src・scripts・tests・workers と、直下の設定ファイルの js / mjs / ts）
 npm run format-fix
-npm run stylelint   # stylelint（src の css と .astro の <style>）
+npm run stylelint   # stylelint（src の css）
 npm run stylelint-fix
 npm run lint        # oxlint、警告もエラー扱い
 npm run lint-fix
@@ -32,7 +32,7 @@ Node は `.node-version`（26.13.0）、`package.json` は `>=26.0.0`。yorozu�
 
 `.npmrc` は `min-release-age=1`（yorozu・sugidama・after_works と同じ）。公開から 1 日経っていない版は、npm が入れない。
 
-oxfmt と oxlint の設定は sugidama のものが元（セミコロンなし、シングルクォート、`printWidth` 100、import の並び）。`.astro` は oxfmt の対象外で、`astro check` が見る。
+oxfmt と oxlint の設定は sugidama のものが元（セミコロンなし、シングルクォート、`printWidth` 100、import の並び）。`.astro` は oxfmt の対象外で、`astro check` が見る。`.astro` には HTML しか書かないので、整形と lint が要るコードはすべて対象に入る。
 
 ## 構成
 
@@ -48,16 +48,36 @@ src/
     thumb.jpg        一覧と記事の静止画
   fluid/             サイトの背景（白地のガラスの造形）
   data/tags.ts       タグの語彙
+  components/<Name>/ index.astro と index.module.css
+  layouts/Layout/    index.astro と background.ts（背景の流体を起動する）
   pages/             index（トップ）、works/index（一覧）、works/[slug]/index（記事）、works/[slug]/play（作品の全画面）
-  layouts/Layout.astro
-  styles/global.css  トークンと、板・ボタンの共通の見た目
+  styles/            global.css（トークンと、板・ボタンの共通の見た目）、custom-media.css
+  utils/             works.ts（作品の取得、静的パス）、meta.ts（<head> の値）、tag-filter.js
 workers/             Worker の入口（app.ts）と、Basic 認証・404 の処理（handler.ts）
 scripts/build-downloads.mjs
 ```
 
+## ファイルの分け方
+
+**`.astro` には HTML だけを書く。CSS とスクリプトは別のファイルに置く**（after_works の `index.tsx` と `index.module.css` の分け方に揃えている）。
+
+| 中身 | 置き場所 | 読み込み方 |
+|---|---|---|
+| HTML | `index.astro`（ページは `src/pages/` の各ファイル） | — |
+| CSS | 同じ場所の CSS Modules。コンポーネントは `index.module.css`、ページは `_<ページ名>.module.css` | 先頭の `---` の中で `import styles from './index.module.css'`、`class={styles.name}` |
+| ブラウザで動く TS | 同じ場所の `.ts`。ページは `_<名前>.ts` | `<script>import './_filter.ts'</script>` |
+| ビルド時に動く TS | `src/utils/` の関数 | 先頭の `---` の中で import して呼ぶ。`---` の中に残すのは、import・props の受け取り・関数の呼び出しだけ |
+
+- **`.astro` に `<style>` を書かない。** `<script>` の中身は import の 1 行だけにする。
+- **`src/pages/` に置くページ以外のファイルは、名前を `_` で始める**（`_index.module.css`、`_filter.ts`）。Astro は `src/pages/` の `.ts` をエンドポイントとして公開するので、`_` が無いと URL になる。
+- CSS Modules のクラス名は camelCase（`styles.techniqueName` と書けるように）。`global.css` の共通のクラスは kebab-case のまま。stylelint がそれぞれ検査する。
+- 共通のクラスと併用するときは `class:list={[styles.card, 'lift']}`。
+- CSS Modules の中で共通のクラスを指すときは `:global(.button)`。要素は `.card img` のように、モジュールのクラスの子孫として書く（要素だけのセレクターはサイト全体に効いてしまう）。
+- スクリプトから要素を探すときは、クラス名ではなく `data-` 属性を使う（クラス名はビルドで変わる）。
+
 ## テスト
 
-Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの場所を写して `<ファイル名>.test.ts` を置く（`src/utils/tag-filter.js` → `tests/utils/tag-filter.test.ts`、`workers/handler.ts` → `tests/workers/handler.test.ts`）。`describe` / `it` / `expect` は `vitest` から import する。
+Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの場所を写して `<ファイル名>.test.ts` を置く（`src/utils/tag-filter.js` → `tests/utils/tag-filter.test.ts`、`src/utils/meta.ts` → `tests/utils/meta.test.ts`、`workers/handler.ts` → `tests/workers/handler.test.ts`）。`describe` / `it` / `expect` は `vitest` から import する。
 
 `vitest.config.ts` は Astro の `getViteConfig` を通すので、テストからサイトと同じもの（`astro:` のモジュール、`.astro`）を import できる。環境は `node`。DOM が要るテストを足すときは、そのファイルの先頭に `// @vitest-environment jsdom` を書き、`jsdom` を入れる。
 
@@ -99,12 +119,12 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 
 ## 背景の流体
 
-`src/fluid/fluid.js` の `createFluid(canvas)`。`Layout.astro` の `<canvas id="fluid" transition:persist>` に描く。
+`src/fluid/fluid.js` の `createFluid(canvas)`。`layouts/Layout/index.astro` の `<canvas id="fluid" transition:persist>` に描く。起動するのは `layouts/Layout/background.ts`。
 
 - **ページ遷移をまたいで残す。** `<ClientRouter />` が中身だけを差し替え、`transition:persist` の canvas はそのまま引き継がれる。WebGL の状態もアニメーションも途切れない。
 - 見た目は 2 つあり、その間を補間する。`hero`（トップ。造形が横長の画面では右、縦長では上に寄る）と `ambient`（それ以外。拡大して中央に置き、淡くする）。ページは `<main data-fluid>` で選ぶ（`Layout` の `fluid` プロパティ）。トップではスクロール量でも `ambient` へ寄る。
 - three.js は、ページの表示が終わってから動的 import で読む。
-- **ルーターはモジュールスクリプトを再実行しない。** ページ固有の初期化は `astro:page-load` に掛ける（`pages/works/index.astro` の絞り込みが例）。流体の見た目の切り替えは `astro:after-swap`。
+- **ルーターはモジュールスクリプトを再実行しない。** ページ固有の初期化は `astro:page-load` に掛ける（`pages/works/_filter.ts` の絞り込みが例）。流体の見た目の切り替えは `astro:after-swap`。
 - `prefers-reduced-motion` では時間を進めず、大きさか見た目が変わったときだけ描く。`ambient` では解像度を落とし、1 フレームおきに描く。フレームが間に合わないときは解像度を段階的に下げる。
 
 ## デザイン
@@ -125,7 +145,7 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 
 ## アイコンと OGP
 
-`public/` に置く。`Layout.astro` と `/play` のページが読む。
+`public/` に置く。`layouts/Layout/index.astro` と `/play` のページが読む。
 
 | ファイル | 用途 |
 |---|---|
@@ -146,7 +166,7 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 
 ## CSS と対応ブラウザ
 
-- **PostCSS を使う**（`postcss.config.mjs`）。`postcss-mixins` で共通の mixin を持ち、`postcss-custom-media` で名前付きのメディア条件を持ち、`postcss-nested` が mixin を展開する（ネストも書ける）。mixin の名前と計算は after_works の `postcss.config.mjs` と同じ。`.astro` の `<style>` にも `global.css` にも効く。`@import` の取り込みは Vite、圧縮は Vite の Lightning CSS、`<style>` のスコープは Astro が行う。
+- **PostCSS を使う**（`postcss.config.mjs`）。`postcss-mixins` で共通の mixin を持ち、`postcss-custom-media` で名前付きのメディア条件を持ち、`postcss-nested` が mixin を展開する（ネストも書ける）。mixin の名前と計算は after_works の `postcss.config.mjs` と同じ。CSS Modules にも `global.css` にも効く。`@import` の取り込みは Vite、圧縮は Vite の Lightning CSS が行う。
 
   | mixin | 用途 |
   |---|---|
@@ -174,7 +194,7 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 
 - **幅で変わる大きさは `clamp()` を手で書かず、`getClampPx` / `getClampRem` を使う。** 値が 2 つある指定は分けて書く（`padding-block-start` と `padding-block-end`）。
 - **ページの中のレイアウトを幅で切り替えるときは、メディアクエリではなくコンテナクエリを使う**（yorozu と同じ）。`<main>` が `container-type: inline-size` を持つ。メディアクエリを使うのは、上の名前付きの条件（幅ではない特性と、トップのメインビジュアルの縦横比）だけ。
-- **stylelint**（`.stylelintrc.json`）が `src` の `.css` と、`.astro` の `<style>`（`postcss-html` で読む）を見る。設定は sugidama のものが元で、`stylelint-config-standard` に、プロパティのアルファベット順（`stylelint-order`）を足している。garasu で足したのは、`@mixin` と `@custom-media` を知らない at-rule として扱わないこと、Astro の `:global()` を許すこと、クラス名を kebab-case（`--modifier` 付きも可）にすること。`-webkit-backdrop-filter` を書くので `property-no-vendor-prefix` は切ってある。
+- **stylelint**（`.stylelintrc.json`）が `src` の `.css` を見る。設定は sugidama のものが元で、`stylelint-config-standard` に、プロパティのアルファベット順（`stylelint-order`）を足している。garasu で足したのは、`@mixin` と `@custom-media` を知らない at-rule として扱わないこと、CSS Modules の `:global()` を許すこと、クラス名の形（`global.css` は kebab-case で `--modifier` 付きも可、`*.module.css` は camelCase）。`-webkit-backdrop-filter` を書くので `property-no-vendor-prefix` は切ってある。
 - 同じセレクターを 2 回書けない（`no-duplicate-selectors`）ので、コンテナクエリの mixin は、そのセレクターの最初のブロックの中に書く。
 - mixin が作る宣言には、mixin の `source` を付けている。無いと Vite がビルドのたびに警告を出す。
 - **対応ブラウザは `package.json` の `browserslist`。** Chrome・Edge・Firefox・Android の Chrome は最新 1 版（after_works と同じ）、Safari と iOS は 17 以上。Safari だけ広いのは、すりガラスの `backdrop-filter` が Safari 17 では `-webkit-` 付きでしか効かないため。
@@ -185,7 +205,7 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 
 - `develop` が既定のブランチ。作業ブランチから `develop` へプルリクエストを出す（squash）。`main` は公開用で、`develop` からのプルリクエストで更新する（merge）。
 - `wrangler.jsonc` には `development`（`dev-garasu`）と `production`（`garasu`）の環境があり、トップレベルは `garasu-local`（`--env` なしの deploy が本番に当たらないようにするため）。
-- ステージングは `NO_INDEX=true` でビルドし、全ページに `noindex, nofollow` を付ける（`Layout.astro`）。
+- ステージングは `NO_INDEX=true` でビルドし、全ページに `noindex, nofollow` を付ける（`src/utils/meta.ts`）。
 
 ### Worker（Basic 認証と 404）
 

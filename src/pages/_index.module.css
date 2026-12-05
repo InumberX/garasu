@@ -1,0 +1,81 @@
+/* The glass sits on the right on wide screens and at the top on tall ones (src/fluid/fluid.js),
+   so the copy keeps to the left, or starts below it. */
+.hero {
+  align-items: center;
+  display: flex;
+  min-height: min(820px, calc(100svh - 80px));
+  padding-block: 48px;
+}
+
+.copy {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 520px;
+}
+
+.eyebrow {
+  letter-spacing: 0.2em;
+}
+
+.title {
+  @mixin getClampRem font-size, 80, 136;
+
+  letter-spacing: 0.12em;
+  line-height: 1;
+}
+
+.lead {
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 2;
+  max-width: 440px;
+}
+
+@media (--media-tall) {
+  .hero {
+    align-items: flex-end;
+    min-height: calc(100svh - 80px);
+    padding-top: 44svh;
+  }
+
+  .copy {
+    gap: 20px;
+  }
+}
+
+.latest {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding-block: 64px 96px;
+  scroll-margin-top: 16px;
+}
+
+.head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.heading {
+  align-items: baseline;
+  display: flex;
+  gap: 20px;
+}
+
+.headingTitle {
+  @mixin getClampRem font-size, 30, 36;
+
+  letter-spacing: 0.08em;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+
+  @mixin getClampPx gap, 20, 32;
+}

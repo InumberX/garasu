@@ -1,36 +1,13 @@
 ---
-import Layout from '../layouts/Layout.astro'
+import Layout from '../layouts/Layout/index.astro'
+import styles from './_404.module.css'
 ---
 
 <Layout title="ページが見つかりません" description="お探しのページは見つかりませんでした。">
-  <div class="container page">
+  <div class:list={[styles.page, 'container']}>
     <p class="mono muted">404</p>
-    <h1 class="serif">ページが見つかりません</h1>
-    <p class="text">お探しのページは、移動したか、なくなった可能性があります。</p>
+    <h1 class:list={[styles.title, 'serif']}>ページが見つかりません</h1>
+    <p class={styles.text}>お探しのページは、移動したか、なくなった可能性があります。</p>
     <a class="button lift" href="/works">作品一覧へ <span aria-hidden="true">→</span></a>
   </div>
 </Layout>
-
-<style>
-  .page {
-    align-items: flex-start;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-
-    @mixin getClampPx padding-block, 64, 128;
-  }
-
-  h1 {
-    @mixin getClampRem font-size, 32, 56;
-
-    letter-spacing: 0.06em;
-    line-height: 1.3;
-  }
-
-  .text {
-    color: var(--ink-soft);
-    font-size: 15px;
-    line-height: 2;
-  }
-</style>

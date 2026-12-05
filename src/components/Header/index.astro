@@ -1,0 +1,15 @@
+---
+import styles from './index.module.css'
+const { pathname } = Astro.url
+const onWorks = pathname === '/works' || pathname.startsWith('/works/')
+---
+
+<div class:list={[styles.bar, 'container']}>
+  <header class:list={[styles.header, 'plate']}>
+    <a href="/" class={styles.mark}>garasu</a>
+    <nav class={styles.nav} aria-label="サイト">
+      <a href="/works" aria-current={onWorks ? 'page' : undefined}>Works</a>
+      <a href="#about">About</a>
+    </nav>
+  </header>
+</div>

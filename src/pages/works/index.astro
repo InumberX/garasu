@@ -1,24 +1,25 @@
 ---
-import WorkCard from '../../components/WorkCard.astro'
+import WorkCard from '../../components/WorkCard/index.astro'
 import { TAGS, TAG_IDS } from '../../data/tags'
-import Layout from '../../layouts/Layout.astro'
+import Layout from '../../layouts/Layout/index.astro'
 import { getWorks } from '../../utils/works'
+import styles from './_index.module.css'
 
 const works = await getWorks()
 ---
 
 <Layout title="作品一覧" description="garasu の作品一覧。タグで絞り込めます。">
-  <div class="container page">
-    <div class="head">
-      <div class="heading">
-        <p class="mono muted eyebrow">Works</p>
-        <h1 class="serif">作品一覧</h1>
+  <div class:list={[styles.page, 'container']}>
+    <div class={styles.head}>
+      <div class={styles.heading}>
+        <p class:list={[styles.eyebrow, 'mono muted']}>Works</p>
+        <h1 class:list={[styles.title, 'serif']}>作品一覧</h1>
       </div>
-      <p class="mono count" aria-live="polite" data-count>{works.length} / {works.length} works</p>
+      <p class:list={[styles.count, 'mono']} aria-live="polite" data-count>{works.length} / {works.length} works</p>
     </div>
 
-    <div class="filter" role="group" aria-label="タグで絞り込む（複数選択できます）" data-filter data-tags={TAG_IDS.join(' ')}>
-      <span class="mono muted">tag</span>
+    <div class={styles.filter} role="group" aria-label="タグで絞り込む（複数選択できます）" data-filter data-tags={TAG_IDS.join(' ')}>
+      <span class:list={[styles.filterLabel, 'mono muted']}>tag</span>
       <button type="button" class="chip lift" aria-pressed="true" data-tag-all>すべて</button>
       {
         TAG_IDS.map((id) => (
@@ -29,141 +30,16 @@ const works = await getWorks()
       }
     </div>
 
-    <div class="grid" data-list>
+    <div class={styles.grid} data-list>
       {works.map((work, index) => <WorkCard work={work} eager={index < 3} />)}
     </div>
 
-    <p class="empty" data-empty hidden>選んだタグをすべて持つ作品はまだありません。</p>
+    <p class={styles.empty} data-empty hidden>選んだタグをすべて持つ作品はまだありません。</p>
 
-    <button type="button" class="button lift more" data-more hidden>さらに表示</button>
+    <button type="button" class:list={[styles.more, 'button lift']} data-more hidden>さらに表示</button>
   </div>
 </Layout>
 
 <script>
-  import { PAGE_SIZE, matches, parseTags, toSearch, toggle } from '../../utils/tag-filter.js'
-
-  // Runs on every visit to this page: the router does not re-run module scripts, so the setup
-  // hangs off its page-load event (which also fires on the first load).
-  const setup = () => {
-    const filter = document.querySelector<HTMLElement>('[data-filter]')
-    if (!filter || filter.dataset.ready) return
-    filter.dataset.ready = 'true'
-
-    const known = (filter.dataset.tags ?? '').split(' ').filter(Boolean)
-    const cards = [...document.querySelectorAll<HTMLElement>('[data-work]')]
-    const all = filter.querySelector<HTMLButtonElement>('[data-tag-all]')
-    const chips = [...filter.querySelectorAll<HTMLButtonElement>('[data-tag]')]
-    const count = document.querySelector<HTMLElement>('[data-count]')
-    const empty = document.querySelector<HTMLElement>('[data-empty]')
-    const more = document.querySelector<HTMLButtonElement>('[data-more]')
-
-    let selected = parseTags(location.search, known)
-    let limit = PAGE_SIZE
-
-    const render = () => {
-      let shown = 0
-      let matched = 0
-      for (const card of cards) {
-        const ok = matches((card.dataset.tags ?? '').split(' '), selected)
-        if (ok) matched++
-        const visible = ok && shown < limit
-        if (visible) shown++
-        card.hidden = !visible
-      }
-      all?.setAttribute('aria-pressed', String(selected.length === 0))
-      for (const chip of chips)
-        chip.setAttribute('aria-pressed', String(selected.includes(chip.dataset.tag ?? '')))
-      if (count) count.textContent = `${matched} / ${cards.length} works`
-      if (empty) empty.hidden = matched > 0
-      if (more) more.hidden = matched <= shown
-    }
-
-    const select = (next: string[]) => {
-      selected = next
-      limit = PAGE_SIZE
-      history.replaceState(history.state, '', location.pathname + toSearch(selected, known))
-      render()
-    }
-
-    all?.addEventListener('click', () => select([]))
-    for (const chip of chips)
-      chip.addEventListener('click', () => select(toggle(selected, chip.dataset.tag ?? '')))
-    more?.addEventListener('click', () => {
-      limit += PAGE_SIZE
-      render()
-    })
-
-    render()
-  }
-
-  document.addEventListener('astro:page-load', setup)
+  import './_filter.ts'
 </script>
-
-<style>
-  .page {
-    display: flex;
-    flex-direction: column;
-
-    @mixin getClampPx gap, 28, 40;
-    @mixin getClampPx padding-block-start, 48, 72;
-
-    padding-block-end: 96px;
-  }
-
-  .head {
-    align-items: flex-end;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px 24px;
-    justify-content: space-between;
-  }
-
-  .heading {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .eyebrow {
-    letter-spacing: 0.2em;
-  }
-
-  h1 {
-    @mixin getClampRem font-size, 44, 64;
-
-    letter-spacing: 0.08em;
-    line-height: 1.1;
-  }
-
-  .count {
-    color: var(--ink-soft);
-  }
-
-  .filter {
-    align-items: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  .filter > span {
-    padding-right: 8px;
-  }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
-
-    @mixin getClampPx gap, 20, 32;
-  }
-
-  .empty {
-    color: var(--ink-soft);
-    font-size: 15px;
-    line-height: 2;
-  }
-
-  .more {
-    align-self: center;
-  }
-</style>

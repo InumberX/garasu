@@ -2,12 +2,10 @@
 import '@fontsource/ibm-plex-mono/400.css'
 import '../../../styles/global.css'
 
-import { getWorks, type Work } from '../../../utils/works'
+import { getPlayPaths, type Work } from '../../../utils/works'
+import styles from './_play.module.css'
 
-export const getStaticPaths = async () => {
-  const works = await getWorks()
-  return works.map((work) => ({ params: { slug: work.id }, props: { work } }))
-}
+export const getStaticPaths = getPlayPaths
 
 interface Props {
   work: Work
@@ -35,121 +33,22 @@ const articleUrl = new URL(`/works/${work.id}`, Astro.site)
     <meta name="theme-color" content="#06080b" />
   </head>
   <body>
-    <main class="stage" data-slug={work.id}>
-      <canvas id="work" aria-label={data.thumbAlt} role="img"></canvas>
-      <p class="fallback" hidden>
+    <main class={styles.stage} data-stage data-slug={work.id}>
+      <canvas class={styles.canvas} id="work" aria-label={data.thumbAlt} role="img"></canvas>
+      <p class={styles.fallback} data-fallback hidden>
         この作品の表示には WebGL2 が必要です。お使いのブラウザでは表示できませんでした。
       </p>
-      <a class="back button lift mono" href={`/works/${work.id}`}>
-        <span class="mark">garasu</span>
-        <span class="rule" aria-hidden="true"></span>
+      <a class:list={[styles.back, 'button lift mono']} href={`/works/${work.id}`}>
+        <span class={styles.mark}>garasu</span>
+        <span class={styles.rule} aria-hidden="true"></span>
         <span>No.{work.number} {data.title}</span>
       </a>
-      <button type="button" class="full lift" aria-label="全画面表示に切り替える" data-fullscreen>
+      <button type="button" class:list={[styles.full, 'lift']} aria-label="全画面表示に切り替える" data-fullscreen>
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"></path></svg>
       </button>
     </main>
     <script>
-      // Each work is its own chunk; only the one this page names is loaded.
-      const modules = import.meta.glob<{ mount: (canvas: HTMLCanvasElement) => unknown }>(
-        '../../../works/*/main.js'
-      )
-
-      const stage = document.querySelector<HTMLElement>('.stage')
-      const canvas = document.querySelector<HTMLCanvasElement>('#work')
-      const fallback = document.querySelector<HTMLElement>('.fallback')
-      const load = modules[`../../../works/${stage?.dataset.slug}/main.js`]
-
-      const fail = () => {
-        if (fallback) fallback.hidden = false
-      }
-
-      if (canvas && load) {
-        load()
-          .then(({ mount }) => {
-            if (!mount(canvas)) fail()
-          })
-          .catch(fail)
-      } else fail()
-
-      const button = document.querySelector<HTMLButtonElement>('[data-fullscreen]')
-      if (!document.fullscreenEnabled) button?.remove()
-      button?.addEventListener('click', () => {
-        const done = document.fullscreenElement
-          ? document.exitFullscreen()
-          : document.documentElement.requestFullscreen()
-        done.catch(() => {})
-      })
+      import './_play.ts'
     </script>
   </body>
 </html>
-
-<style>
-  :global(html) {
-    background: #06080b;
-  }
-
-  .stage {
-    height: 100svh;
-    overflow: hidden;
-    position: relative;
-    touch-action: none;
-  }
-
-  canvas {
-    display: block;
-    height: 100%;
-    inset: 0;
-    position: absolute;
-    width: 100%;
-  }
-
-  .fallback {
-    color: #e9efec;
-    display: grid;
-    font-size: 15px;
-    inset: 0;
-    line-height: 2;
-    padding: 24px;
-    place-items: center;
-    position: absolute;
-    text-align: center;
-  }
-
-  .back,
-  .full {
-    color: var(--ink);
-    position: absolute;
-
-    @mixin getClampPx bottom, 16, 24;
-  }
-
-  .back {
-    @mixin getClampPx left, 16, 24;
-
-    font-size: 12px;
-    gap: 14px;
-    padding: 0 20px;
-  }
-
-  .mark {
-    letter-spacing: 0.26em;
-  }
-
-  .rule {
-    background: rgb(20 24 26 / 40%);
-    height: 16px;
-    width: 1px;
-  }
-
-  .full {
-    @mixin getClampPx right, 16, 24;
-
-    align-items: center;
-    border-radius: 50%;
-    display: inline-flex;
-    height: 48px;
-    justify-content: center;
-    width: 48px;
-  }
-</style>

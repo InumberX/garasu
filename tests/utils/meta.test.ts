@@ -1,0 +1,42 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { getPageMeta } from '../../src/utils/meta'
+
+const SITE = new URL('https://garasu.test')
+
+afterEach(() => {
+  vi.unstubAllEnvs()
+})
+
+describe('getPageMeta', () => {
+  it('uses the site title, description and OGP image on a page that gives none', () => {
+    const meta = getPageMeta({ pathname: '/', site: SITE })
+    expect(meta.title).toBe('garasu — 3DCG とシェーダー作品の展示室')
+    expect(meta.description).toContain('展示室')
+    expect(meta.ogImage.href).toBe('https://garasu.test/assets/img/img-ogp.jpg')
+    expect(meta.ogType).toBe('website')
+  })
+
+  it('appends the site name to a page title and marks the page as an article', () => {
+    const meta = getPageMeta({ title: 'MYRIAD', pathname: '/works/myriad', site: SITE })
+    expect(meta.title).toBe('MYRIAD | garasu')
+    expect(meta.ogType).toBe('article')
+  })
+
+  it('resolves the canonical URL and a page image against the site', () => {
+    const meta = getPageMeta({
+      title: 'MYRIAD',
+      image: '/_astro/thumb.jpg',
+      pathname: '/works/myriad',
+      site: SITE,
+    })
+    expect(meta.canonical.href).toBe('https://garasu.test/works/myriad')
+    expect(meta.ogImage.href).toBe('https://garasu.test/_astro/thumb.jpg')
+  })
+
+  it('asks search engines to stay away only when NO_INDEX is true', () => {
+    expect(getPageMeta({ pathname: '/', site: SITE }).noIndex).toBe(false)
+    vi.stubEnv('NO_INDEX', 'true')
+    expect(getPageMeta({ pathname: '/', site: SITE }).noIndex).toBe(true)
+  })
+})

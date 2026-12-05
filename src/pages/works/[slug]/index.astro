@@ -3,17 +3,17 @@ import { Image, getImage } from 'astro:assets'
 import { render } from 'astro:content'
 
 import { TAGS } from '../../../data/tags'
-import Layout from '../../../layouts/Layout.astro'
-import { downloadUrl, formatDate, getWorks, sourceUrl, type Work } from '../../../utils/works'
+import Layout from '../../../layouts/Layout/index.astro'
+import {
+  downloadUrl,
+  formatDate,
+  getArticlePaths,
+  sourceUrl,
+  type Work,
+} from '../../../utils/works'
+import styles from './_index.module.css'
 
-export const getStaticPaths = async () => {
-  const works = await getWorks()
-  // getWorks() is newest first, so the previous (older) work is the next item in the list.
-  return works.map((work, index) => ({
-    params: { slug: work.id },
-    props: { work, older: works[index + 1], newer: works[index - 1] },
-  }))
-}
+export const getStaticPaths = getArticlePaths
 
 interface Props {
   work: Work
@@ -30,19 +30,19 @@ const playUrl = `/works/${work.id}/play`
 ---
 
 <Layout title={data.title} description={data.summary} image={ogImage.src}>
-  <article class="container">
-    <div class="top">
-      <nav class="mono muted" aria-label="パンくず"><a href="/works">Works</a> / No.{work.number}</nav>
-      <h1 class="serif">{data.title}</h1>
-      <p class="summary">{data.summary}</p>
-      <div class="meta mono">
-        <time class="muted" datetime={date}>{date}</time>
+  <article class:list={[styles.article, 'container']}>
+    <div class={styles.top}>
+      <nav class:list={[styles.breadcrumb, 'mono muted']} aria-label="パンくず"><a href="/works">Works</a> / No.{work.number}</nav>
+      <h1 class:list={[styles.title, 'serif']}>{data.title}</h1>
+      <p class={styles.summary}>{data.summary}</p>
+      <div class:list={[styles.meta, 'mono']}>
+        <time class:list={[styles.date, 'muted']} datetime={date}>{date}</time>
         {data.tags.map((tag) => <a class="chip lift" href={`/works?tag=${tag}`}>{TAGS[tag].label}</a>)}
       </div>
     </div>
 
-    <div class="stage">
-      <a class="frame lift" href={playUrl} target="_blank" rel="noopener" aria-label={`${data.title} を新しいタブで開く`}>
+    <div class={styles.stage}>
+      <a class:list={[styles.frame, 'lift']} href={playUrl} target="_blank" rel="noopener" aria-label={`${data.title} を新しいタブで開く`}>
         <Image
           src={data.thumb}
           alt={data.thumbAlt}
@@ -50,16 +50,16 @@ const playUrl = `/works/${work.id}/play`
           sizes="(min-width: 1104px) 1008px, 92vw"
           loading="eager"
         />
-        <span class="button button--primary lift open">
+        <span class:list={[styles.open, 'button button--primary lift']}>
           作品を開く
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3L7 9"></path></svg>
         </span>
       </a>
-      <div class="actions">
-        <p class="note">新しいタブで全画面表示します。WebGL2 に対応したブラウザが必要です。</p>
+      <div class={styles.actions}>
+        <p class={styles.note}>新しいタブで全画面表示します。WebGL2 に対応したブラウザが必要です。</p>
         {
           data.source && (
-            <div class="buttons">
+            <div class={styles.buttons}>
               <a class="button lift" href={sourceUrl(work.id)}>
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5.5 4L1.5 8l4 4M10.5 4l4 4-4 4" /></svg>
                 ソースを見る
@@ -74,35 +74,35 @@ const playUrl = `/works/${work.id}/play`
       </div>
     </div>
 
-    <section class="plate plate--text prose">
-      <h2 class="serif">概要</h2>
+    <section class:list={[styles.prose, 'plate plate--text']}>
+      <h2 class:list={[styles.heading, 'serif']}>概要</h2>
       <Content />
     </section>
 
-    <section class="techniques">
-      <h2 class="serif">技法</h2>
-      <div class="cards">
+    <section class={styles.techniques}>
+      <h2 class:list={[styles.heading, 'serif']}>技法</h2>
+      <div class={styles.cards}>
         {
           data.techniques.map((technique) => (
-            <div class="plate technique">
+            <div class:list={[styles.technique, 'plate']}>
               <span class="mono muted">{technique.id}</span>
-              <h3>{technique.name}</h3>
-              <p>{technique.description}</p>
+              <h3 class={styles.techniqueName}>{technique.name}</h3>
+              <p class={styles.techniqueText}>{technique.description}</p>
             </div>
           ))
         }
       </div>
     </section>
 
-    <section class="plate plate--text prose">
-      <h2 class="serif">操作</h2>
-      <p class="pointer">{data.controls.pointer}</p>
-      <p class="touch">{data.controls.touch}</p>
+    <section class:list={[styles.prose, 'plate plate--text']}>
+      <h2 class:list={[styles.heading, 'serif']}>操作</h2>
+      <p class={styles.pointer}>{data.controls.pointer}</p>
+      <p class={styles.touch}>{data.controls.touch}</p>
     </section>
 
-    <section class="plate plate--text prose">
-      <h2 class="serif">仕様</h2>
-      <dl class="mono">
+    <section class:list={[styles.prose, 'plate plate--text']}>
+      <h2 class:list={[styles.heading, 'serif']}>仕様</h2>
+      <dl class:list={[styles.specs, 'mono']}>
         {
           data.specs.map((spec) => (
             <>
@@ -122,15 +122,15 @@ const playUrl = `/works/${work.id}/play`
       </dl>
     </section>
 
-    <nav class="around" aria-label="前後の作品">
+    <nav class={styles.around} aria-label="前後の作品">
       {
         newer ? (
-          <a class="lift neighbour next" href={`/works/${newer.id}`}>
+          <a class:list={[styles.neighbour, styles.next, 'lift']} href={`/works/${newer.id}`}>
             <span class="mono muted">次の作品 →</span>
-            <span class="serif name">{newer.data.title}</span>
+            <span class:list={[styles.name, 'serif']}>{newer.data.title}</span>
           </a>
         ) : (
-          <span class="neighbour none next">
+          <span class:list={[styles.neighbour, styles.none, styles.next]}>
             <span class="mono">次の作品 →</span>
             <span>これが最新の作品です</span>
           </span>
@@ -138,12 +138,12 @@ const playUrl = `/works/${work.id}/play`
       }
       {
         older ? (
-          <a class="lift neighbour" href={`/works/${older.id}`}>
+          <a class:list={[styles.neighbour, 'lift']} href={`/works/${older.id}`}>
             <span class="mono muted">← 前の作品</span>
-            <span class="serif name">{older.data.title}</span>
+            <span class:list={[styles.name, 'serif']}>{older.data.title}</span>
           </a>
         ) : (
-          <span class="neighbour none">
+          <span class:list={[styles.neighbour, styles.none]}>
             <span class="mono">← 前の作品</span>
             <span>これが最初の作品です</span>
           </span>
@@ -152,244 +152,3 @@ const playUrl = `/works/${work.id}/play`
     </nav>
   </article>
 </Layout>
-
-<style>
-  article {
-    display: flex;
-    flex-direction: column;
-
-    @mixin getClampPx gap, 40, 72;
-
-    max-width: 1104px;
-
-    @mixin getClampPx padding-block-start, 40, 72;
-
-    padding-block-end: 96px;
-  }
-
-  .top {
-    display: flex;
-    flex-direction: column;
-
-    @mixin getClampPx gap, 16, 20;
-  }
-
-  .top nav {
-    letter-spacing: 0.08em;
-  }
-
-  .top nav a {
-    display: inline-block;
-    padding-block: 12px;
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-
-  h1 {
-    @mixin getClampRem font-size, 52, 80;
-
-    letter-spacing: 0.06em;
-    line-height: 1.1;
-  }
-
-  .summary {
-    color: #1f2624;
-    line-height: 2;
-    max-width: 720px;
-
-    @mixin getClampRem font-size, 16, 18;
-  }
-
-  .meta {
-    align-items: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  .meta time {
-    padding-right: 8px;
-  }
-
-  .stage {
-    display: flex;
-    flex-direction: column;
-
-    @mixin getClampPx gap, 16, 24;
-  }
-
-  .frame {
-    border-radius: 20px;
-    display: block;
-    position: relative;
-
-    @mixin getClampPx padding, 8, 12;
-  }
-
-  .frame :global(img) {
-    aspect-ratio: 16 / 9;
-    border-radius: 10px;
-    object-fit: cover;
-    object-position: 62% 50%;
-    width: 100%;
-
-    @mixin getContainerQueryReverseSm {
-      aspect-ratio: 4 / 3;
-      object-position: 66% 50%;
-    }
-  }
-
-  .open {
-    left: 50%;
-    position: absolute;
-    top: 50%;
-    translate: -50% -50%;
-  }
-
-  .actions {
-    align-items: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    justify-content: space-between;
-  }
-
-  .note {
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.8;
-  }
-
-  .buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  h2 {
-    @mixin getClampRem font-size, 24, 28;
-
-    letter-spacing: 0.08em;
-  }
-
-  .prose {
-    display: flex;
-    flex-direction: column;
-
-    @mixin getClampPx gap, 18, 24;
-
-    max-width: 720px;
-
-    @mixin getClampPx padding, 24, 40;
-  }
-
-  .prose :global(p) {
-    @mixin getClampRem font-size, 15, 16;
-
-    color: #1f2624;
-    line-height: 2.1;
-  }
-
-  /* The instructions are worded for the input the device has. */
-  .touch {
-    display: none;
-  }
-
-  @media (--media-no-hover) {
-    .pointer {
-      display: none;
-    }
-
-    .touch {
-      display: block;
-    }
-  }
-
-  .techniques {
-    display: flex;
-    flex-direction: column;
-
-    @mixin getClampPx gap, 16, 24;
-  }
-
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
-
-    @mixin getClampPx gap, 16, 24;
-  }
-
-  .technique {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-
-    @mixin getClampPx padding, 20, 24;
-  }
-
-  h3 {
-    font-size: 18px;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-  }
-
-  .technique p {
-    color: var(--ink-soft);
-    font-size: 14px;
-    line-height: 1.9;
-  }
-
-  dl {
-    border-block: 1px solid #c9cecb;
-    display: grid;
-    font-size: 14px;
-    grid-template-columns: minmax(96px, 140px) minmax(0, 1fr);
-    letter-spacing: 0;
-    padding-block: 24px;
-    row-gap: 16px;
-  }
-
-  .around {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-
-    @mixin getClampPx gap, 16, 24;
-  }
-
-  .neighbour {
-    border-radius: 16px;
-    display: flex;
-    flex-direction: column;
-    font-size: 14px;
-    gap: 8px;
-
-    @mixin getClampPx padding, 20, 24;
-  }
-
-  .neighbour.next {
-    align-items: flex-end;
-    text-align: right;
-
-    /* Side by side, the older work is on the left and the newer on the right. */
-    @mixin getContainerQuerySm {
-      order: 2;
-    }
-  }
-
-  .neighbour.none {
-    border: 1px dashed #8c9491;
-    color: var(--muted);
-  }
-
-  .name {
-    font-size: 24px;
-    letter-spacing: 0.06em;
-  }
-
-  .buttons,
-  .buttons .button {
-    @mixin getContainerQueryReverseSm {
-      width: 100%;
-    }
-  }
-</style>
