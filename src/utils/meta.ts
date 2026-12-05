@@ -7,16 +7,17 @@ export const SITE_NAME = process.env.SITE_NAME ?? 'garasu(development)'
 const SITE_INFO = defineMessages({
   ja: {
     titleNote: '3DCG とシェーダー作品の展示室',
+    ogImage: '/assets/img/img-ogp.jpg',
     description:
       'garasu（硝子）は、ブラウザの中でその場で描かれる 3DCG とシェーダー作品の展示室です。',
   },
   en: {
     titleNote: 'A gallery of 3DCG and shader works',
+    ogImage: '/assets/img/img-ogp-en.jpg',
     description:
       'garasu (硝子, Japanese for glass) is a gallery of 3DCG and shader works, drawn live in your browser.',
   },
 })
-const DEFAULT_OG_IMAGE = '/assets/img/img-ogp.jpg'
 
 type PageMetaInput = {
   /** The page's own title; the site name is appended. Omit on the top page. */
@@ -50,7 +51,7 @@ export const getPageMeta = ({
   title: title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} — ${SITE_INFO[lang].titleNote}`,
   description: description ?? SITE_INFO[lang].description,
   canonical: new URL(toPublicPath(pathname), site),
-  ogImage: new URL(image ?? DEFAULT_OG_IMAGE, site),
+  ogImage: new URL(image ?? SITE_INFO[lang].ogImage, site),
   ogType: title ? 'article' : 'website',
   // The page in each language, for <link rel="alternate" hreflang>: every language names all of
   // them, itself included, and the default language is also `x-default`.

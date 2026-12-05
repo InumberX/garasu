@@ -22,6 +22,7 @@ describe('getPageMeta', () => {
     expect(meta.title).toBe('garasu(development) — A gallery of 3DCG and shader works')
     expect(meta.description).toContain('gallery')
     expect(meta.canonical.href).toBe('https://garasu.test/en')
+    expect(meta.ogImage.href).toBe('https://garasu.test/assets/img/img-ogp-en.jpg')
   })
 
   it('appends the site name to a page title and marks the page as an article', () => {

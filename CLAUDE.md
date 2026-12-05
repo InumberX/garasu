@@ -229,14 +229,14 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 | `android-icon-192.png`、`android-icon-512.png` | `manifest.webmanifest` の `any`。角を丸めてある |
 | `android-icon-maskable-512.png` | 同じく `maskable`。四角いっぱいで不透明 |
 | `manifest.webmanifest` | 名前、色、上の 3 つのアイコン |
-| `assets/img/img-ogp.jpg` | 1200×630。サイト全体の OGP 画像 |
+| `assets/img/img-ogp.jpg`、`img-ogp-en.jpg` | 1200×630。サイト全体の OGP 画像（日本語、英語） |
 
 - **アイコンは、サイトの背景の流体を実際に描画した画像。** 四角の全体をガラスの表面に見立て、中に形を置かない。描いた図（つやのある玉、斜めの反射の板など）はサイトの淡い透明感と結びつかず、採らなかった。
 - 元の画像は `design/icon-source.png`（1024px）。`src/fluid/fluid.js` を、正方形の canvas・視点のずらしなし・造形の拡大 3 倍・時刻 12・カメラの位置 (0.6, 0.2) で描いたもの。すべてのアイコンはこれを縮めて作る（縮小は sharp の lanczos3）。
 - 実写の画像なので `favicon.svg` はない（yorozu にはある）。
 - 淡い画像なので、16px では「淡い色の四角」に見える。ガラスの質感が分かるのは 32px 以上。
-- OGP 画像は、同じ流体を描画した画像に、サイトと同じ書体で文字を重ねたもの。
-- **ページごとの OGP**: 記事ページは作品の静止画（`thumb`）、それ以外は `img-ogp.jpg`。`twitter:card` は常に `summary_large_image`。
+- OGP 画像は、同じ流体を描画した画像に、サイトと同じ書体で文字を重ねたもの。英語版は説明の 2 行だけが英語で、題字の「硝子」はそのまま。
+- **ページごとの OGP**: 記事ページは作品の静止画（`thumb`）、それ以外はページの言語の OGP 画像（`src/utils/meta.ts` の `SITE_INFO`）。`twitter:card` は常に `summary_large_image`。
 - OGP 画像を差し替えるときは、ファイル名を変える。SNS は画像の URL で覚えているので、同じ名前のままだと古い画像が出続ける。
 
 ## カスケードレイヤー
