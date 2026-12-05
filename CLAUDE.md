@@ -79,7 +79,7 @@ after_works・yorozu と同じ 3 層に分ける。どれも `<Name>/index.astro
   | `LayoutPageWrapper` | 画面の中身の全体。ヘッダーの下とフッターの上の余白。ヘッダーまで届く画面は `isTopNoSpace` | 各ルート |
   | `LayoutSection` | 画面の 1 つの帯の、上下の余白。`topSpace` と `bottomSpace` を `none`・`small`（40〜72px）・`medium`（64〜96px）・`large`（64〜128px）から選ぶ。タグは `as`（既定は `section`） | ルートか、画面の部品 |
   | `LayoutInner` | 幅と左右の余白。`size` を `small`・`medium`・`large` から選ぶ | 帯の中 |
-  | `LayoutStack` | 縦に並ぶブロックの間隔。`gap` を `medium`・`large` から選ぶ | 幅の中 |
+  | `LayoutStack` | 縦に並ぶブロックの間隔。`gap` を `medium`・`large` から選ぶ。1 列の grid | 幅の中 |
 
   ```astro
   <LayoutDefault>

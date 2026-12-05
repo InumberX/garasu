@@ -1,6 +1,8 @@
+/* One column. minmax(0, 1fr) lets a block shrink below its content's width, so a long word or
+   a wide image cannot push the column past the screen. */
 .stack {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .medium {
