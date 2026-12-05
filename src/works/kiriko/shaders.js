@@ -128,7 +128,7 @@ float kiku(vec2 p,out float w){
 // the pattern's distance in world units, and its groove half width
 float pattern(int id,vec2 cell,float size,out float w){
   float d;
-  if(id==0)d=kiku(cell*vec2(1.0,1.0),w);
+  if(id==0)d=kiku(cell,w);
   else if(id==1)d=asanoha(cell*(9.0/14.0),w)*(14.0/9.0);
   else d=shippo(cell,w);
   return d*size;
@@ -269,16 +269,15 @@ vec3 sky(vec3 d){
 }
 
 // A rough shadow for the table as the glass sees it: tinted where the light came through the cup.
-vec3 tableColour(vec3 p,float blur){
+vec3 tableColour(vec3 p){
   float r=length(p.xz);
   vec3 albedo=vec3(0.86,0.85,0.83);
   // the table falls away into the room
   float fall=exp(-r*r*0.018);
   // the cup's shadow along the light
-  vec3 q=p+LIGHT*(0.5/LIGHT.y);
   float t=clamp(-dot(p.xz,LIGHT.xz)/dot(LIGHT.xz,LIGHT.xz),0.0,H/LIGHT.y);
   vec3 c=p+LIGHT*t;
-  float inside=smoothstep(RT+0.05+blur,RB-0.08-blur,length(c.xz));
+  float inside=smoothstep(RT+0.05,RB-0.08,length(c.xz));
   vec3 light=mix(vec3(1.0),uTint*uTint*0.9+0.08,inside);
   float diffuse=LIGHT.y;
   float contact=1.0-0.35*exp(-max(r-RB,0.0)*14.0)*step(RB*0.9,r);
@@ -289,7 +288,7 @@ vec3 env(vec3 o,vec3 d){
   if(d.y<-0.002){
     float t=-o.y/d.y;
     vec3 p=o+d*t;
-    vec3 table=tableColour(p,0.0);
+    vec3 table=tableColour(p);
     // the far table fades into the wall
     return mix(table,sky(vec3(d.x,0.0,d.z)),smoothstep(10.0,22.0,t));
   }
@@ -313,6 +312,8 @@ void trace(inout vec3 o,inout vec3 d,inout vec3 dR,inout vec3 dB,out vec3 thru,o
   hitCup=false;
   bool inGlass=false;
   for(int event=0;event<7;event++){
+    // Out of surfaces: a ray still inside the glass leaves in the direction it is going, as if
+    // it got out where it is. Only rays the cut facets keep turning back get this far.
     if(event>=events)return;
     float cut=0.0;
     if(!inGlass){
@@ -387,7 +388,7 @@ vec3 envSplit(vec3 o,vec3 d,vec3 dR,vec3 dB){
 }
 
 // the table as the camera sees it, with the light that came through the cup
-vec3 table(vec3 p,vec3 rd){
+vec3 table(vec3 p){
   vec3 o=p+vec3(0.0,0.0005,0.0);
   vec3 d=LIGHT;
   vec3 dR=d;
@@ -440,7 +441,7 @@ void main(){
     if(rd.y<0.0){
       float t=-ro.y/rd.y;
       vec3 p=ro+rd*t;
-      col=mix(table(p,rd),backdrop(vec3(rd.x,0.0,rd.z)),smoothstep(10.0,22.0,t));
+      col=mix(table(p),backdrop(vec3(rd.x,0.0,rd.z)),smoothstep(10.0,22.0,t));
     }else col=backdrop(rd);
   }else{
     col=acc+thru*envSplit(o,d,dR,dB);

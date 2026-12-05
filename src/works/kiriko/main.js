@@ -17,9 +17,9 @@ import * as S from './shaders.js'
 // The cuts, each with the colour cased over the clear glass. The colour is what one layer lets
 // through, red, green and blue, from 0 to 1.
 const CUTS = [
-  { name: 'kiku', tint: '#0a3bd9' }, // 菊繋ぎ, 瑠璃
-  { name: 'asanoha', tint: '#e0101f' }, // 麻の葉, 紅
-  { name: 'shippo', tint: '#7a12c8' }, // 七宝, 紫
+  { tint: '#0a3bd9' }, // 0: 菊繋ぎ (kiku-tsunagi), 瑠璃
+  { tint: '#e0101f' }, // 1: 麻の葉 (asanoha), 紅
+  { tint: '#7a12c8' }, // 2: 七宝 (shippō), 紫
 ]
 const FOV = 30
 // Where the camera looks, and how far it stands at the widest
@@ -119,20 +119,28 @@ export const mount = (canvas, options = {}) => {
   let cut = 0
   let cutAt = -CUT_TIME
   const target = tints[0].clone()
+  // While the wheel is still going round, a new cut is refused: the half-cut pattern would
+  // otherwise vanish at once. Returns whether the cut was started.
+  const cutting = () => !reduced && elapsed - cutAt < CUT_TIME
   const setCut = (index) => {
+    if (cutting()) return false
     uniforms.uPrev.value = uniforms.uCut.value
     cut = ((index % CUTS.length) + CUTS.length) % CUTS.length
     uniforms.uCut.value = cut
     cutAt = elapsed
     target.copy(tints[cut])
     dirty = true
+    return true
   }
 
-  // ── interaction: drag to turn the cup (and tilt the view), tap to cut another pattern
+  // ── interaction: drag to turn the cup (and tilt the view), tap to cut another pattern.
+  // Only a press on the canvas itself counts: the page's own buttons and links share its parent,
+  // and capturing their pointer would swallow their clicks. One pointer at a time: a second
+  // finger would otherwise take over the drag from where the first one is.
   let spin = 0.4
   let spinVelocity = 0
   let elevation = ELEVATION
-  let dragging = false
+  let pointerId = null
   let lastX = 0
   let lastY = 0
   let lastT = 0
@@ -141,15 +149,16 @@ export const mount = (canvas, options = {}) => {
   let downAt = 0
   let lastMoveAt = -10
   const onPointerDown = (event) => {
-    dragging = true
+    if (event.target !== canvas || pointerId !== null) return
+    pointerId = event.pointerId
     lastX = downX = event.clientX
     lastY = downY = event.clientY
     lastT = downAt = event.timeStamp
     spinVelocity = 0
-    host.setPointerCapture?.(event.pointerId)
+    canvas.setPointerCapture?.(event.pointerId)
   }
   const onPointerMove = (event) => {
-    if (!dragging) return
+    if (event.pointerId !== pointerId) return
     const size = Math.min(host.clientWidth, host.clientHeight) || 1
     const dx = (event.clientX - lastX) / size
     const dy = (event.clientY - lastY) / size
@@ -165,19 +174,16 @@ export const mount = (canvas, options = {}) => {
     dirty = true
   }
   const onPointerUp = (event) => {
-    if (!dragging) return
-    dragging = false
+    if (event.pointerId !== pointerId) return
+    pointerId = null
     const moved = Math.hypot(event.clientX - downX, event.clientY - downY)
-    if (moved < 8 && event.timeStamp - downAt < 400) {
-      spinVelocity = 0
-      setCut(cut + 1)
-    }
+    if (moved < 8 && event.timeStamp - downAt < 400 && setCut(cut + 1)) spinVelocity = 0
     lastMoveAt = elapsed
   }
-  host.addEventListener('pointerdown', onPointerDown)
-  host.addEventListener('pointermove', onPointerMove, { passive: true })
-  host.addEventListener('pointerup', onPointerUp)
-  host.addEventListener('pointercancel', onPointerUp)
+  canvas.addEventListener('pointerdown', onPointerDown)
+  canvas.addEventListener('pointermove', onPointerMove, { passive: true })
+  canvas.addEventListener('pointerup', onPointerUp)
+  canvas.addEventListener('pointercancel', onPointerUp)
 
   // ── loop
   const right = new Vector3()
@@ -210,7 +216,7 @@ export const mount = (canvas, options = {}) => {
     } else if (frameAvg <= 26) slowSince = elapsed
 
     // the turn: the drag's momentum, easing back into the idle spin
-    if (!dragging) {
+    if (pointerId === null) {
       const idle = reduced ? 0 : IDLE_SPIN
       const pull = elapsed - lastMoveAt > 2 ? idle : 0
       spinVelocity += (pull - spinVelocity) * (1 - Math.exp(-dt * 1.4))
@@ -277,10 +283,10 @@ export const mount = (canvas, options = {}) => {
       intersection.disconnect()
       resizeObserver.disconnect()
       document.removeEventListener('visibilitychange', update)
-      host.removeEventListener('pointerdown', onPointerDown)
-      host.removeEventListener('pointermove', onPointerMove)
-      host.removeEventListener('pointerup', onPointerUp)
-      host.removeEventListener('pointercancel', onPointerUp)
+      canvas.removeEventListener('pointerdown', onPointerDown)
+      canvas.removeEventListener('pointermove', onPointerMove)
+      canvas.removeEventListener('pointerup', onPointerUp)
+      canvas.removeEventListener('pointercancel', onPointerUp)
       triangle.dispose()
       material.dispose()
       renderer.dispose()
