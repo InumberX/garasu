@@ -1,10 +1,17 @@
 @layer component-common {
+  /* Stays at the top of the screen while the page scrolls under it. */
   .LayoutHeader {
+    inset-block-start: 0;
+    position: sticky;
+    z-index: 10;
+
     @mixin getClampPx padding-block-start, 12, 24;
   }
 
+  /* More opaque than a plate elsewhere: the page passes under it, and its links must stay readable. */
   .LayoutHeader__panel {
     align-items: center;
+    background: linear-gradient(135deg, rgb(255 255 255 / 94%), rgb(255 255 255 / 82%));
     display: flex;
     font-family: var(--font-mono);
     font-size: 13px;

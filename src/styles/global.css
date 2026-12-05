@@ -42,6 +42,9 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     scroll-behavior: smooth;
+
+    /* The header stays on screen (LayoutHeader): keep what a link scrolls to clear of it. */
+    scroll-padding-block-start: 96px;
     -webkit-text-size-adjust: 100%;
   }
 
