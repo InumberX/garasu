@@ -186,7 +186,7 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 - **文言**: i18next などは使わない。sugidama と同じく、部品の隣の `messages.ts` に `defineMessages({ ja: {…}, en: {…} })` で書き、`MESSAGES[lang]` で読む。日本語が形を決め、英語のキーが欠けても余っても型エラーになる。差し込みのある文言は関数にする（`(title: string) => …`）。ページのタイトルと説明は、その画面の部品の `messages.ts` に置く（一覧は `WorksHead`、記事の見出しは `WorkSection`）。サイト共通のタイトルと説明は `src/utils/meta.ts` の `SITE_INFO`。
 - **リンク**: サイト内のリンクは `toLangPath(lang, '/works')` か `articleUrl(lang, id)` / `playUrl(lang, id)` で作る。日本語では何も付かず、英語では `/en` が付く。パスを文字列で直接書かない。
 - **言語の切り替え**: ヘッダーの `JA` / `EN`。同じページのもう一方の言語へ行く（`switchLangPath()`）。英語版の無い作品の記事では、英語の作品一覧へ行く（`LayoutDefault` の `otherLangPath`）。
-- **作品**: 英語の一覧・記事・全画面ページに出るのは `index.en.md` のある作品だけ。作品の番号（No.001）は言語によらず同じ。zip とソースへのリンクは共通。
+- **作品**: 英語の一覧・記事・全画面ページに出るのは `index.en.md` のある作品だけ。作品の番号（No.001）は言語によらず同じ。zip とソースへのリンクは共通で、zip には説明を `README.md`（日本語）と `README.en.md`（英語）の両方で入れる（`scripts/build-downloads.mjs`）。
 - **404**: `404.html` と `en/404.html` ができ、Worker が URL の言語のものを返す（`/en` の下なら英語）。
 - **hreflang**: 両方の言語にあるページは、`<link rel="alternate" hreflang>` で `ja`・`en`・`x-default`（日本語）を名乗る（`getPageMeta()` の `alternates`）。もう一方の言語に無いページ（英語版の無い作品の記事、404）と、noindex の全画面ページには出さない。yorozu・sugidama には無い、garasu だけのもの。
 - 404 の言語の切り替えは、もう一方の言語のトップへ行く。
