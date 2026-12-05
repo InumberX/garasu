@@ -34,7 +34,16 @@ describe('getPageMeta', () => {
     expect(meta.ogImage.href).toBe('https://garasu.test/_astro/thumb.jpg')
   })
 
+  it('names the page as it is served, without the file name the build gives it', () => {
+    const canonical = (pathname: string) => getPageMeta({ pathname, site: SITE }).canonical.href
+    expect(canonical('/index.html')).toBe('https://garasu.test/')
+    expect(canonical('/works.html')).toBe('https://garasu.test/works')
+    expect(canonical('/works/myriad.html')).toBe('https://garasu.test/works/myriad')
+    expect(canonical('/works')).toBe('https://garasu.test/works')
+  })
+
   it('asks search engines to stay away only when NO_INDEX is true', () => {
+    vi.stubEnv('NO_INDEX', 'false')
     expect(getPageMeta({ pathname: '/', site: SITE }).noIndex).toBe(false)
     vi.stubEnv('NO_INDEX', 'true')
     expect(getPageMeta({ pathname: '/', site: SITE }).noIndex).toBe(true)

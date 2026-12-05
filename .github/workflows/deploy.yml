@@ -91,7 +91,7 @@ jobs:
       - run: npm ci
 
       # deploy-development / deploy-production build the site and then deploy it; the
-      # staging one builds with NO_INDEX=true. WRANGLER_ENV is derived from github.ref
+      # each builds with its environment's values from wrangler.jsonc (site-env.mjs). WRANGLER_ENV is derived from github.ref
       # above and reaches the shell as an env var, not through ${{ }} interpolation.
       - name: Build and deploy to Cloudflare Workers
         env:

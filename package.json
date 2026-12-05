@@ -22,8 +22,8 @@
     "upgrade-check": "npx npm-check-updates",
     "pre-commit": "npm run typecheck && npm run format-fix && npm run lint-fix && npm run stylelint-fix",
     "bundle": "wrangler deploy --dry-run --env=production",
-    "deploy-development": "NO_INDEX=true npm run build && wrangler deploy --env=development",
-    "deploy-production": "npm run build && wrangler deploy --env=production"
+    "deploy-development": "DEPLOY_ENV=development npm run build && wrangler deploy --env=development",
+    "deploy-production": "DEPLOY_ENV=production npm run build && wrangler deploy --env=production"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",

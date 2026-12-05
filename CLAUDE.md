@@ -24,8 +24,8 @@ npm run upgrade-check  # 新しい版が出ている依存を一覧する（npm-
 npm run upgrade        # package.json を新しい版に書き換える。そのあと npm install
 npm run pre-commit  # typecheck -> format-fix -> lint-fix -> stylelint-fix
 npm run bundle      # wrangler deploy --dry-run --env=production
-npm run deploy-development  # NO_INDEX=true でビルドして dev-garasu へ
-npm run deploy-production   # ビルドして garasu へ
+npm run deploy-development  # development の値でビルドして dev-garasu へ
+npm run deploy-production   # production の値でビルドして garasu へ
 ```
 
 Node は `.node-version`（26.13.0）、`package.json` は `>=26.0.0`。yorozu・sugidama・after_works と同じ。
@@ -290,7 +290,9 @@ reset, lib, base, component-ui-primitive, component-ui-low, component-ui-middle,
 
 - `develop` が既定のブランチ。作業ブランチから `develop` へプルリクエストを出す（squash）。`main` は公開用で、`develop` からのプルリクエストで更新する（merge）。
 - `wrangler.jsonc` には `development`（`dev-garasu`）と `production`（`garasu`）の環境があり、トップレベルは `garasu-local`（`--env` なしの deploy が本番に当たらないようにするため）。
-- ステージングは `NO_INDEX=true` でビルドし、全ページに `noindex, nofollow` を付ける（`src/utils/meta.ts`）。
+- 環境ごとの値（`SITE_URL`・`SITE_NAME`・`NO_INDEX`）は、sugidama と同じく `wrangler.jsonc` の各環境の `vars` に書く。GitHub の Variables は使わない。サイトは静的なので、Worker ではなくビルドが読む: `npm run deploy-*` が `DEPLOY_ENV` で環境を指定し、`site-env.mjs` が `wrangler.jsonc` からその環境の値を取り出して、`astro.config.mjs` が `site` と `process.env` に入れる（`src/utils/meta.ts` が読む）。`DEPLOY_ENV` なしのビルド（`npm run build`、`npm run dev`、CI の build ジョブ）は `site-env.mjs` のローカルの値（`http://localhost:4321`、noindex）になる。
+- `vars` は公開される値だけにする（このリポジトリは公開で、Cloudflare の画面にも平文で出る）。隠す値は Worker のシークレット（`wrangler secret put`）にする。`vars` は環境に引き継がれないので、値を足すときは `site-env.mjs` の `SITE_ENV_KEYS` と両方の環境に足す。`tests/workers/wrangler.test.ts` が、両方の環境に全部の値があること、認証情報らしい名前のキーが無いこと、ステージングだけが noindex であることを確かめる。
+- ステージングは `NO_INDEX` が `true` で、全ページに `noindex, nofollow` が付き、タイトルのサイト名が `garasu(Staging)` になる。GitHub に設定が要るのは Secrets の `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` だけ。
 
 ### Worker（Basic 認証と 404）
 

@@ -15,6 +15,10 @@
   "observability": {
     "enabled": true
   },
+  // `vars` are what the site is built with (site-env.mjs reads them at build time; the Worker
+  // itself does not use them). They are not inherited, so each environment lists all three,
+  // and tests/workers/wrangler.test.ts checks that. They are public: this repository is, and
+  // the dashboard shows them. Credentials are Worker secrets (`wrangler secret put`), never vars.
   "env": {
     "development": {
       "name": "dev-garasu",
@@ -28,10 +32,20 @@
         // the static files. Staging only: production has no gate, and serves matching
         // files from the edge without running the Worker.
         "run_worker_first": true
+      },
+      "vars": {
+        "SITE_URL": "https://dev-garasu.afterworks.jp",
+        "SITE_NAME": "garasu(Staging)",
+        "NO_INDEX": "true"
       }
     },
     "production": {
-      "name": "garasu"
+      "name": "garasu",
+      "vars": {
+        "SITE_URL": "https://garasu.afterworks.jp",
+        "SITE_NAME": "garasu",
+        "NO_INDEX": "false"
+      }
     }
   }
 }

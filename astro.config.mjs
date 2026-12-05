@@ -1,6 +1,13 @@
 import { defineConfig } from 'astro/config'
 import browserslist from 'browserslist'
 
+import { readSiteEnv } from './site-env.mjs'
+
+// The values of the environment being built (wrangler.jsonc's `vars`, or the local ones). They
+// go into process.env, where src/utils/meta.ts reads the ones a page shows.
+const siteEnv = readSiteEnv()
+Object.assign(process.env, siteEnv)
+
 // The browsers the CSS is built for come from the `browserslist` field of package.json, as the
 // oldest version of each, in the form Vite's `build.cssTarget` takes (`safari17`, `ios17`, ...).
 // Without it the minifier assumes Vite's default baseline and drops what only older browsers
@@ -27,7 +34,7 @@ const cssTarget = () => {
 }
 
 export default defineConfig({
-  site: 'https://garasu.afterworks.jp',
+  site: siteEnv.SITE_URL,
   trailingSlash: 'never',
   build: { format: 'file' },
   vite: {
