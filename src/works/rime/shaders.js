@@ -70,7 +70,7 @@ const float ANISO=0.045;
 const float FOLD=6.0;
 const float ALPHA=0.9;
 const float GAMMA=10.0;
-const float LATENT=1.9;
+const float LATENT=2.1;
 const float COOLING=1.2;
 const float HOT=2.2;
 
@@ -157,7 +157,8 @@ void main(){
   float cold=clamp(1.0-temp,0.0,1.0);
   float relief=c.b+max(dphi,0.0)*(0.14+7.0*cold*cold);
   if(dphi<0.0)relief*=next/max(phi,1e-4);
-  float wet=c.a*(1.0-DT*1.6)+max(-dphi,0.0)*1.5;
+  // wet where ice has melted, and where the glass itself has been warmed
+  float wet=c.a*(1.0-DT*1.6)+max(-dphi,0.0)*1.5+DT*600.0*max(nextTemp-1.05,0.0);
   wet=min(wet,1.0)*(1.0-0.02*next);
 
   vec4 state=vec4(next,nextTemp,relief,wet);
@@ -214,11 +215,32 @@ void main(){
 }
 `
 
+// A wide blur of the ice's coverage, made in two passes at an eighth of the grid: how much
+// ice is near each point, which is where the thin frost settles.
+export const HALO_FRAG = /* glsl */ `
+precision highp float;
+uniform sampler2D tMap;
+uniform vec2 uStep;
+varying vec2 vUv;
+void main(){
+  float sum=0.0;
+  float total=0.0;
+  for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){
+    float w=exp(-float(x*x+y*y)*0.35);
+    sum+=w*texture2D(tMap,vUv+vec2(float(x),float(y))*uStep).r;
+    total+=w;
+  }
+  gl_FragColor=vec4(sum/total,0.0,0.0,1.0);
+}
+`
+
 // The window: a winter morning out of focus behind the pane, and the frost on it.
 export const DISPLAY_FRAG = /* glsl */ `
 precision highp float;
 uniform sampler2D tRelief;
 uniform sampler2D tWet;
+uniform sampler2D tHalo;
+uniform float uAge;
 uniform vec2 uRes;
 uniform vec2 uCells;
 uniform float uTime;
@@ -288,7 +310,7 @@ void main(){
     vec2 d=vec2(cos(a),sin(a));
     vec2 n=vec2(-d.y,d.x);
     float w=mix(1.0,3.0*pow(abs(dot(along,d)),6.0),sure)+0.02;
-    vec2 q=vec2(dot(cell,d)*0.07,dot(cell,n)*0.85)+float(k)*31.7;
+    vec2 q=vec2(dot(cell,d)*0.05,dot(cell,n)*0.6)+float(k)*31.7;
     float v=vnoise(q)*0.65+vnoise(q*vec2(2.1,2.3)+5.0)*0.35;
     fibre+=w*v;
     bend+=w*(v-0.5)*n;
@@ -299,15 +321,35 @@ void main(){
 
   // the needles also fray the edge of the ice
   float edge=relief.x*(1.0-relief.x)*4.0;
-  float ice=smoothstep(0.08,0.75,relief.x+(fibre-0.5)*0.55*edge);
+  // the threshold sits high, which trims the soft flank of each branch and leaves it sharp
+  float ice=smoothstep(0.3,0.85,relief.x+(fibre-0.5)*0.55*edge);
   float thick=relief.y;
-  float wet=texture2D(tWet,vUv).r*(1.0-ice);
+  float damp=texture2D(tWet,vUv).r;
+  float wet=damp*(1.0-ice);
+
+  // Between the branches a thinner frost gathers: short needles that settle first beside the
+  // ice and, as the pane ages, further out. Warmed glass stays bare until it has dried.
+  float level=smoothstep(0.02,0.35,texture2D(tHalo,vUv).r)*(0.45+0.55*uAge)*(1.0-damp)*(1.0-damp)*(1.0-ice);
+  float hoar=0.0;
+  for(int l=0;l<3;l++){
+    // each layer's lattice is turned, so the needles do not line up into a weave
+    float turn=0.6+float(l)*1.1;
+    vec2 g=mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*cell/(l==0?2.5:l==1?4.5:8.0)+float(l)*17.3;
+    vec2 gi=floor(g);
+    vec2 r2=hash22(gi+float(l)*5.0);
+    float a=theta0+floor(hash12(gi+9.1)*3.0)*1.0472;
+    vec2 d=vec2(cos(a),sin(a));
+    vec2 o=fract(g)-0.5-(r2-0.5)*0.3;
+    float len=0.14+0.18*r2.x;
+    float dist=length(o-d*clamp(dot(o,d),-len,len));
+    hoar=max(hoar,smoothstep(0.12,0.04,dist)*smoothstep(r2.y*0.85,r2.y*0.85+0.15,level));
+  }
 
   // and a grain finer than the needles
   float grain=vnoise(px*0.55)*0.6+vnoise(px*0.21)*0.4;
   // the speck each crystal started from stands out as a bead, so the relief is levelled there
   float core=1.0;
-  for(int i=0;i<SEED_COUNT;i++)core=min(core,smoothstep(2.0,10.0,length(cell-uSeeds[i].xy)));
+  for(int i=0;i<SEED_COUNT;i++)core=min(core,smoothstep(3.0,14.0,length(cell-uSeeds[i].xy)));
   vec2 slope=relief.zw*uCells.y*0.011*core;
   slope+=bend*1.5*ice;
   slope+=(vec2(vnoise(px*0.33+11.0),vnoise(px*0.33+47.0))-0.5)*0.4*ice;
@@ -317,7 +359,7 @@ void main(){
   vec2 drip=(vec2(vnoise(px*0.045+3.0),vnoise(px*0.045+19.0))-0.5)*wet;
 
   float depth=mix(0.75,clamp(thick*0.8-0.05,0.0,1.0),core);
-  float blur=ice*(0.55+0.45*depth);
+  float blur=max(ice*(0.55+0.45*depth),level*0.3);
   vec2 q=p/fit+vec2(0.0,(1.0-fit)*0.1)-uParallax*0.012+nrm.xy*0.035*ice+drip*0.03;
   vec3 col=outside(q,blur);
 
@@ -332,6 +374,8 @@ void main(){
   vec3 body=mix(shade,bright,smoothstep(0.25,0.95,tone));
   float cover=ice*(0.24+0.62*depth+0.08*grain+0.16*(fibre-0.5));
   col=mix(col,body,clamp(cover,0.0,0.94));
+  col=mix(col,mix(shade,bright,0.55),level*0.08);
+  col=mix(col,mix(shade,bright,0.5+0.5*lit),hoar*0.34);
 
   // the rim of the ice, where meltwater gathers and catches the light
   col+=vec3(1.0,0.97,0.92)*edge*0.03;
@@ -349,7 +393,7 @@ void main(){
   vec3 eye=normalize(vec3(uParallax*0.1,1.0));
   vec3 halfway=normalize(normalize(vec3(sun-p,0.45))+eye);
   float glint=pow(max(dot(facet,halfway),0.0),450.0);
-  glint*=smoothstep(0.5,0.1,length(f))*ice*(0.3+depth)*(0.35+1.6*glow);
+  glint*=smoothstep(0.5,0.1,length(f))*(ice*(0.3+depth)+hoar*0.12)*(0.35+1.6*glow);
   col+=mix(vec3(1.0,0.96,0.9),0.6+0.4*cos(6.2832*(rnd.y+vec3(0.0,0.33,0.67))),0.3)*glint*1.6;
 
   // lens: a little fall-off toward the corners, and dither so the pale sky does not band

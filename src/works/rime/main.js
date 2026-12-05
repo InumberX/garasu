@@ -21,14 +21,16 @@ import * as S from './shaders.js'
 
 const SEED_COUNT = 14
 // Simulation steps per second. The crystals cover a wide pane in a little under a minute.
-const STEPS_PER_SECOND = 300
+const STEPS_PER_SECOND = 480
 const MAX_STEPS_PER_FRAME = 10
 // The most cells along the longer side of the pane.
-const MAX_CELLS = 1024
+const MAX_CELLS = 1408
+// Cells per CSS pixel. More than one, so a branch a few cells wide stays fine on screen.
+const CELLS_PER_PIXEL = 1.4
 // The pane thaws and starts again once the crystals have had time to cover it (this many steps
 // for each cell along the longer side) and nobody has touched it for HOLD seconds. The thaw
 // takes THAW seconds.
-const GROW_STEPS_PER_CELL = 15
+const GROW_STEPS_PER_CELL = 20
 const HOLD = 12
 const THAW = 7
 
@@ -129,6 +131,8 @@ export const mount = (canvas, options = {}) => {
       uParallax: { value: new Vector2() },
       uSeed: simMat.uniforms.uSeed,
       uSeeds: simMat.uniforms.uSeeds,
+      tHalo: { value: null },
+      uAge: { value: 0 },
     },
     { SEED_COUNT }
   )
@@ -152,6 +156,12 @@ export const mount = (canvas, options = {}) => {
   const wet = new WebGLRenderTarget(1, 1, smoothOptions)
   displayMat.uniforms.tRelief.value = relief.texture
   displayMat.uniforms.tWet.value = wet.texture
+  const haloMat = material(S.HALO_FRAG, { tMap: { value: null }, uStep: { value: new Vector2() } })
+  const halo = [
+    new WebGLRenderTarget(1, 1, smoothOptions),
+    new WebGLRenderTarget(1, 1, smoothOptions),
+  ]
+  displayMat.uniforms.tHalo.value = halo[1].texture
 
   let stepCount = 0
   const step = () => {
@@ -204,10 +214,10 @@ export const mount = (canvas, options = {}) => {
     renderer.setSize(width, height, false)
     displayMat.uniforms.uRes.value.set(width, height)
 
-    // One cell per CSS pixel, up to MAX_CELLS along the longer side. The grid is rounded to
+    // CELLS_PER_PIXEL cells per CSS pixel, up to MAX_CELLS along the longer side. The grid is rounded to
     // steps of 16 cells, so a small change of the size (a mobile browser's toolbar) keeps the
     // frost that is there.
-    const k = Math.min(1, MAX_CELLS / Math.max(cssW, cssH))
+    const k = Math.min(CELLS_PER_PIXEL, MAX_CELLS / Math.max(cssW, cssH))
     const gridW = Math.max(Math.round((cssW * k) / 16) * 16, 32)
     const gridH = Math.max(Math.round((cssH * k) / 16) * 16, 32)
     if (gridW === cells.x && gridH === cells.y) return
@@ -216,6 +226,7 @@ export const mount = (canvas, options = {}) => {
     state.forEach((rt) => rt.setSize(gridW, gridH))
     relief.setSize(gridW, gridH)
     wet.setSize(gridW, gridH)
+    halo.forEach((rt) => rt.setSize(Math.ceil(gridW / 8), Math.ceil(gridH / 8)))
     heatRadius = Math.max(Math.min(gridW, gridH) * 0.05, 14)
     growSteps = Math.max(gridW, gridH) * GROW_STEPS_PER_CELL
     reset()
@@ -330,6 +341,15 @@ export const mount = (canvas, options = {}) => {
     pass(reliefMat, relief)
     wetMat.uniforms.tState.value = state[0].texture
     pass(wetMat, wet)
+    // first pass: taps four cells apart; second: one and a half texels of the small target
+    haloMat.uniforms.tMap.value = relief.texture
+    haloMat.uniforms.uStep.value.set(texel.x * 4, texel.y * 4)
+    pass(haloMat, halo[0])
+    haloMat.uniforms.tMap.value = halo[0].texture
+    haloMat.uniforms.uStep.value.set(1.5 / halo[0].width, 1.5 / halo[0].height)
+    pass(haloMat, halo[1])
+    const aged = Math.min(age / growSteps, 1)
+    displayMat.uniforms.uAge.value = aged * aged * (3 - 2 * aged)
 
     parallax.lerp(parallaxTarget, reduced ? 0 : 1 - Math.exp(-dt * 2.5))
     displayMat.uniforms.uParallax.value.copy(parallax)
@@ -370,8 +390,8 @@ export const mount = (canvas, options = {}) => {
       host.removeEventListener('pointerup', onPointerUp)
       host.removeEventListener('pointercancel', onPointerLeave)
       host.removeEventListener('pointerleave', onPointerLeave)
-      ;[...state, relief, wet].forEach((rt) => rt.dispose())
-      ;[simMat, reliefMat, wetMat, displayMat].forEach((mat) => mat.dispose())
+      ;[...state, relief, wet, ...halo].forEach((rt) => rt.dispose())
+      ;[simMat, reliefMat, wetMat, haloMat, displayMat].forEach((mat) => mat.dispose())
       triangle.dispose()
       renderer.dispose()
     },

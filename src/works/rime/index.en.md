@@ -11,6 +11,9 @@ techniques:
   - id: relief
     name: Thickness and shading
     description: Ice that froze first, in colder water, is laid down thicker, and that thickness is recorded. The surface direction is taken from its relief and shaded by the low morning sun. Fine needles lying along the crystal's axes are laid over the surface, and only the facets turned to throw the sun at the eye light up.
+  - id: hoar
+    name: Thin frost between the branches
+    description: A fine frost of short needles settles around the branches. It appears first close to the ice and spreads outward as time passes. Glass that has been warmed stays bare until it has dried.
   - id: defocus
     name: A view out of focus
     description: The focus is on the glass, so the snowy landscape outside is blurred. The thicker the frost, the whiter and more diffuse the view behind it.

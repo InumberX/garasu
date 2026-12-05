@@ -15,6 +15,9 @@ techniques:
   - id: relief
     name: 氷の厚みと陰影
     description: 冷たい水の中で先に凍った部分ほど厚く積もるようにして、厚みを記録します。その起伏から面の向きを求め、低い朝日で陰影を付けています。表面には、結晶の向きに沿った細かい針の筋を重ね、朝日をちょうど目に返す向きの面だけを光らせています。
+  - id: hoar
+    name: 枝の間の薄い霜
+    description: 枝のまわりには、短い針のような細かい霜が積もります。氷に近いところから現れ、時間がたつほど外へ広がります。温めたガラスには、乾くまで付きません。
   - id: defocus
     name: ピントの外の景色
     description: ピントはガラスの上にあり、外の雪景色はぼけています。霜の厚いところほど、向こうの景色は白くにじみます。
@@ -25,7 +28,7 @@ specs:
   - label: renderer
     value: three.js · WebGL2
   - label: simulation
-    value: phase field · up to 1024 cells wide
+    value: phase field · up to 1408 cells wide
   - label: assets
     value: none (procedural)
   - label: input
