@@ -3,6 +3,7 @@ import '@fontsource/ibm-plex-mono/400.css'
 import '../../styles/global.css'
 
 import AppHead from '../../components/common/AppHead/index.astro'
+import { getLangFromPathname } from '../../utils/i18n'
 import styles from './index.module.css'
 
 // A work on its own, in the tab the article opens: no header, footer or background glass, and
@@ -19,7 +20,7 @@ const { title, description, canonicalPath } = Astro.props
 ---
 
 <!doctype html>
-<html lang="ja" class={styles.LayoutPlay}>
+<html lang={getLangFromPathname(Astro.url.pathname)} class={styles.LayoutPlay}>
   <head>
     <AppHead
       title={title}

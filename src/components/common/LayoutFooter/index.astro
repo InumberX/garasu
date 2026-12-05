@@ -1,13 +1,15 @@
 ---
+import { getLangFromPathname } from '../../../utils/i18n'
 import LayoutInner from '../../ui/layouts/LayoutInner/index.astro'
 import styles from './index.module.css'
+import { MESSAGES } from './messages'
+
+const t = MESSAGES[getLangFromPathname(Astro.url.pathname)]
 ---
 
 <LayoutInner as="footer" id="about">
   <div class={styles.LayoutFooter__inner}>
-    <p class={styles.LayoutFooter__text}>
-      garasu（硝子）は、ブラウザの中でその場で描かれる 3DCG とシェーダー作品の展示室です。作品のソースは MIT ライセンスで公開しています。
-    </p>
+    <p class={styles.LayoutFooter__text}>{t.about}</p>
     <div class={styles.LayoutFooter__links}>
       <a href="https://github.com/InumberX/garasu">GitHub</a>
       <a href="https://yorozu.afterworks.jp">yorozu</a>

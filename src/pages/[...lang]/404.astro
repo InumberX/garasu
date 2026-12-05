@@ -1,0 +1,17 @@
+---
+import NotFoundMessage from '../../components/ui/errors/NotFoundMessage/index.astro'
+import { MESSAGES } from '../../components/ui/errors/NotFoundMessage/messages'
+import LayoutPageWrapper from '../../components/ui/layouts/LayoutPageWrapper/index.astro'
+import LayoutDefault from '../../layouts/LayoutDefault/index.astro'
+import { fromLangParam, getLangPaths } from '../../utils/i18n'
+
+export const getStaticPaths = getLangPaths
+
+const t = MESSAGES[fromLangParam(Astro.params.lang)]
+---
+
+<LayoutDefault title={t.title} description={t.description}>
+  <LayoutPageWrapper>
+    <NotFoundMessage />
+  </LayoutPageWrapper>
+</LayoutDefault>

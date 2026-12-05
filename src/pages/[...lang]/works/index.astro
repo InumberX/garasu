@@ -1,0 +1,33 @@
+---
+import TagFilter from '../../../components/pages/GR20_100/TagFilter/index.astro'
+import WorksHead from '../../../components/pages/GR20_100/WorksHead/index.astro'
+import WorksResult from '../../../components/pages/GR20_100/WorksResult/index.astro'
+import LayoutInner from '../../../components/ui/layouts/LayoutInner/index.astro'
+import LayoutPageWrapper from '../../../components/ui/layouts/LayoutPageWrapper/index.astro'
+import LayoutSection from '../../../components/ui/layouts/LayoutSection/index.astro'
+import LayoutStack from '../../../components/ui/layouts/LayoutStack/index.astro'
+import { MESSAGES } from '../../../components/pages/GR20_100/WorksHead/messages'
+import LayoutDefault from '../../../layouts/LayoutDefault/index.astro'
+import { fromLangParam, getLangPaths } from '../../../utils/i18n'
+import { getWorks } from '../../../utils/works'
+
+export const getStaticPaths = getLangPaths
+
+const lang = fromLangParam(Astro.params.lang)
+const t = MESSAGES[lang]
+const works = await getWorks(lang)
+---
+
+<LayoutDefault title={t.title} description={t.description}>
+  <LayoutPageWrapper>
+    <LayoutSection as="div" topSpace="none" bottomSpace="none">
+      <LayoutInner>
+        <LayoutStack>
+          <WorksHead total={works.length} />
+          <TagFilter />
+          <WorksResult works={works} />
+        </LayoutStack>
+      </LayoutInner>
+    </LayoutSection>
+  </LayoutPageWrapper>
+</LayoutDefault>

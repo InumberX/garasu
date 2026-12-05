@@ -22,6 +22,25 @@
     letter-spacing: 0.3em;
   }
 
+  .LayoutHeader__menu {
+    align-items: center;
+    display: flex;
+
+    @mixin getClampPx gap, 8, 24;
+  }
+
+  /* The language switch, set apart from the pages by a hairline. */
+  .LayoutHeader__langs {
+    border-inline-start: 1px solid var(--line);
+    gap: 0;
+
+    @mixin getClampPx padding-inline-start, 8, 24;
+  }
+
+  .LayoutHeader__langs a:not([aria-current]) {
+    color: var(--ink-muted);
+  }
+
   .LayoutHeader__nav {
     display: flex;
 
@@ -37,7 +56,7 @@
     padding-inline: 4px;
   }
 
-  .LayoutHeader__nav a[aria-current='page'] {
+  .LayoutHeader__nav a[aria-current] {
     text-decoration: underline;
     text-underline-offset: 6px;
   }

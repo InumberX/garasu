@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { NOT_FOUND_PATH, createHandleWorkerRequest, type WorkerEnv } from '../../workers/handler.ts'
+import { createHandleWorkerRequest, type WorkerEnv } from '../../workers/handler.ts'
 
 const NOT_FOUND_HTML = '<!doctype html><title>not found</title>'
+const NOT_FOUND_HTML_EN = '<!doctype html><title>not found (en)</title>'
 const NOT_FOUND_ETAG = '"not-found-etag"'
 const HTML_ACCEPT = 'text/html,application/xhtml+xml,*/*;q=0.8'
 
@@ -13,7 +14,12 @@ const createEnv = (env: Partial<WorkerEnv> = {}) => {
   const fetch = async (request: Request) => {
     requests.push(request)
     const { pathname } = new URL(request.url)
-    if (pathname === NOT_FOUND_PATH) {
+    if (pathname === '/en/404') {
+      return new Response(NOT_FOUND_HTML_EN, {
+        headers: { 'Content-Type': 'text/html; charset=utf-8' },
+      })
+    }
+    if (pathname === '/404') {
       // Like the real ASSETS: an ETag, and a 304 for a matching If-None-Match.
       if (request.headers.get('If-None-Match') === NOT_FOUND_ETAG) {
         return new Response(null, { status: 304, headers: { ETag: NOT_FOUND_ETAG } })
@@ -78,6 +84,20 @@ describe('pages and files', () => {
     )
     expect(response.status).toBe(404)
     expect(await response.text()).toBe('Not Found')
+  })
+
+  for (const path of ['/en/nope', '/en/works/nope', '/en/404', '/en/404.html']) {
+    it(`answers ${path} with the English 404 page`, async () => {
+      const { env } = createEnv()
+      const response = await handle(page(path), env)
+      expect(response.status).toBe(404)
+      expect(await response.text()).toBe(NOT_FOUND_HTML_EN)
+    })
+  }
+
+  it('answers a path that only starts like /en with the Japanese 404 page', async () => {
+    const { env } = createEnv()
+    expect(await (await handle(page('/english'), env)).text()).toBe(NOT_FOUND_HTML)
   })
 
   for (const path of ['/404', '/404.html', '/404/']) {

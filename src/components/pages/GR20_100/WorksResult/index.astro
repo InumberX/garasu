@@ -1,9 +1,11 @@
 ---
+import { getLangFromPathname } from '../../../../utils/i18n'
 import type { Work } from '../../../../utils/works'
 import BaseButton from '../../../ui/buttons/BaseButton/index.astro'
 import WorkCardList from '../../../ui/lists/WorkCardList/index.astro'
 import SectionLead from '../../../ui/typographies/SectionLead/index.astro'
 import styles from './index.module.css'
+import { MESSAGES } from './messages'
 
 // The works, and what the filter script shows around them: a line when nothing matches, and a
 // button for the works past the first PAGE_SIZE.
@@ -12,12 +14,13 @@ type Props = {
 }
 
 const { works } = Astro.props
+const t = MESSAGES[getLangFromPathname(Astro.url.pathname)]
 ---
 
 <WorkCardList works={works} eagerCount={3} />
 
-<SectionLead data-empty hidden>選んだタグをすべて持つ作品はまだありません。</SectionLead>
+<SectionLead data-empty hidden>{t.empty}</SectionLead>
 
 <div class={styles.WorksResult__more} data-more hidden>
-  <BaseButton>さらに表示</BaseButton>
+  <BaseButton>{t.more}</BaseButton>
 </div>

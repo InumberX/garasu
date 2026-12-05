@@ -1,4 +1,5 @@
 ---
+import { getLangFromPathname, toLangPath } from '../../../../utils/i18n'
 import type { Work } from '../../../../utils/works'
 import BaseButton from '../../../ui/buttons/BaseButton/index.astro'
 import LayoutInner from '../../../ui/layouts/LayoutInner/index.astro'
@@ -7,6 +8,7 @@ import WorkCardList from '../../../ui/lists/WorkCardList/index.astro'
 import MonoText from '../../../ui/typographies/MonoText/index.astro'
 import SectionTitle from '../../../ui/typographies/SectionTitle/index.astro'
 import styles from './index.module.css'
+import { MESSAGES } from './messages'
 
 type Props = {
   id: string
@@ -14,16 +16,18 @@ type Props = {
 }
 
 const { id, works } = Astro.props
+const lang = getLangFromPathname(Astro.url.pathname)
+const t = MESSAGES[lang]
 ---
 
 <LayoutSection id={id} bottomSpace="none" class={styles.TopLatest}>
   <LayoutInner class={styles.TopLatest__inner}>
     <div class={styles.TopLatest__head}>
       <div class={styles.TopLatest__heading}>
-        <SectionTitle size="large">新しい作品</SectionTitle>
+        <SectionTitle size="large">{t.title}</SectionTitle>
         <MonoText muted>Latest</MonoText>
       </div>
-      <BaseButton href="/works">すべての作品を見る <span aria-hidden="true">→</span></BaseButton>
+      <BaseButton href={toLangPath(lang, '/works')}>{t.all} <span aria-hidden="true">→</span></BaseButton>
     </div>
     <WorkCardList works={works} />
   </LayoutInner>

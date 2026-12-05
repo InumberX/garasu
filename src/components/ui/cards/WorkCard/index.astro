@@ -2,7 +2,8 @@
 import { Image } from 'astro:assets'
 
 import { TAGS } from '../../../../data/tags'
-import type { Work } from '../../../../utils/works'
+import { getLangFromPathname } from '../../../../utils/i18n'
+import { articleUrl, type Work } from '../../../../utils/works'
 import CircleArrow from '../../icons/CircleArrow/index.astro'
 import MonoText from '../../typographies/MonoText/index.astro'
 import styles from './index.module.css'
@@ -15,9 +16,10 @@ type Props = {
 
 const { work, eager = false } = Astro.props
 const { data } = work
+const lang = getLangFromPathname(Astro.url.pathname)
 ---
 
-<a class={styles.WorkCard} href={`/works/${work.id}`} data-work data-tags={data.tags.join(' ')}>
+<a class={styles.WorkCard} href={articleUrl(lang, work.id)} data-work data-tags={data.tags.join(' ')}>
   <Image
     src={data.thumb}
     alt=""

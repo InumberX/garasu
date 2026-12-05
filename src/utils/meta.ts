@@ -1,9 +1,21 @@
+import { defineMessages, type Lang } from './i18n'
+
 // Set from the environment being built (site-env.mjs); it marks staging in every title.
 export const SITE_NAME = process.env.SITE_NAME ?? 'garasu(development)'
 
-const DEFAULT_TITLE = `${SITE_NAME} — 3DCG とシェーダー作品の展示室`
-const DEFAULT_DESCRIPTION =
-  'garasu（硝子）は、ブラウザの中でその場で描かれる 3DCG とシェーダー作品の展示室です。'
+// What a page that gives no title or description of its own shows.
+const SITE_INFO = defineMessages({
+  ja: {
+    titleNote: '3DCG とシェーダー作品の展示室',
+    description:
+      'garasu（硝子）は、ブラウザの中でその場で描かれる 3DCG とシェーダー作品の展示室です。',
+  },
+  en: {
+    titleNote: 'A gallery of 3DCG and shader works',
+    description:
+      'garasu (硝子, Japanese for glass) is a gallery of 3DCG and shader works, drawn live in your browser.',
+  },
+})
 const DEFAULT_OG_IMAGE = '/assets/img/img-ogp.jpg'
 
 type PageMetaInput = {
@@ -13,6 +25,7 @@ type PageMetaInput = {
   /** An image for link previews, as a path from the site root. Defaults to the site's OGP image. */
   image?: string
   pathname: string
+  lang: Lang
   site: URL | undefined
 }
 
@@ -22,10 +35,17 @@ const toPublicPath = (pathname: string) =>
   pathname.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '') || '/'
 
 /** The values a page's <head> shows, worked out from what the page passes its layout. */
-export const getPageMeta = ({ title, description, image, pathname, site }: PageMetaInput) => ({
+export const getPageMeta = ({
+  title,
+  description,
+  image,
+  pathname,
+  lang,
+  site,
+}: PageMetaInput) => ({
   siteName: SITE_NAME,
-  title: title ? `${title} | ${SITE_NAME}` : DEFAULT_TITLE,
-  description: description ?? DEFAULT_DESCRIPTION,
+  title: title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} — ${SITE_INFO[lang].titleNote}`,
+  description: description ?? SITE_INFO[lang].description,
   canonical: new URL(toPublicPath(pathname), site),
   ogImage: new URL(image ?? DEFAULT_OG_IMAGE, site),
   ogType: title ? 'article' : 'website',

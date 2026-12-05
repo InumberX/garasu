@@ -1,0 +1,14 @@
+---
+import { getLangFromPathname, toLangPath } from '../../../../utils/i18n'
+import BaseButton from '../../buttons/BaseButton/index.astro'
+import ErrorMessage from '../ErrorMessage/index.astro'
+import { MESSAGES } from './messages'
+
+// What the 404 page says, with the way on to the works.
+const lang = getLangFromPathname(Astro.url.pathname)
+const t = MESSAGES[lang]
+---
+
+<ErrorMessage code="404" title={t.title} text={t.text}>
+  <BaseButton href={toLangPath(lang, '/works')}>{t.works} <span aria-hidden="true">→</span></BaseButton>
+</ErrorMessage>

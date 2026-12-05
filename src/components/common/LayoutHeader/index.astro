@@ -1,18 +1,49 @@
 ---
+import { LANGS, getLangFromPathname, switchLangPath, toLangPath } from '../../../utils/i18n'
 import LayoutInner from '../../ui/layouts/LayoutInner/index.astro'
 import BasePanel from '../../ui/panels/BasePanel/index.astro'
 import styles from './index.module.css'
+import { MESSAGES } from './messages'
 
+type Props = {
+  /**
+   * Where the language switch leads when this page has no counterpart in the other language
+   * (a work without an English version). Defaults to the same page in that language.
+   */
+  otherLangPath?: string
+}
+
+const { otherLangPath } = Astro.props
 const { pathname } = Astro.url
-const onWorks = pathname === '/works' || pathname.startsWith('/works/')
+const lang = getLangFromPathname(pathname)
+const t = MESSAGES[lang]
+const works = toLangPath(lang, '/works')
+const onWorks = switchLangPath(pathname, lang).startsWith(works)
 ---
 
 <LayoutInner class={styles.LayoutHeader}>
   <BasePanel as="header" class={styles.LayoutHeader__panel}>
-    <a href="/" class={styles.LayoutHeader__mark}>garasu</a>
-    <nav class={styles.LayoutHeader__nav} aria-label="サイト">
-      <a href="/works" aria-current={onWorks ? 'page' : undefined}>Works</a>
-      <a href="#about">About</a>
-    </nav>
+    <a href={toLangPath(lang, '/')} class={styles.LayoutHeader__mark}>garasu</a>
+    <div class={styles.LayoutHeader__menu}>
+      <nav class={styles.LayoutHeader__nav} aria-label={t.nav}>
+        <a href={works} aria-current={onWorks ? 'page' : undefined}>Works</a>
+        <a href="#about">About</a>
+      </nav>
+      <nav class:list={[styles.LayoutHeader__nav, styles.LayoutHeader__langs]} aria-label={t.language}>
+        {
+          LANGS.map((to) => (
+            <a
+              href={to === lang ? switchLangPath(pathname, to) : (otherLangPath ?? switchLangPath(pathname, to))}
+              hreflang={to}
+              lang={to}
+              aria-label={t[to]}
+              aria-current={to === lang ? 'true' : undefined}
+            >
+              {to.toUpperCase()}
+            </a>
+          ))
+        }
+      </nav>
+    </div>
   </BasePanel>
 </LayoutInner>

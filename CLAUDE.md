@@ -38,12 +38,13 @@ oxfmt と oxlint の設定は sugidama のものが元（セミコロンなし�
 
 - **Astro の静的出力**を Cloudflare Workers の静的アセットで配信する。Worker（`workers/`）は Basic 認証と 404 だけを受け持つ。サーバー処理も CMS もない。
 - **作品はフレームワークを使わない JavaScript**。サイトの枠（一覧、記事）は Astro が HTML にする。
-- 言語は日本語だけ。英語は未対応。
+- 言語は日本語（既定、URL に接頭辞なし）と英語（`/en/…`）。「言語」の節を参照。
 
 ```
 src/
   works/<id>/        1 作品 = 1 ディレクトリ。ディレクトリ名が URL になる
     index.md         作品の情報（src/content.config.ts のスキーマ）と概要の本文
+    index.en.md      英語版。訳す項目と概要の本文だけ（無ければ /en には出ない）
     main.js          作品の入口。mount(canvas) を export する
     thumb.jpg        一覧と記事の静止画
   fluid/             サイトの背景（白地のガラスの造形）
@@ -104,14 +105,15 @@ yorozu（`YZ`）・sugidama（`SG`）と同じ書式。接頭辞は **`GR`**、�
 
 | 画面 ID | ルート | 画面 | ルートのファイル |
 |---|---|---|---|
-| `GR10_100` | `/` | トップ | `src/pages/index.astro` |
-| `GR20_100` | `/works` | 作品一覧 | `src/pages/works/index.astro` |
-| `GR20_101` | `/works/<id>` | 作品の記事 | `src/pages/works/[slug]/index.astro` |
-| `GR20_102` | `/works/<id>/play` | 作品の全画面表示 | `src/pages/works/[slug]/play.astro` |
+| `GR10_100` | `/` | トップ | `src/pages/[...lang]/index.astro` |
+| `GR20_100` | `/works` | 作品一覧 | `src/pages/[...lang]/works/index.astro` |
+| `GR20_101` | `/works/<id>` | 作品の記事 | `src/pages/[...lang]/works/[slug]/index.astro` |
+| `GR20_102` | `/works/<id>/play` | 作品の全画面表示 | `src/pages/[...lang]/works/[slug]/play.astro` |
 
 - 画面だけの部品は `src/components/pages/<画面 ID>/` に置く。
 - **ルートのファイル名は画面 ID にしない。** Astro はファイルの場所を URL にするので、yorozu のように `routes/<画面 ID>/` には置けない。対応は上の表で引く。
-- 404 には画面 ID を振らない（yorozu・sugidama と同じ）。`src/pages/404.astro` が `ui/errors/ErrorMessage` を使う。
+- 404 には画面 ID を振らない（yorozu・sugidama と同じ）。`src/pages/[...lang]/404.astro` が `ui/errors/NotFoundMessage`（文言とボタン。枠は `ErrorMessage`）を使う。
+- ルートは英語では `/en` が前に付く（`/en/works/<id>`）。
 - 画面を足すときは、この表に行を足してから部品のディレクトリを作る。
 
 ## ファイルの分け方
@@ -153,7 +155,7 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 
 ## 作品を足す
 
-`src/works/<id>/` を作り、`index.md`・`main.js`・`thumb.jpg` を置く。一覧・記事・全画面ページ・zip は自動で増える。
+`src/works/<id>/` を作り、`index.md`・`main.js`・`thumb.jpg` を置く。英語でも出すなら `index.en.md` を足す（`title`・`summary`・`techniques`・`controls`・`thumbAlt` と概要の本文。日付・タグ・仕様・画像は `index.md` のものを使う）。一覧・記事・全画面ページ・zip は自動で増える。
 
 - `main.js` は `export const mount = (canvas, options) => ({ dispose }) | null` を持つ。canvas は親要素の大きさに合わせて描く。WebGL2 が使えないときは `null` を返す。
 - 作品はそのディレクトリだけで完結させる（サイトのコードを import しない）。zip にして配るため。
@@ -174,6 +176,19 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 - 記事ページは作品の WebGL を読み込まない。作品のコードと three.js は `/play` を開いたときだけ読まれる。
 - 絞り込みはタグだけ。複数選べて、選んだタグを**すべて**持つ作品が残る。状態は URL に持つ（`/works?tag=glass&tag=particles`）。ロジックは `src/utils/tag-filter.js`（DOM に触らない。`tests/utils/tag-filter.test.ts`）。
 - ページネーションはない。全件を出し、`PAGE_SIZE`（24）を超えた分は「さらに表示」で足す。
+
+## 言語
+
+日本語が既定で URL に接頭辞が無く、英語は `/en/…`。yorozu・sugidama と同じ形。
+
+- **ルート**: ページは `src/pages/[...lang]/` の下に 1 つずつあり、`getStaticPaths` が日本語（`lang` なし）と英語（`en`）の両方を作る（`getLangPaths()`、作品のページは `getArticlePaths()` / `getPlayPaths()`）。ページを言語ごとに複製しない。
+- **言語の判定**: ルートは `fromLangParam(Astro.params.lang)`、部品は `getLangFromPathname(Astro.url.pathname)` で求める。props で `lang` を配らない。`<html lang>` もレイアウトがこれで付ける。
+- **文言**: i18next などは使わない。sugidama と同じく、部品の隣の `messages.ts` に `defineMessages({ ja: {…}, en: {…} })` で書き、`MESSAGES[lang]` で読む。日本語が形を決め、英語のキーが欠けても余っても型エラーになる。差し込みのある文言は関数にする（`(title: string) => …`）。ページのタイトルと説明は、その画面の部品の `messages.ts` に置く（一覧は `WorksHead`、記事の見出しは `WorkSection`）。サイト共通のタイトルと説明は `src/utils/meta.ts` の `SITE_INFO`。
+- **リンク**: サイト内のリンクは `toLangPath(lang, '/works')` か `articleUrl(lang, id)` / `playUrl(lang, id)` で作る。日本語では何も付かず、英語では `/en` が付く。パスを文字列で直接書かない。
+- **言語の切り替え**: ヘッダーの `JA` / `EN`。同じページのもう一方の言語へ行く（`switchLangPath()`）。英語版の無い作品の記事では、英語の作品一覧へ行く（`LayoutDefault` の `otherLangPath`）。
+- **作品**: 英語の一覧・記事・全画面ページに出るのは `index.en.md` のある作品だけ。作品の番号（No.001）は言語によらず同じ。zip とソースへのリンクは共通。
+- **404**: `404.html` と `en/404.html` ができ、Worker が URL の言語のものを返す（`/en` の下なら英語）。
+- `hreflang` の `<link>` は出していない（yorozu・sugidama と同じ）。トップの題字「硝子」は英語でもそのまま（`lang="ja"` を付ける）。
 
 ## 背景の流体
 
@@ -322,6 +337,6 @@ reset, lib, base, component-ui-primitive, component-ui-low, component-ui-middle,
 
 ## 規約
 
-- ファイル名・ディレクトリ名は英語 / ローマ字の kebab-case（Astro のコンポーネントとレイアウトは PascalCase）。UI の文言とドキュメントは日本語。
+- ファイル名・ディレクトリ名は英語 / ローマ字の kebab-case（Astro のコンポーネントとレイアウトは PascalCase）。UI の文言は日本語と英語（「言語」の節）、ドキュメントは日本語。
 - セミコロンなし、シングルクォート（yorozu・sugidama と同じ）。
 - **型は `interface` ではなく `type` で書く**（`.astro` の `Props` も `type Props = { … }`）。`.ts` は oxlint の `typescript/consistent-type-definitions` が検査する。`declare module` の中など、宣言のマージが要るところだけ `interface` を使う。

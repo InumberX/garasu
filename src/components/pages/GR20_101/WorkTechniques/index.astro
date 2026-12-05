@@ -1,8 +1,10 @@
 ---
+import { getLangFromPathname } from '../../../../utils/i18n'
 import type { Work } from '../../../../utils/works'
 import BasePanel from '../../../ui/panels/BasePanel/index.astro'
 import MonoText from '../../../ui/typographies/MonoText/index.astro'
 import SectionTitle from '../../../ui/typographies/SectionTitle/index.astro'
+import { MESSAGES } from '../WorkSection/messages'
 import styles from './index.module.css'
 
 type Props = {
@@ -10,10 +12,11 @@ type Props = {
 }
 
 const { techniques } = Astro.props
+const t = MESSAGES[getLangFromPathname(Astro.url.pathname)]
 ---
 
 <section class={styles.WorkTechniques}>
-  <SectionTitle>技法</SectionTitle>
+  <SectionTitle>{t.techniques}</SectionTitle>
   <div class={styles.WorkTechniques__list}>
     {
       techniques.map((technique) => (

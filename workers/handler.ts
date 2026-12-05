@@ -1,5 +1,7 @@
 import { type AssetFetcher, createWorkerFetch } from '@inumberx/cloudflare-workers-basic-auth'
 
+import { getLangFromPathname, toLangPath } from '../src/utils/i18n.ts'
+
 // Mirror of the bindings in `wrangler.jsonc` plus the Worker secrets set with
 // `wrangler secret put`. Keep it in sync by hand; nothing regenerates it.
 export type WorkerEnv = {
@@ -8,12 +10,15 @@ export type WorkerEnv = {
   ASSETS: AssetFetcher
 }
 
-// Astro writes the 404 page to 404.html; ASSETS serves it at this path (html_handling drops `.html`).
-export const NOT_FOUND_PATH = '/404'
+// Astro writes each language's 404 page to 404.html and en/404.html; ASSETS serves them at /404
+// and /en/404 (html_handling drops `.html`). A missing path gets the page of its own language:
+// whatever is under /en is English.
+export const getNotFoundPath = (pathname: string) =>
+  toLangPath(getLangFromPathname(pathname), '/404')
 
 // The 404 page is a file in the build output, so ASSETS would answer its own URL with a 200.
 // Treat it as missing, so that opening it directly is a 404 like any other unknown path.
-const isNotFoundPagePath = (pathname: string) => /^\/404(?:\.html|\/)?$/.test(pathname)
+const isNotFoundPagePath = (pathname: string) => /^(?:\/en)?\/404(?:\.html|\/)?$/.test(pathname)
 
 const plainNotFound = () => new Response('Not Found', { status: 404 })
 
@@ -30,7 +35,8 @@ const createNotFoundResponse = async (request: Request, env: WorkerEnv) => {
 
   // The visitor's headers are left out: with an If-None-Match, ASSETS would answer 304 and
   // there would be no page to send.
-  const page = await env.ASSETS.fetch(new Request(new URL(NOT_FOUND_PATH, request.url)))
+  const notFoundPath = getNotFoundPath(new URL(request.url).pathname)
+  const page = await env.ASSETS.fetch(new Request(new URL(notFoundPath, request.url)))
   if (!page.ok) return plainNotFound()
 
   // No validators on a 404: they would make the next request conditional for nothing.

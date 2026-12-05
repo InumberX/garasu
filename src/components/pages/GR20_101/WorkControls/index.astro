@@ -1,6 +1,8 @@
 ---
+import { getLangFromPathname } from '../../../../utils/i18n'
 import type { Work } from '../../../../utils/works'
 import WorkSection from '../WorkSection/index.astro'
+import { MESSAGES } from '../WorkSection/messages'
 import styles from './index.module.css'
 
 type Props = {
@@ -8,9 +10,10 @@ type Props = {
 }
 
 const { controls } = Astro.props
+const t = MESSAGES[getLangFromPathname(Astro.url.pathname)]
 ---
 
-<WorkSection title="操作">
+<WorkSection title={t.controls}>
   <p class={styles.WorkControls__pointer}>{controls.pointer}</p>
   <p class={styles.WorkControls__touch}>{controls.touch}</p>
 </WorkSection>

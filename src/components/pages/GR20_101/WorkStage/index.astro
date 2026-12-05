@@ -1,10 +1,12 @@
 ---
 import { Image } from 'astro:assets'
 
+import { getLangFromPathname } from '../../../../utils/i18n'
 import { downloadUrl, playUrl, sourceUrl, type Work } from '../../../../utils/works'
 import BaseButton from '../../../ui/buttons/BaseButton/index.astro'
 import SvgIcon from '../../../ui/icons/SvgIcon/index.astro'
 import styles from './index.module.css'
+import { MESSAGES } from './messages'
 
 // The still of the work, which opens the work itself in a new tab, and the links to its source.
 type Props = {
@@ -13,15 +15,17 @@ type Props = {
 
 const { work } = Astro.props
 const { data } = work
+const lang = getLangFromPathname(Astro.url.pathname)
+const t = MESSAGES[lang]
 ---
 
 <div class={styles.WorkStage}>
   <a
     class={styles.WorkStage__frame}
-    href={playUrl(work.id)}
+    href={playUrl(lang, work.id)}
     target="_blank"
     rel="noopener"
-    aria-label={`${data.title} を新しいタブで開く`}
+    aria-label={t.openLabel(data.title)}
   >
     <Image
       src={data.thumb}
@@ -31,21 +35,21 @@ const { data } = work
       loading="eager"
     />
     <span class={styles.WorkStage__open}>
-      <BaseButton as="span" variant="primary">作品を開く <SvgIcon name="open" /></BaseButton>
+      <BaseButton as="span" variant="primary">{t.open} <SvgIcon name="open" /></BaseButton>
     </span>
   </a>
   <div class={styles.WorkStage__actions}>
-    <p class={styles.WorkStage__note}>新しいタブで全画面表示します。WebGL2 に対応したブラウザが必要です。</p>
+    <p class={styles.WorkStage__note}>{t.note}</p>
     {
       data.source && (
         <div class={styles.WorkStage__buttons}>
           <BaseButton href={sourceUrl(work.id)} fullOnNarrow>
             <SvgIcon name="code" />
-            ソースを見る
+            {t.source}
           </BaseButton>
           <BaseButton href={downloadUrl(work.id)} download data-astro-reload fullOnNarrow>
             <SvgIcon name="download" />
-            一式をダウンロード（zip）
+            {t.download}
           </BaseButton>
         </div>
       )

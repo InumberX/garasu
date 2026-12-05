@@ -29,4 +29,21 @@ const works = defineCollection({
     }),
 })
 
-export const collections = { works }
+// A work's English version: index.en.md beside index.md, holding only what is translated (and
+// the overview text). The rest comes from index.md. A work without one is not shown under /en.
+const worksEn = defineCollection({
+  loader: glob({
+    base: './src/works',
+    pattern: '*/index.en.md',
+    generateId: ({ entry }) => entry.split('/')[0],
+  }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    techniques: z.array(z.object({ id: z.string(), name: z.string(), description: z.string() })),
+    controls: z.object({ pointer: z.string(), touch: z.string() }),
+    thumbAlt: z.string(),
+  }),
+})
+
+export const collections = { works, worksEn }
