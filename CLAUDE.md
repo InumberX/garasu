@@ -131,6 +131,7 @@ yorozu（`YZ`）・sugidama（`SG`）と同じ書式。接頭辞は **`GR`**、�
 - **`src/pages/` にはルートだけを置く**（`.astro` のページと、`robots.txt.ts`・`sitemap.xml.ts` のエンドポイント）。Astro は `src/pages/` の `.ts` をエンドポイントとして公開するので、スクリプトやスタイルを置くと URL になる（どうしても置くなら、名前を `_` で始める）。
 - CSS Modules のクラス名は after_works と同じ BEM ベースの形にする。ブロックはコンポーネント名そのまま（`.BaseButton`）、要素は `Block__camelCase`（`.WorkCard__title`）、修飾は `Block--camelCase`（`.BaseButton--primary`）。修飾はブロックと重ねたセレクター（`.BaseButton.BaseButton--primary`）で書き、テンプレートでは `styles.BaseButton`、`styles.WorkCard__title`、`styles['BaseButton--primary']`、props からは ``styles[`PageTitle--${size}`]`` と読む。要素の要素（`Block__a__b`）は作らず、`Block__item--link` のように要素に修飾を付けるか、別のブロックに分ける。stylelint が形を検査する。
 - CSS のプロパティは論理プロパティで書く（`width` → `inline-size`、`height` → `block-size`、`top` → `inset-block-start`、`padding-left` → `padding-inline-start`、`padding: 0 24px` → `padding-block: 0` と `padding-inline: 24px`、`text-align: left` → `start`、`100vh` → `100vb`）。四辺とも同じ値の `padding: 24px` や `inset: 0` はそのままでよい。`transform`・`translate`・`object-position`・`background-position` と、クエリの `width` は物理のまま。物理プロパティと `vw` / `vh` 系の単位は stylelint が止める（`property-disallowed-list` ほか）。
+- **`z-index` は、ほかのコンポーネントとの重なりを決めるものだけ変数にする。** `global.css` の `:root` に `--z-index-*` で定義し（今は `--z-index-background` と `--z-index-header`）、`z-index: var(--z-index-header)` と書く。重なりの順序が 1 か所で読めるようにするため。1 や 2 のように、そのコンポーネントの中の部品の順序だけを決めるものは、数値を直接書いてよい。
 - 複数のクラスを付けるときは `class:list={[styles.BaseButton, styles['BaseButton--primary']]}`。
 - 要素は `.WorkCard img` のように、モジュールのクラスの子孫として書く（要素だけのセレクターはサイト全体に効いてしまう）。
 - スクリプトから要素を探すときは、クラス名ではなく `data-` 属性を使う（クラス名はビルドで変わる）。
@@ -218,6 +219,10 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
   | 選択中のタグ | 影が消えて沈んでいる | — | `BaseTag` の `pressed` |
 
 - 押せるものの高さは 44px 以上。
+- **ヘッダーは画面の上に追従する**（`LayoutHeader` の `position: sticky`）。リンクは `Home` と `Works`、その右に言語の切り替え。
+  - ページが下を通るので、ヘッダーの面だけ、ほかのガラスより濃くしている。
+  - ページ内リンクの行き先がヘッダーに隠れないよう、`global.css` の `html` に `scroll-padding-block-start: 96px` を入れている。ヘッダーの最大の高さ（上の余白 24px + 本体 56px）に 16px を足した値なので、ヘッダーの高さを変えたら一緒に直す。
+  - 320px の画面でも 1 行に収まるよう、余白の小さい側の値（`getClampPx` の 1 つ目）を詰めてある。広げると 320px ではみ出して、ページに横スクロールが出る。
 
 ## アイコンと OGP
 
