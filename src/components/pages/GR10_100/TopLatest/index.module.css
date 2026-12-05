@@ -1,16 +1,16 @@
 @layer component-page {
   /* Where the hero's button scrolls to. */
-  .section {
-    scroll-margin-top: 16px;
+  .TopLatest {
+    scroll-margin-block-start: 16px;
   }
 
-  .latest {
+  .TopLatest__inner {
     display: flex;
     flex-direction: column;
     gap: 32px;
   }
 
-  .head {
+  .TopLatest__head {
     align-items: center;
     display: flex;
     flex-wrap: wrap;
@@ -18,7 +18,7 @@
     justify-content: space-between;
   }
 
-  .heading {
+  .TopLatest__heading {
     align-items: baseline;
     display: flex;
     gap: 20px;

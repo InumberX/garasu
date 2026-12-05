@@ -11,10 +11,10 @@ type Props = {
 const { total } = Astro.props
 ---
 
-<div class={styles.head}>
-  <div class={styles.heading}>
+<div class={styles.WorksHead}>
+  <div class={styles.WorksHead__heading}>
     <MonoText as="p" muted tracking="wide">Works</MonoText>
     <PageTitle>作品一覧</PageTitle>
   </div>
-  <MonoText as="p" class={styles.count} aria-live="polite" data-count>{total} / {total} works</MonoText>
+  <MonoText as="p" class={styles.WorksHead__count} aria-live="polite" data-count>{total} / {total} works</MonoText>
 </div>

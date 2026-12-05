@@ -12,6 +12,6 @@ type Props = HTMLAttributes<'div'> & {
 const { as: Tag = 'div', size = 'large', class: className, ...rest } = Astro.props
 ---
 
-<Tag class:list={[styles.inner, styles[size], className]} {...rest}>
+<Tag class:list={[styles.LayoutInner, styles[`LayoutInner--${size}`], className]} {...rest}>
   <slot />
 </Tag>

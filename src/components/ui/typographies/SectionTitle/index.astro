@@ -8,4 +8,4 @@ type Props = {
 const { size = 'medium' } = Astro.props
 ---
 
-<h2 class:list={[styles.title, styles[size]]}><slot /></h2>
+<h2 class:list={[styles.SectionTitle, styles[`SectionTitle--${size}`]]}><slot /></h2>

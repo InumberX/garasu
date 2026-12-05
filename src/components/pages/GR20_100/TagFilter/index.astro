@@ -6,13 +6,13 @@ import styles from './index.module.css'
 ---
 
 <div
-  class={styles.filter}
+  class={styles.TagFilter}
   role="group"
   aria-label="タグで絞り込む（複数選択できます）"
   data-filter
   data-tags={TAG_IDS.join(' ')}
 >
-  <MonoText muted class={styles.label}>tag</MonoText>
+  <MonoText muted class={styles.TagFilter__label}>tag</MonoText>
   <BaseTag pressed data-tag-all>すべて</BaseTag>
   {TAG_IDS.map((id) => <BaseTag data-tag={id}>{TAGS[id].label}</BaseTag>)}
 </div>

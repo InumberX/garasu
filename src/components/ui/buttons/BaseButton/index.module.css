@@ -1,6 +1,6 @@
 @layer component-ui-low {
   /* Glass that is pressed. */
-  .button {
+  .BaseButton {
     @mixin getSurfaceLift;
 
     align-items: center;
@@ -10,12 +10,13 @@
     gap: 10px;
     justify-content: center;
     letter-spacing: 0.08em;
-    min-height: 48px;
-    padding: 0 24px;
+    min-block-size: 48px;
+    padding-block: 0;
+    padding-inline: 24px;
     white-space: nowrap;
   }
 
-  .primary {
+  .BaseButton.BaseButton--primary {
     background: linear-gradient(135deg, #fff, rgb(255 255 255 / 86%));
     border-color: #fff;
     box-shadow:
@@ -23,21 +24,23 @@
       var(--shadow-lift-hover);
     font-size: 15px;
     letter-spacing: 0.1em;
-    min-height: 56px;
-    padding: 0 30px;
+    min-block-size: 56px;
+    padding-block: 0;
+    padding-inline: 30px;
   }
 
-  .small {
+  .BaseButton.BaseButton--small {
     font-family: var(--font-mono);
     font-size: 12px;
     gap: 14px;
     letter-spacing: 0.12em;
-    padding: 0 20px;
+    padding-block: 0;
+    padding-inline: 20px;
   }
 
-  .fullOnNarrow {
+  .BaseButton.BaseButton--fullOnNarrow {
     @mixin getContainerQueryReverseSm {
-      width: 100%;
+      inline-size: 100%;
     }
   }
 }

@@ -1,12 +1,12 @@
 @layer component-page {
-  .stage {
+  .WorkStage {
     display: flex;
     flex-direction: column;
 
     @mixin getClampPx gap, 16, 24;
   }
 
-  .frame {
+  .WorkStage__frame {
     @mixin getSurfaceLift;
 
     border-radius: 20px;
@@ -16,12 +16,12 @@
     @mixin getClampPx padding, 8, 12;
   }
 
-  .frame img {
+  .WorkStage__frame img {
     aspect-ratio: 16 / 9;
     border-radius: 10px;
+    inline-size: 100%;
     object-fit: cover;
     object-position: 62% 50%;
-    width: 100%;
 
     @mixin getContainerQueryReverseSm {
       aspect-ratio: 4 / 3;
@@ -29,14 +29,14 @@
     }
   }
 
-  .open {
-    left: 50%;
+  .WorkStage__open {
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
     position: absolute;
-    top: 50%;
     translate: -50% -50%;
   }
 
-  .actions {
+  .WorkStage__actions {
     align-items: center;
     display: flex;
     flex-wrap: wrap;
@@ -44,19 +44,19 @@
     justify-content: space-between;
   }
 
-  .note {
+  .WorkStage__note {
     color: var(--muted);
     font-size: 13px;
     line-height: 1.8;
   }
 
-  .buttons {
+  .WorkStage__buttons {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
 
     @mixin getContainerQueryReverseSm {
-      width: 100%;
+      inline-size: 100%;
     }
   }
 }

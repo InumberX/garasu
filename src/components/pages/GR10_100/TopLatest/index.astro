@@ -16,10 +16,10 @@ type Props = {
 const { id, works } = Astro.props
 ---
 
-<LayoutSection id={id} bottomSpace="none" class={styles.section}>
-  <LayoutInner class={styles.latest}>
-    <div class={styles.head}>
-      <div class={styles.heading}>
+<LayoutSection id={id} bottomSpace="none" class={styles.TopLatest}>
+  <LayoutInner class={styles.TopLatest__inner}>
+    <div class={styles.TopLatest__head}>
+      <div class={styles.TopLatest__heading}>
         <SectionTitle size="large">新しい作品</SectionTitle>
         <MonoText muted>Latest</MonoText>
       </div>

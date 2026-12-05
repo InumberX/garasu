@@ -1,5 +1,5 @@
 @layer component-ui-middle {
-  .message {
+  .ErrorMessage {
     align-items: flex-start;
     display: flex;
     flex-direction: column;

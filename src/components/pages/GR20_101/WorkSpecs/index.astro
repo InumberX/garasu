@@ -14,11 +14,11 @@ const rows = source ? [...specs, { label: 'license', value: 'MIT' }] : specs
 ---
 
 <WorkSection title="仕様">
-  <dl class={styles.specs}>
+  <dl class={styles.WorkSpecs}>
     {
       rows.map((row) => (
         <>
-          <dt class={styles.label}>{row.label}</dt>
+          <dt class={styles.WorkSpecs__label}>{row.label}</dt>
           <dd>{row.value}</dd>
         </>
       ))

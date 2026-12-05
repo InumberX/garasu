@@ -12,6 +12,6 @@ type Props = HTMLAttributes<'div'> & {
 const { as: Tag = 'div', variant = 'default', class: className, ...rest } = Astro.props
 ---
 
-<Tag class:list={[styles.panel, variant === 'text' && styles.text, className]} {...rest}>
+<Tag class:list={[styles.BasePanel, variant === 'text' && styles['BasePanel--text'], className]} {...rest}>
   <slot />
 </Tag>

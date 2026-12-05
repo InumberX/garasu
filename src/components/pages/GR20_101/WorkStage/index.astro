@@ -15,9 +15,9 @@ const { work } = Astro.props
 const { data } = work
 ---
 
-<div class={styles.stage}>
+<div class={styles.WorkStage}>
   <a
-    class={styles.frame}
+    class={styles.WorkStage__frame}
     href={playUrl(work.id)}
     target="_blank"
     rel="noopener"
@@ -30,15 +30,15 @@ const { data } = work
       sizes="(min-width: 1104px) 1008px, 92vw"
       loading="eager"
     />
-    <span class={styles.open}>
+    <span class={styles.WorkStage__open}>
       <BaseButton as="span" variant="primary">作品を開く <SvgIcon name="open" /></BaseButton>
     </span>
   </a>
-  <div class={styles.actions}>
-    <p class={styles.note}>新しいタブで全画面表示します。WebGL2 に対応したブラウザが必要です。</p>
+  <div class={styles.WorkStage__actions}>
+    <p class={styles.WorkStage__note}>新しいタブで全画面表示します。WebGL2 に対応したブラウザが必要です。</p>
     {
       data.source && (
-        <div class={styles.buttons}>
+        <div class={styles.WorkStage__buttons}>
           <BaseButton href={sourceUrl(work.id)} fullOnNarrow>
             <SvgIcon name="code" />
             ソースを見る

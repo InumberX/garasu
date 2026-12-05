@@ -15,14 +15,14 @@ const { data } = work
 const date = formatDate(data.publishedAt)
 ---
 
-<div class={styles.head}>
-  <MonoText as="nav" muted tracking="snug" class={styles.breadcrumb} aria-label="パンくず">
+<div class={styles.WorkHead}>
+  <MonoText as="nav" muted tracking="snug" class={styles.WorkHead__breadcrumb} aria-label="パンくず">
     <a href="/works">Works</a> / No.{work.number}
   </MonoText>
   <PageTitle size="large">{data.title}</PageTitle>
-  <p class={styles.summary}>{data.summary}</p>
-  <div class={styles.meta}>
-    <time class={styles.date} datetime={date}><MonoText muted>{date}</MonoText></time>
+  <p class={styles.WorkHead__summary}>{data.summary}</p>
+  <div class={styles.WorkHead__meta}>
+    <time class={styles.WorkHead__date} datetime={date}><MonoText muted>{date}</MonoText></time>
     {data.tags.map((tag) => <BaseTag href={`/works?tag=${tag}`}>{TAGS[tag].label}</BaseTag>)}
   </div>
 </div>

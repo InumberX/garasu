@@ -1,9 +1,9 @@
 @layer component-common {
-  .bar {
-    @mixin getClampPx padding-top, 12, 24;
+  .LayoutHeader {
+    @mixin getClampPx padding-block-start, 12, 24;
   }
 
-  .header {
+  .LayoutHeader__panel {
     align-items: center;
     display: flex;
     font-family: var(--font-mono);
@@ -11,38 +11,39 @@
     gap: 16px;
     justify-content: space-between;
     letter-spacing: 0.12em;
-    min-height: 56px;
+    min-block-size: 56px;
     padding-block: 0;
 
     @mixin getClampPx padding-inline, 16, 24;
   }
 
-  .mark {
+  .LayoutHeader__mark {
     font-size: 16px;
     letter-spacing: 0.3em;
   }
 
-  .nav {
+  .LayoutHeader__nav {
     display: flex;
 
     @mixin getClampPx gap, 8, 24;
   }
 
-  .nav a,
-  .mark {
+  .LayoutHeader__nav a,
+  .LayoutHeader__mark {
     align-items: center;
     display: inline-flex;
-    min-height: 44px;
-    padding: 0 4px;
+    min-block-size: 44px;
+    padding-block: 0;
+    padding-inline: 4px;
   }
 
-  .nav a[aria-current='page'] {
+  .LayoutHeader__nav a[aria-current='page'] {
     text-decoration: underline;
     text-underline-offset: 6px;
   }
 
   @media (--media-hover) {
-    .nav a:hover {
+    .LayoutHeader__nav a:hover {
       text-decoration: underline;
       text-underline-offset: 6px;
     }

@@ -1,34 +1,34 @@
 @layer component-page {
-  .head {
+  .WorkHead {
     display: flex;
     flex-direction: column;
 
     @mixin getClampPx gap, 16, 20;
   }
 
-  .breadcrumb a {
+  .WorkHead__breadcrumb a {
     display: inline-block;
     padding-block: 12px;
     text-decoration: underline;
     text-underline-offset: 4px;
   }
 
-  .summary {
+  .WorkHead__summary {
     color: #1f2624;
     line-height: 2;
-    max-width: 720px;
+    max-inline-size: 720px;
 
     @mixin getClampRem font-size, 16, 18;
   }
 
-  .meta {
+  .WorkHead__meta {
     align-items: center;
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
   }
 
-  .date {
-    padding-right: 8px;
+  .WorkHead__date {
+    padding-inline-end: 8px;
   }
 }

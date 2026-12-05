@@ -25,10 +25,10 @@ const {
   ...rest
 } = Astro.props
 const classList = [
-  styles.button,
-  variant === 'primary' && styles.primary,
-  size === 'small' && styles.small,
-  fullOnNarrow && styles.fullOnNarrow,
+  styles.BaseButton,
+  variant === 'primary' && styles['BaseButton--primary'],
+  size === 'small' && styles['BaseButton--small'],
+  fullOnNarrow && styles['BaseButton--fullOnNarrow'],
   className,
 ]
 ---

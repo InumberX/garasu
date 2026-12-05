@@ -13,13 +13,13 @@ const { href, pressed = false, class: className, ...rest } = Astro.props
 
 {
   href ? (
-    <a class:list={[styles.tag, className]} href={href} {...rest}>
+    <a class:list={[styles.BaseTag, className]} href={href} {...rest}>
       <slot />
     </a>
   ) : (
     <button
       type="button"
-      class:list={[styles.tag, className]}
+      class:list={[styles.BaseTag, className]}
       aria-pressed={pressed ? 'true' : 'false'}
       {...(rest as HTMLAttributes<'button'>)}
     >

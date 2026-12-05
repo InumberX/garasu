@@ -51,6 +51,52 @@
       {
         "message": "Class names are kebab-case, with an optional --modifier"
       }
+    ],
+    "property-disallowed-list": [
+      [
+        "/^(min-|max-)?(width|height)$/",
+        "/^(top|right|bottom|left)$/",
+        "/^(padding|margin|border|scroll-margin|scroll-padding)-(top|right|bottom|left)(-.+)?$/",
+        "/^border-(top|bottom)-(left|right)-radius$/",
+        "/^overflow-[xy]$/"
+      ],
+      {
+        "message": "Use the logical property (inline-size, block-size, inset-block-start, padding-inline, ...)"
+      }
+    ],
+    "declaration-property-value-disallowed-list": [
+      {
+        "text-align": [
+          "left",
+          "right"
+        ],
+        "float": [
+          "left",
+          "right"
+        ],
+        "clear": [
+          "left",
+          "right"
+        ]
+      },
+      {
+        "message": "Use the logical value (start / end, inline-start / inline-end)"
+      }
+    ],
+    "unit-disallowed-list": [
+      [
+        "vw",
+        "vh",
+        "svw",
+        "svh",
+        "lvw",
+        "lvh",
+        "dvw",
+        "dvh"
+      ],
+      {
+        "message": "Use the logical viewport unit (vi / vb, svi / svb, ...)"
+      }
     ]
   },
   "overrides": [
@@ -60,9 +106,9 @@
       ],
       "rules": {
         "selector-class-pattern": [
-          "^[a-z][a-zA-Z0-9]*$",
+          "^[A-Z]+([a-zA-Z0-9\\-_]+)*$",
           {
-            "message": "Class names in a CSS module are camelCase, so they read as styles.name"
+            "message": "Class names in a CSS module are BEM on the component's name: Block, Block__element, Block--modifier"
           }
         ]
       }

@@ -1,22 +1,23 @@
 @layer component-common {
-  .inner {
+  .LayoutFooter__inner {
     align-items: center;
-    border-top: 1px solid var(--line);
+    border-block-start: 1px solid var(--line);
     display: flex;
     flex-wrap: wrap;
     gap: 24px 48px;
     justify-content: space-between;
-    padding: 32px 0 56px;
+    padding-block: 32px 56px;
+    padding-inline: 0;
   }
 
-  .text {
+  .LayoutFooter__text {
     color: var(--ink-soft);
     font-size: 14px;
     line-height: 2;
-    max-width: 520px;
+    max-inline-size: 520px;
   }
 
-  .links {
+  .LayoutFooter__links {
     align-items: center;
     display: flex;
     flex-wrap: wrap;
@@ -26,15 +27,15 @@
     letter-spacing: 0.08em;
   }
 
-  .links a {
+  .LayoutFooter__links a {
     align-items: center;
     display: inline-flex;
-    min-height: 44px;
+    min-block-size: 44px;
     text-decoration: underline;
     text-underline-offset: 4px;
   }
 
-  .copyright {
+  .LayoutFooter__copyright {
     color: var(--muted);
   }
 }

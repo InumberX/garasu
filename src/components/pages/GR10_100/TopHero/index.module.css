@@ -1,32 +1,32 @@
 @layer component-page {
   /* The glass sits on the right on wide screens and at the top on tall ones (src/fluid/fluid.js),
      so the copy keeps to the left, or starts below it. */
-  .hero {
+  .TopHero {
     align-items: center;
     display: flex;
-    min-height: min(820px, calc(100svh - 80px));
+    min-block-size: min(820px, calc(100svb - 80px));
     padding-block: 48px;
 
     @media (--media-tall) {
       align-items: flex-end;
-      min-height: calc(100svh - 80px);
-      padding-top: 44svh;
+      min-block-size: calc(100svb - 80px);
+      padding-block-start: 44svb;
     }
   }
 
-  .copy {
+  .TopHero__copy {
     align-items: flex-start;
     display: flex;
     flex-direction: column;
     gap: 28px;
-    max-width: 520px;
+    max-inline-size: 520px;
 
     @media (--media-tall) {
       gap: 20px;
     }
   }
 
-  .lead {
-    max-width: 440px;
+  .TopHero__lead {
+    max-inline-size: 440px;
   }
 }

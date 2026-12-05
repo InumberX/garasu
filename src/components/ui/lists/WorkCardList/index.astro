@@ -12,6 +12,6 @@ type Props = {
 const { works, eagerCount = 0 } = Astro.props
 ---
 
-<div class={styles.list}>
+<div class={styles.WorkCardList}>
   {works.map((work, index) => <WorkCard work={work} eager={index < eagerCount} />)}
 </div>

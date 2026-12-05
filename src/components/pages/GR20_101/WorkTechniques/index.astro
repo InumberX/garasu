@@ -12,15 +12,15 @@ type Props = {
 const { techniques } = Astro.props
 ---
 
-<section class={styles.techniques}>
+<section class={styles.WorkTechniques}>
   <SectionTitle>技法</SectionTitle>
-  <div class={styles.cards}>
+  <div class={styles.WorkTechniques__list}>
     {
       techniques.map((technique) => (
-        <BasePanel class={styles.technique}>
+        <BasePanel class={styles.WorkTechniques__item}>
           <MonoText muted>{technique.id}</MonoText>
-          <h3 class={styles.name}>{technique.name}</h3>
-          <p class={styles.text}>{technique.description}</p>
+          <h3 class={styles.WorkTechniques__name}>{technique.name}</h3>
+          <p class={styles.WorkTechniques__text}>{technique.description}</p>
         </BasePanel>
       ))
     }

@@ -1,5 +1,5 @@
 @layer component-page {
-  .specs {
+  .WorkSpecs {
     border-block: 1px solid #c9cecb;
     display: grid;
     font-family: var(--font-mono);
@@ -9,7 +9,7 @@
     row-gap: 16px;
   }
 
-  .label {
+  .WorkSpecs__label {
     color: var(--muted);
   }
 }

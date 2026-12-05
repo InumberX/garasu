@@ -7,10 +7,10 @@ const { pathname } = Astro.url
 const onWorks = pathname === '/works' || pathname.startsWith('/works/')
 ---
 
-<LayoutInner class={styles.bar}>
-  <BasePanel as="header" class={styles.header}>
-    <a href="/" class={styles.mark}>garasu</a>
-    <nav class={styles.nav} aria-label="サイト">
+<LayoutInner class={styles.LayoutHeader}>
+  <BasePanel as="header" class={styles.LayoutHeader__panel}>
+    <a href="/" class={styles.LayoutHeader__mark}>garasu</a>
+    <nav class={styles.LayoutHeader__nav} aria-label="サイト">
       <a href="/works" aria-current={onWorks ? 'page' : undefined}>Works</a>
       <a href="#about">About</a>
     </nav>

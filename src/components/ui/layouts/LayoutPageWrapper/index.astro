@@ -16,9 +16,9 @@ const { isTopNoSpace = false, isBottomNoSpace = false, class: className, ...rest
 
 <div
   class:list={[
-    styles.wrapper,
-    isTopNoSpace && styles.topNoSpace,
-    isBottomNoSpace && styles.bottomNoSpace,
+    styles.LayoutPageWrapper,
+    isTopNoSpace && styles['LayoutPageWrapper--topNoSpace'],
+    isBottomNoSpace && styles['LayoutPageWrapper--bottomNoSpace'],
     className,
   ]}
   {...rest}

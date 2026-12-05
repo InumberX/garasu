@@ -127,7 +127,8 @@ yorozu（`YZ`）・sugidama（`SG`）と同じ書式。接頭辞は **`GR`**、�
 
 - **`.astro` に `<style>` を書かない。** `<script>` の中身は import の 1 行だけにする。
 - **`src/pages/` にはルートの `.astro` だけを置く。** Astro は `src/pages/` の `.ts` をエンドポイントとして公開するので、スクリプトやスタイルを置くと URL になる（どうしても置くなら、名前を `_` で始める）。
-- CSS Modules のクラス名は camelCase（`styles.fullOnNarrow` と書けるように）。stylelint が検査する。
+- CSS Modules のクラス名は after_works と同じ BEM ベースの形にする。ブロックはコンポーネント名そのまま（`.BaseButton`）、要素は `Block__camelCase`（`.WorkCard__title`）、修飾は `Block--camelCase`（`.BaseButton--primary`）。修飾はブロックと重ねたセレクター（`.BaseButton.BaseButton--primary`）で書き、テンプレートでは `styles.BaseButton`、`styles.WorkCard__title`、`styles['BaseButton--primary']`、props からは ``styles[`PageTitle--${size}`]`` と読む。要素の要素（`Block__a__b`）は作らず、`Block__item--link` のように要素に修飾を付けるか、別のブロックに分ける。stylelint が形を検査する。
+- CSS のプロパティは論理プロパティで書く（`width` → `inline-size`、`height` → `block-size`、`top` → `inset-block-start`、`padding-left` → `padding-inline-start`、`padding: 0 24px` → `padding-block: 0` と `padding-inline: 24px`、`text-align: left` → `start`、`100vh` → `100vb`）。四辺とも同じ値の `padding: 24px` や `inset: 0` はそのままでよい。`transform`・`translate`・`object-position`・`background-position` と、クエリの `width` は物理のまま。物理プロパティと `vw` / `vh` 系の単位は stylelint が止める（`property-disallowed-list` ほか）。
 - 複数のクラスを付けるときは `class:list={[styles.neighbour, styles.link]}`。
 - 要素は `.card img` のように、モジュールのクラスの子孫として書く（要素だけのセレクターはサイト全体に効いてしまう）。
 - スクリプトから要素を探すときは、クラス名ではなく `data-` 属性を使う（クラス名はビルドで変わる）。
@@ -278,7 +279,7 @@ reset, lib, base, component-ui-primitive, component-ui-low, component-ui-middle,
 
 - **幅で変わる大きさは `clamp()` を手で書かず、`getClampPx` / `getClampRem` を使う。** 値が 2 つある指定は分けて書く（`padding-block-start` と `padding-block-end`）。
 - **ページの中のレイアウトを幅で切り替えるときは、メディアクエリではなくコンテナクエリを使う**（yorozu と同じ）。`ui/layouts/LayoutMain` の `<main>` が `container-type: inline-size` を持つ。メディアクエリを使うのは、上の名前付きの条件（幅ではない特性と、トップのメインビジュアルの縦横比）だけ。
-- **stylelint**（`.stylelintrc.json`）が `src` の `.css` を見る。設定は sugidama のものが元で、`stylelint-config-standard` に、プロパティのアルファベット順（`stylelint-order`）を足している。garasu で足したのは、`@mixin`・`@define-mixin`・`@custom-media` を知らない at-rule として扱わないこと、CSS Modules の `:global()` を許すこと、クラス名の形（`*.module.css` は camelCase）。mixin を定義する `mixins.css` だけ、ネストの検査を 2 つ切ってある。`-webkit-backdrop-filter` を書くので `property-no-vendor-prefix` は切ってある。
+- **stylelint**（`.stylelintrc.json`）が `src` の `.css` を見る。設定は sugidama のものが元で、`stylelint-config-standard` に、プロパティのアルファベット順（`stylelint-order`）を足している。garasu で足したのは、`@mixin`・`@define-mixin`・`@custom-media` を知らない at-rule として扱わないこと、CSS Modules の `:global()` を許すこと、クラス名の形（`*.module.css` は BEM ベース）、物理プロパティ・物理の値・`vw` / `vh` 系の単位の禁止。mixin を定義する `mixins.css` だけ、ネストの検査を 2 つ切ってある。`-webkit-backdrop-filter` を書くので `property-no-vendor-prefix` は切ってある。
 - 同じセレクターを 2 回書けない（`no-duplicate-selectors`）ので、コンテナクエリの mixin は、そのセレクターの最初のブロックの中に書く。
 - mixin が作る宣言には、mixin の `source` を付けている。無いと Vite がビルドのたびに警告を出す。
 - **対応ブラウザは `package.json` の `browserslist`。** Chrome・Edge・Firefox・Android の Chrome は最新 1 版（after_works と同じ）、Safari と iOS は 17 以上。Safari だけ広いのは、すりガラスの `backdrop-filter` が Safari 17 では `-webkit-` 付きでしか効かないため。

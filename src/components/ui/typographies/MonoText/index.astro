@@ -14,6 +14,6 @@ type Props = HTMLAttributes<'span'> & {
 const { as: Tag = 'span', muted = false, tracking = 'normal', class: className, ...rest } = Astro.props
 ---
 
-<Tag class:list={[styles.mono, styles[tracking], muted && styles.muted, className]} {...rest}>
+<Tag class:list={[styles.MonoText, styles[`MonoText--${tracking}`], muted && styles['MonoText--muted'], className]} {...rest}>
   <slot />
 </Tag>

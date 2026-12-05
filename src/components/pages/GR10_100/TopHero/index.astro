@@ -14,11 +14,11 @@ type Props = {
 const { targetId } = Astro.props
 ---
 
-<LayoutInner as="section" class={styles.hero}>
-  <div class={styles.copy}>
+<LayoutInner as="section" class={styles.TopHero}>
+  <div class={styles.TopHero__copy}>
     <MonoText as="p" muted tracking="wide">3DCG / Shader works</MonoText>
     <PageTitle size="hero">硝子</PageTitle>
-    <SectionLead class={styles.lead}>
+    <SectionLead class={styles.TopHero__lead}>
       光を通し、曲げ、色に分ける。garasu は、ブラウザの中でその場で描かれる 3DCG とシェーダー作品の展示室です。
     </SectionLead>
     <BaseButton variant="primary" href={`#${targetId}`}>

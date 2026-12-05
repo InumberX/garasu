@@ -11,15 +11,15 @@ type Props = {
 const { older, newer } = Astro.props
 ---
 
-<nav class={styles.around} aria-label="前後の作品">
+<nav class={styles.WorkNeighbours} aria-label="前後の作品">
   {
     newer ? (
-      <a class:list={[styles.neighbour, styles.link, styles.next]} href={`/works/${newer.id}`}>
+      <a class:list={[styles.WorkNeighbours__item, styles['WorkNeighbours__item--link'], styles['WorkNeighbours__item--next']]} href={`/works/${newer.id}`}>
         <MonoText muted>次の作品 →</MonoText>
-        <span class={styles.name}>{newer.data.title}</span>
+        <span class={styles.WorkNeighbours__name}>{newer.data.title}</span>
       </a>
     ) : (
-      <span class:list={[styles.neighbour, styles.none, styles.next]}>
+      <span class:list={[styles.WorkNeighbours__item, styles['WorkNeighbours__item--none'], styles['WorkNeighbours__item--next']]}>
         <MonoText>次の作品 →</MonoText>
         <span>これが最新の作品です</span>
       </span>
@@ -27,12 +27,12 @@ const { older, newer } = Astro.props
   }
   {
     older ? (
-      <a class:list={[styles.neighbour, styles.link]} href={`/works/${older.id}`}>
+      <a class:list={[styles.WorkNeighbours__item, styles['WorkNeighbours__item--link']]} href={`/works/${older.id}`}>
         <MonoText muted>← 前の作品</MonoText>
-        <span class={styles.name}>{older.data.title}</span>
+        <span class={styles.WorkNeighbours__name}>{older.data.title}</span>
       </a>
     ) : (
-      <span class:list={[styles.neighbour, styles.none]}>
+      <span class:list={[styles.WorkNeighbours__item, styles['WorkNeighbours__item--none']]}>
         <MonoText>← 前の作品</MonoText>
         <span>これが最初の作品です</span>
       </span>

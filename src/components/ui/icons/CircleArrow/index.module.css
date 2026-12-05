@@ -1,8 +1,9 @@
 @layer component-ui-low {
   /* The mark on a card that is a link: a lifted disc, like the pieces that are pressed. */
-  .arrow {
+  .CircleArrow {
     align-items: center;
     background: rgb(255 255 255 / 90%);
+    block-size: 44px;
     border: 1px solid rgb(255 255 255 / 95%);
     border-radius: 50%;
     box-shadow:
@@ -10,8 +11,7 @@
       var(--shadow-lift);
     display: inline-flex;
     flex: none;
-    height: 44px;
+    inline-size: 44px;
     justify-content: center;
-    width: 44px;
   }
 }

@@ -18,7 +18,7 @@ const { code, title, text } = Astro.props
 ---
 
 <LayoutSection as="div" topSpace="small" bottomSpace="small">
-  <LayoutInner class={styles.message}>
+  <LayoutInner class={styles.ErrorMessage}>
     <MonoText as="p" muted>{code}</MonoText>
     <PageTitle size="small">{title}</PageTitle>
     <SectionLead>{text}</SectionLead>

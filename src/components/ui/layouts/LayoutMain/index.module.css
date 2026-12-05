@@ -1,6 +1,6 @@
 @layer component-ui-low {
   /* The container the getContainerQuery* mixins measure: page layout follows its width. */
-  .main {
+  .LayoutMain {
     container-type: inline-size;
     flex: 1;
   }

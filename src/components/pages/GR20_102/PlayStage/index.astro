@@ -14,19 +14,19 @@ const { work } = Astro.props
 const { data } = work
 ---
 
-<main class={styles.stage} data-stage data-slug={work.id}>
-  <canvas class={styles.canvas} aria-label={data.thumbAlt} role="img" data-work-canvas></canvas>
-  <p class={styles.fallback} data-fallback hidden>
+<main class={styles.PlayStage} data-stage data-slug={work.id}>
+  <canvas class={styles.PlayStage__canvas} aria-label={data.thumbAlt} role="img" data-work-canvas></canvas>
+  <p class={styles.PlayStage__fallback} data-fallback hidden>
     この作品の表示には WebGL2 が必要です。お使いのブラウザでは表示できませんでした。
   </p>
-  <div class={styles.back}>
+  <div class={styles.PlayStage__back}>
     <BaseButton size="small" href={`/works/${work.id}`}>
-      <span class={styles.mark}>garasu</span>
-      <span class={styles.rule} aria-hidden="true"></span>
+      <span class={styles.PlayStage__mark}>garasu</span>
+      <span class={styles.PlayStage__rule} aria-hidden="true"></span>
       <span>No.{work.number} {data.title}</span>
     </BaseButton>
   </div>
-  <div class={styles.full}>
+  <div class={styles.PlayStage__full}>
     <CircleButton aria-label="全画面表示に切り替える" data-fullscreen>
       <SvgIcon name="fullscreen" />
     </CircleButton>

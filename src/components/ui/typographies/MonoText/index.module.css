@@ -1,26 +1,26 @@
 @layer component-ui-low {
-  .mono {
+  .MonoText {
     font-family: var(--font-mono);
     font-size: 13px;
   }
 
-  .tight {
+  .MonoText.MonoText--tight {
     letter-spacing: 0.04em;
   }
 
-  .snug {
+  .MonoText.MonoText--snug {
     letter-spacing: 0.08em;
   }
 
-  .normal {
+  .MonoText.MonoText--normal {
     letter-spacing: 0.12em;
   }
 
-  .wide {
+  .MonoText.MonoText--wide {
     letter-spacing: 0.2em;
   }
 
-  .muted {
+  .MonoText.MonoText--muted {
     color: var(--muted);
   }
 }

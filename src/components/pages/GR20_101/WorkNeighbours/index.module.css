@@ -1,12 +1,12 @@
 @layer component-page {
-  .around {
+  .WorkNeighbours {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
 
     @mixin getClampPx gap, 16, 24;
   }
 
-  .neighbour {
+  .WorkNeighbours__item {
     border-radius: 16px;
     display: flex;
     flex-direction: column;
@@ -16,13 +16,13 @@
     @mixin getClampPx padding, 20, 24;
   }
 
-  .link {
+  .WorkNeighbours__item.WorkNeighbours__item--link {
     @mixin getSurfaceLift;
   }
 
-  .next {
+  .WorkNeighbours__item.WorkNeighbours__item--next {
     align-items: flex-end;
-    text-align: right;
+    text-align: end;
 
     /* Side by side, the older work is on the left and the newer on the right. */
     @mixin getContainerQuerySm {
@@ -30,12 +30,12 @@
     }
   }
 
-  .none {
+  .WorkNeighbours__item.WorkNeighbours__item--none {
     border: 1px dashed #8c9491;
     color: var(--muted);
   }
 
-  .name {
+  .WorkNeighbours__name {
     font-family: var(--font-serif);
     font-size: 24px;
     font-weight: 400;

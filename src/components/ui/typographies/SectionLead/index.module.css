@@ -1,5 +1,5 @@
 @layer component-ui-low {
-  .lead {
+  .SectionLead {
     color: var(--ink-soft);
     font-size: 15px;
     line-height: 2;

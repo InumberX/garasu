@@ -1,33 +1,33 @@
 @layer component-ui-low {
-  .topNone {
+  .LayoutSection.LayoutSection--topNone {
     padding-block-start: 0;
   }
 
-  .topSmall {
+  .LayoutSection.LayoutSection--topSmall {
     @mixin getClampPx padding-block-start, 40, 72;
   }
 
-  .topMedium {
+  .LayoutSection.LayoutSection--topMedium {
     @mixin getClampPx padding-block-start, 64, 96;
   }
 
-  .topLarge {
+  .LayoutSection.LayoutSection--topLarge {
     @mixin getClampPx padding-block-start, 64, 128;
   }
 
-  .bottomNone {
+  .LayoutSection.LayoutSection--bottomNone {
     padding-block-end: 0;
   }
 
-  .bottomSmall {
+  .LayoutSection.LayoutSection--bottomSmall {
     @mixin getClampPx padding-block-end, 40, 72;
   }
 
-  .bottomMedium {
+  .LayoutSection.LayoutSection--bottomMedium {
     @mixin getClampPx padding-block-end, 64, 96;
   }
 
-  .bottomLarge {
+  .LayoutSection.LayoutSection--bottomLarge {
     @mixin getClampPx padding-block-end, 64, 128;
   }
 }

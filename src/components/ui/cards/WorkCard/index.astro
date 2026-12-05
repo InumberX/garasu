@@ -17,7 +17,7 @@ const { work, eager = false } = Astro.props
 const { data } = work
 ---
 
-<a class={styles.card} href={`/works/${work.id}`} data-work data-tags={data.tags.join(' ')}>
+<a class={styles.WorkCard} href={`/works/${work.id}`} data-work data-tags={data.tags.join(' ')}>
   <Image
     src={data.thumb}
     alt=""
@@ -25,10 +25,10 @@ const { data } = work
     sizes="(min-width: 1000px) 400px, (min-width: 660px) 46vw, 92vw"
     loading={eager ? 'eager' : 'lazy'}
   />
-  <span class={styles.label}>
+  <span class={styles.WorkCard__label}>
     <MonoText muted>No.{work.number} · {data.publishedAt.getUTCFullYear()}</MonoText>
-    <span class={styles.row}>
-      <span class={styles.title}>{data.title}</span>
+    <span class={styles.WorkCard__row}>
+      <span class={styles.WorkCard__title}>{data.title}</span>
       <CircleArrow />
     </span>
     <MonoText muted tracking="tight">{data.tags.map((tag) => TAGS[tag].label).join(' / ')}</MonoText>

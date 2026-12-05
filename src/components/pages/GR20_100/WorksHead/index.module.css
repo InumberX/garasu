@@ -1,5 +1,5 @@
 @layer component-page {
-  .head {
+  .WorksHead {
     align-items: flex-end;
     display: flex;
     flex-wrap: wrap;
@@ -7,13 +7,13 @@
     justify-content: space-between;
   }
 
-  .heading {
+  .WorksHead__heading {
     display: flex;
     flex-direction: column;
     gap: 12px;
   }
 
-  .count {
+  .WorksHead__count {
     color: var(--ink-soft);
   }
 }
