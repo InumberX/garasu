@@ -38,8 +38,8 @@ const onWorks = switchLangPath(pathname, lang).startsWith(works)
             <a
               href={to === lang ? ownPath : (otherLangPath ?? switchLangPath(pathname, to))}
               hreflang={to}
+              data-lang-switch
               lang={to}
-              aria-label={t[to]}
               aria-current={to === lang ? 'true' : undefined}
             >
               {to.toUpperCase()}

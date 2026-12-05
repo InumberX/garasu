@@ -37,10 +37,19 @@ const setup = () => {
     if (more) more.hidden = matched <= shown
   }
 
+  // The header's language switch leads to this page in the other language: it takes the
+  // selection along.
+  const langLinks = [...document.querySelectorAll<HTMLAnchorElement>('a[data-lang-switch]')]
+  const syncLangLinks = () => {
+    const search = toSearch(selected, known)
+    for (const link of langLinks) link.href = new URL(link.href).pathname + search
+  }
+
   const select = (next: string[]) => {
     selected = next
     limit = PAGE_SIZE
     history.replaceState(history.state, '', location.pathname + toSearch(selected, known))
+    syncLangLinks()
     render()
   }
 
@@ -52,6 +61,7 @@ const setup = () => {
     render()
   })
 
+  syncLangLinks()
   render()
 }
 

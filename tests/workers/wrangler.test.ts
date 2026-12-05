@@ -45,6 +45,14 @@ describe('wrangler.jsonc', () => {
     })
   })
 
+  it('serves no Worker on workers.dev', () => {
+    // Inherited by the environments unless one sets it again.
+    expect(rawConfig.workers_dev).toBe(false)
+    for (const env of Object.values(environments)) {
+      expect((env as { workers_dev?: boolean }).workers_dev).toBeUndefined()
+    }
+  })
+
   it('keeps staging out of search engines and production indexable', () => {
     expect(environments.development?.vars?.NO_INDEX).toBe('true')
     expect(environments.production?.vars?.NO_INDEX).toBe('false')

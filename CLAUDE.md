@@ -51,9 +51,9 @@ src/
   data/tags.ts       タグの語彙
   components/        下の「コンポーネント」を参照
   layouts/           LayoutDefault（サイトのページ）、LayoutPlay（作品の全画面）
-  pages/             ルート。index（トップ）、works/index（一覧）、works/[slug]/index（記事）、works/[slug]/play（作品の全画面）、404
+  pages/             robots.txt.ts、sitemap.xml.ts と、[...lang]/ の下のルート: index（トップ）、works/index（一覧）、works/[slug]/index（記事）、works/[slug]/play（作品の全画面）、404
   styles/            global.css（トークンと要素の既定）、mixins.css（ガラスの面）、custom-media.css
-  utils/             works.ts（作品の取得、静的パス、URL）、meta.ts（<head> の値）、tag-filter.js
+  utils/             works.ts（作品の取得、静的パス、URL）、work-list.ts（言語ごとの作品の並び）、i18n.ts（言語）、meta.ts（<head> の値）、crawler-files.ts（robots.txt と sitemap.xml の中身）、tag-filter.js
 workers/             Worker の入口（app.ts）と、Basic 認証・404 の処理（handler.ts）
 scripts/             build-downloads.mjs（zip）、check-layers.mjs（ビルド結果のレイヤーの検査）
 ```
@@ -65,7 +65,7 @@ after_works・yorozu と同じ 3 層に分ける。どれも `<Name>/index.astro
 | 層 | 置くもの | 今あるもの |
 |---|---|---|
 | `components/common/` | サイトに 1 つだけある枠の部品 | `AppHead`（`<head>` の中身）、`GoogleAnalytics`（計測タグ。`AppHead` が置く）、`LayoutHeader`、`LayoutFooter`、`LayoutBackground`（背景の流体の canvas と起動のスクリプト） |
-| `components/ui/<種類>/` | 使い回す部品。種類は複数形 | `buttons/`（`BaseButton`、`CircleButton`）、`tags/BaseTag`、`panels/BasePanel`、`cards/WorkCard`、`lists/WorkCardList`、`icons/`（`SvgIcon`、`CircleArrow`）、`typographies/`（`PageTitle`、`SectionTitle`、`SectionLead`、`MonoText`）、`errors/ErrorMessage`、`layouts/`（`LayoutWrapper`、`LayoutMain`、`LayoutPageWrapper`、`LayoutSection`、`LayoutInner`、`LayoutStack`） |
+| `components/ui/<種類>/` | 使い回す部品。種類は複数形 | `buttons/`（`BaseButton`、`CircleButton`）、`tags/BaseTag`、`panels/BasePanel`、`cards/WorkCard`、`lists/WorkCardList`、`icons/`（`SvgIcon`、`CircleArrow`）、`typographies/`（`PageTitle`、`SectionTitle`、`SectionLead`、`MonoText`）、`errors/`（`ErrorMessage`、`NotFoundMessage`）、`layouts/`（`LayoutWrapper`、`LayoutMain`、`LayoutPageWrapper`、`LayoutSection`、`LayoutInner`、`LayoutStack`） |
 | `components/pages/<画面 ID>/` | その画面だけの部品。ディレクトリ名は画面 ID（下の「画面 ID」） | `GR10_100/`、`GR20_100/`、`GR20_101/`、`GR20_102/` |
 
 - **ルート（`src/pages/*.astro`）は、データの取得とページの組み立てだけを持つ。** レイアウトを選び、枠の部品（`ui/layouts/`）と `components/pages/` の部品を並べる。ルートに HTML の要素やスタイルを直接書かない。
@@ -123,16 +123,16 @@ yorozu（`YZ`）・sugidama（`SG`）と同じ書式。接頭辞は **`GR`**、�
 | 中身 | 置き場所 | 読み込み方 |
 |---|---|---|
 | HTML | `index.astro` | — |
-| CSS | 同じ場所の `index.module.css`（CSS Modules）。全体を `@layer` で囲む | 先頭の `---` の中で `import styles from './index.module.css'`、`class={styles.name}` |
+| CSS | 同じ場所の `index.module.css`（CSS Modules）。全体を `@layer` で囲む | 先頭の `---` の中で `import styles from './index.module.css'`、`class={styles.BaseButton}` |
 | ブラウザで動く TS | 同じ場所の `.ts`（`TagFilter/filter.ts`、`PlayStage/play.ts`、`LayoutBackground/background.ts`） | `<script>import './filter.ts'</script>` |
 | ビルド時に動く TS | `src/utils/` の関数 | 先頭の `---` の中で import して呼ぶ。`---` の中に残すのは、import・props の受け取り・関数の呼び出しだけ |
 
 - **`.astro` に `<style>` を書かない。** `<script>` の中身は import の 1 行だけにする。
-- **`src/pages/` にはルートの `.astro` だけを置く。** Astro は `src/pages/` の `.ts` をエンドポイントとして公開するので、スクリプトやスタイルを置くと URL になる（どうしても置くなら、名前を `_` で始める）。
+- **`src/pages/` にはルートだけを置く**（`.astro` のページと、`robots.txt.ts`・`sitemap.xml.ts` のエンドポイント）。Astro は `src/pages/` の `.ts` をエンドポイントとして公開するので、スクリプトやスタイルを置くと URL になる（どうしても置くなら、名前を `_` で始める）。
 - CSS Modules のクラス名は after_works と同じ BEM ベースの形にする。ブロックはコンポーネント名そのまま（`.BaseButton`）、要素は `Block__camelCase`（`.WorkCard__title`）、修飾は `Block--camelCase`（`.BaseButton--primary`）。修飾はブロックと重ねたセレクター（`.BaseButton.BaseButton--primary`）で書き、テンプレートでは `styles.BaseButton`、`styles.WorkCard__title`、`styles['BaseButton--primary']`、props からは ``styles[`PageTitle--${size}`]`` と読む。要素の要素（`Block__a__b`）は作らず、`Block__item--link` のように要素に修飾を付けるか、別のブロックに分ける。stylelint が形を検査する。
 - CSS のプロパティは論理プロパティで書く（`width` → `inline-size`、`height` → `block-size`、`top` → `inset-block-start`、`padding-left` → `padding-inline-start`、`padding: 0 24px` → `padding-block: 0` と `padding-inline: 24px`、`text-align: left` → `start`、`100vh` → `100vb`）。四辺とも同じ値の `padding: 24px` や `inset: 0` はそのままでよい。`transform`・`translate`・`object-position`・`background-position` と、クエリの `width` は物理のまま。物理プロパティと `vw` / `vh` 系の単位は stylelint が止める（`property-disallowed-list` ほか）。
-- 複数のクラスを付けるときは `class:list={[styles.neighbour, styles.link]}`。
-- 要素は `.card img` のように、モジュールのクラスの子孫として書く（要素だけのセレクターはサイト全体に効いてしまう）。
+- 複数のクラスを付けるときは `class:list={[styles.BaseButton, styles['BaseButton--primary']]}`。
+- 要素は `.WorkCard img` のように、モジュールのクラスの子孫として書く（要素だけのセレクターはサイト全体に効いてしまう）。
 - スクリプトから要素を探すときは、クラス名ではなく `data-` 属性を使う（クラス名はビルドで変わる）。
 
 ## テスト
@@ -185,11 +185,12 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 - **言語の判定**: ルートは `fromLangParam(Astro.params.lang)`、部品は `getLangFromPathname(Astro.url.pathname)` で求める。props で `lang` を配らない。`<html lang>` もレイアウトがこれで付ける。
 - **文言**: i18next などは使わない。sugidama と同じく、部品の隣の `messages.ts` に `defineMessages({ ja: {…}, en: {…} })` で書き、`MESSAGES[lang]` で読む。日本語が形を決め、英語のキーが欠けても余っても型エラーになる。差し込みのある文言は関数にする（`(title: string) => …`）。ページのタイトルと説明は、その画面の部品の `messages.ts` に置く（一覧は `WorksHead`、記事の見出しは `WorkSection`）。サイト共通のタイトルと説明は `src/utils/meta.ts` の `SITE_INFO`。
 - **リンク**: サイト内のリンクは `toLangPath(lang, '/works')` か `articleUrl(lang, id)` / `playUrl(lang, id)` で作る。日本語では何も付かず、英語では `/en` が付く。パスを文字列で直接書かない。
-- **言語の切り替え**: ヘッダーの `JA` / `EN`。同じページのもう一方の言語へ行く（`switchLangPath()`）。英語版の無い作品の記事では、英語の作品一覧へ行く（`LayoutDefault` の `otherLangPath`）。
+- **言語の切り替え**: ヘッダーの `JA` / `EN`。同じページのもう一方の言語へ行く（`switchLangPath()`）。作品一覧では、選んでいるタグも引き継ぐ（`TagFilter/filter.ts` がリンクに付ける）。リンクに `aria-label` は付けない（見えている文字と名前が食い違うため。読み方は `lang` 属性に任せる）。英語版の無い作品の記事では、英語の作品一覧へ行く（`LayoutDefault` の `otherLangPath`）。
 - **作品**: 英語の一覧・記事・全画面ページに出るのは `index.en.md` のある作品だけ。作品の番号（No.001）は言語によらず同じ。zip とソースへのリンクは共通で、zip には説明を `README.md`（日本語）と `README.en.md`（英語）の両方で入れる（`scripts/build-downloads.mjs`）。
 - **404**: `404.html` と `en/404.html` ができ、Worker が URL の言語のものを返す（`/en` の下なら英語）。
 - **hreflang**: 両方の言語にあるページは、`<link rel="alternate" hreflang>` で `ja`・`en`・`x-default`（日本語）を名乗る（`getPageMeta()` の `alternates`）。もう一方の言語に無いページ（英語版の無い作品の記事、404）と、noindex の全画面ページには出さない。yorozu・sugidama には無い、garasu だけのもの。
 - 404 の言語の切り替えは、もう一方の言語のトップへ行く。
+- **`robots.txt` と `sitemap.xml`**: ビルドが作る（`src/pages/robots.txt.ts`・`sitemap.xml.ts`、中身は `src/utils/crawler-files.ts`）。`robots.txt` は `NO_INDEX` が `true` の環境（ステージング、ローカル）では全体を `Disallow` にする。サイトマップには、トップと作品一覧を両方の言語で、記事をその言語の版がある分だけ載せる（`lastmod` は公開日）。全画面ページは noindex なので載せない。
 - トップの題字「硝子」は英語でもそのまま（`lang="ja"` を付ける）。
 
 ## 背景の流体
@@ -322,6 +323,7 @@ reset, lib, base, component-ui-primitive, component-ui-low, component-ui-middle,
 
 - `assets.run_worker_first` はステージングだけ `true`。静的ファイルも認証の内側に入る。本番は一致するファイルを Worker を通さずに配信するので、**本番にシークレットを設定してもページしか守られない**。本番も守るなら `run_worker_first` を本番にも付ける。
 - 環境の `assets` はトップレベルを丸ごと置き換えるので、ステージングは `directory` などを繰り返して書く。
+- `workers_dev` は `false`（yorozu・sugidama と同じ）。Worker には `*.workers.dev` から届かず、Cloudflare で割り当てたカスタムドメインだけが入口になる。
 - `not_found_handling` は `"none"`。`"404-page"` にすると `ASSETS` が 404 ページを返し、Worker の 3. を通らない。
 - `WorkerEnv`（`workers/handler.ts`）は手で保つ。バインディングやシークレットを足したら、ここにも足す。
 - 手元で認証を試すときは `.dev.vars.example` を `.dev.vars` に写して値を入れ、`npm run build` のあと `npx wrangler dev --env=development`。

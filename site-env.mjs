@@ -5,7 +5,9 @@
 // from a laptop and one from CI build the same site and nothing is configured in GitHub.
 // The site is static, so they are read here, at build time (astro.config.mjs), rather than
 // by the Worker. `DEPLOY_ENV` names the environment (`npm run deploy-*` sets it); without it
-// the build is a local one and uses LOCAL.
+// the build is a local one and uses LOCAL. These values replace whatever the shell exports
+// under the same names, so `NO_INDEX=true npm run build` has no effect: change them here or in
+// wrangler.jsonc.
 import { fileURLToPath } from 'node:url'
 import { experimental_readRawConfig } from 'wrangler'
 

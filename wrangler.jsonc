@@ -4,6 +4,9 @@
   "name": "garasu-local",
   "compatibility_date": "2026-12-01",
   "main": "./workers/app.ts",
+  // Reachable only through its custom domain, not *.workers.dev: a restriction added to the
+  // domain later would not cover that second way in. Environments inherit this.
+  "workers_dev": false,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

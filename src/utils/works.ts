@@ -2,6 +2,7 @@ import { getImage } from 'astro:assets'
 import { getCollection, type CollectionEntry } from 'astro:content'
 
 import { LANGS, toLangParam, toLangPath, type Lang } from './i18n'
+import { toWorkList } from './work-list'
 
 export type Work = CollectionEntry<'works'> & {
   number: string
@@ -11,28 +12,11 @@ export type Work = CollectionEntry<'works'> & {
 
 export const REPOSITORY_URL = 'https://github.com/InumberX/garasu'
 
-/**
- * Published works in the given language, newest first. A work's number is its place in
- * publication order, oldest = 001, and is the same in every language. English shows only the
- * works that have an English version (index.en.md), with its text over the work's own data.
- */
+/** Published works in the given language, newest first (see toWorkList for the rules). */
 export const getWorks = async (lang: Lang): Promise<Work[]> => {
   const entries = await getCollection('works', ({ data }) => !data.draft)
-  const oldestFirst = entries.toSorted(
-    (a, b) =>
-      a.data.publishedAt.getTime() - b.data.publishedAt.getTime() || a.id.localeCompare(b.id)
-  )
-  const numbered = oldestFirst
-    .map((entry, index) => ({ ...entry, number: String(index + 1).padStart(3, '0') }))
-    .toReversed()
-  if (lang === 'ja') return numbered.map((work) => ({ ...work, content: work }))
-
-  const translations = new Map((await getCollection('worksEn')).map((entry) => [entry.id, entry]))
-  return numbered.flatMap((work) => {
-    const translation = translations.get(work.id)
-    if (!translation) return []
-    return [{ ...work, data: { ...work.data, ...translation.data }, content: translation }]
-  })
+  const translations = lang === 'ja' ? [] : await getCollection('worksEn')
+  return toWorkList(entries, translations, lang)
 }
 
 export const formatDate = (date: Date) => date.toISOString().slice(0, 10)
