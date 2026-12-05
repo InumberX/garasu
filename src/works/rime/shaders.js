@@ -35,6 +35,20 @@ float fbm(vec2 p){
 }
 `
 
+// The crystal axis: the direction the branches grow along, as an angle. It turns slowly across
+// the pane, so the ferns curve as real window frost does. It only changes when the pane starts
+// again, so it is drawn once into a small texture that the growth and the display both read.
+export const AXIS_FRAG = /* glsl */ `
+precision highp float;
+uniform float uAspect;
+uniform float uSeed;
+varying vec2 vUv;
+${HASH}
+void main(){
+  gl_FragColor=vec4(6.2832*fbm(vUv*vec2(uAspect,1.0)*1.3+uSeed*7.31),0.0,0.0,1.0);
+}
+`
+
 // One step of the crystal growth. The state is one texel per cell:
 //   r  phase      0 = bare glass, 1 = ice
 //   g  temperature, where 1 is the melting point and 0 is the cold pane
@@ -49,6 +63,7 @@ float fbm(vec2 p){
 export const SIM_FRAG = /* glsl */ `
 precision highp float;
 uniform sampler2D tState;
+uniform sampler2D tAxis;
 uniform vec2 uTexel;
 uniform vec2 uCells;
 uniform float uStep;
@@ -73,12 +88,6 @@ const float GAMMA=10.0;
 const float LATENT=2.1;
 const float COOLING=1.2;
 const float HOT=2.2;
-
-// The crystal axis turns slowly across the pane, so the ferns curve as real window frost does.
-float axis(vec2 uv){
-  vec2 p=uv*vec2(uCells.x/uCells.y,1.0);
-  return 6.2832*fbm(p*1.3+uSeed*7.31);
-}
 
 // eps and eps*eps' for an interface whose normal is along g
 vec2 energy(vec2 g,float theta0){
@@ -106,26 +115,35 @@ void main(){
 
   float phi=c.r;
   float temp=c.g;
-  float theta0=axis(vUv);
   float h=0.5/DX;
 
-  vec2 gc=vec2(e.r-w.r,n.r-s.r)*h;
-  vec2 ge=vec2(ee-phi,ne.r-se.r)*h;
-  vec2 gw=vec2(phi-ww,nw.r-sw.r)*h;
-  vec2 gn=vec2(ne.r-nw.r,nn-phi)*h;
-  vec2 gs=vec2(se.r-sw.r,phi-ss)*h;
-  vec2 kc=energy(gc,theta0);
-  vec2 ke=energy(ge,theta0);
-  vec2 kw=energy(gw,theta0);
-  vec2 kn=energy(gn,theta0);
-  vec2 ks=energy(gs,theta0);
-
-  float c2=kc.x*kc.x;
-  float div=(
-    0.5*(ke.x*ke.x+c2)*(e.r-phi)-0.5*(c2+kw.x*kw.x)*(phi-w.r)+
-    0.5*(kn.x*kn.x+c2)*(n.r-phi)-0.5*(c2+ks.x*ks.x)*(phi-s.r)
-  )/(DX*DX);
-  float cross=(-(ke.y*ge.y-kw.y*gw.y)+(kn.y*gn.x-ks.y*gs.x))*h;
+  // The interface terms. Deep inside the ice or out on bare glass every neighbour is the
+  // same and they are all zero, so most of the pane skips them.
+  float lo=min(min(min(e.r,w.r),min(n.r,s.r)),min(min(ne.r,nw.r),min(se.r,sw.r)));
+  float hi=max(max(max(e.r,w.r),max(n.r,s.r)),max(max(ne.r,nw.r),max(se.r,sw.r)));
+  lo=min(min(lo,phi),min(min(ee,ww),min(nn,ss)));
+  hi=max(max(hi,phi),max(max(ee,ww),max(nn,ss)));
+  float div=0.0;
+  float cross=0.0;
+  if(hi-lo>1e-5){
+    float theta0=texture2D(tAxis,vUv).r;
+    vec2 gc=vec2(e.r-w.r,n.r-s.r)*h;
+    vec2 ge=vec2(ee-phi,ne.r-se.r)*h;
+    vec2 gw=vec2(phi-ww,nw.r-sw.r)*h;
+    vec2 gn=vec2(ne.r-nw.r,nn-phi)*h;
+    vec2 gs=vec2(se.r-sw.r,phi-ss)*h;
+    vec2 kc=energy(gc,theta0);
+    vec2 ke=energy(ge,theta0);
+    vec2 kw=energy(gw,theta0);
+    vec2 kn=energy(gn,theta0);
+    vec2 ks=energy(gs,theta0);
+    float c2=kc.x*kc.x;
+    div=(
+      0.5*(ke.x*ke.x+c2)*(e.r-phi)-0.5*(c2+kw.x*kw.x)*(phi-w.r)+
+      0.5*(kn.x*kn.x+c2)*(n.r-phi)-0.5*(c2+ks.x*ks.x)*(phi-s.r)
+    )/(DX*DX);
+    cross=(-(ke.y*ge.y-kw.y*gw.y)+(kn.y*gn.x-ks.y*gs.x))*h;
+  }
 
   float m=ALPHA/3.14159265*atan(GAMMA*(1.0-temp));
   float jitter=0.05*(hash12(gl_FragCoord.xy+uStep*vec2(17.0,31.0))-0.5);
@@ -147,9 +165,11 @@ void main(){
   float dist=length(pa-ba*along)/uHeatRadius;
   float warm=uHeat*exp(-dist*dist*2.2);
   // the thaw spreads out from where the sun stands, low on the right
-  vec2 fromSun=(vUv-0.5)*vec2(uCells.x/uCells.y,1.0)-vec2(0.36,-0.12);
-  float reach=length(fromSun)/length(vec2(0.5*uCells.x/uCells.y+0.36,0.62))+0.22*(fbm(vUv*5.0+uSeed)-0.5);
-  if(uThaw>0.0)warm=max(warm,smoothstep(uThaw*1.3,uThaw*1.3-0.15,reach));
+  if(uThaw>0.0){
+    vec2 fromSun=(vUv-0.5)*vec2(uCells.x/uCells.y,1.0)-vec2(0.36,-0.12);
+    float reach=length(fromSun)/length(vec2(0.5*uCells.x/uCells.y+0.36,0.62))+0.22*(fbm(vUv*5.0+uSeed)-0.5);
+    warm=max(warm,smoothstep(uThaw*1.3,uThaw*1.3-0.15,reach));
+  }
   nextTemp+=(HOT-nextTemp)*min(warm*0.5,1.0);
 
   // ice laid down in colder water is thicker: the spine of each branch stands above the
@@ -246,7 +266,7 @@ uniform vec2 uCells;
 uniform float uTime;
 uniform float uFade;
 uniform vec2 uParallax;
-uniform float uSeed;
+uniform sampler2D tAxis;
 uniform vec3 uSeeds[SEED_COUNT];
 varying vec2 vUv;
 ${HASH}
@@ -298,7 +318,7 @@ void main(){
   // The ice is not smooth: it is made of fine needles that lie along the crystal's three axes
   // (the same axes the simulation grows its branches along). On the flank of a branch the
   // needles follow the branch; where the surface is level all three show.
-  float theta0=6.2832*fbm(vUv*vec2(uCells.x/uCells.y,1.0)*1.3+uSeed*7.31);
+  float theta0=texture2D(tAxis,vUv).r;
   float steep=length(relief.zw);
   vec2 along=steep>1e-5?vec2(-relief.w,relief.z)/steep:vec2(0.0);
   float sure=smoothstep(0.01,0.08,steep);

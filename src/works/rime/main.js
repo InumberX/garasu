@@ -104,6 +104,7 @@ export const mount = (canvas, options = {}) => {
     S.SIM_FRAG,
     {
       tState: { value: null },
+      tAxis: { value: null },
       uTexel: { value: texel },
       uCells: { value: cells },
       uStep: { value: 0 },
@@ -129,7 +130,7 @@ export const mount = (canvas, options = {}) => {
       uTime: { value: 0 },
       uFade: { value: 0 },
       uParallax: { value: new Vector2() },
-      uSeed: simMat.uniforms.uSeed,
+      tAxis: { value: null },
       uSeeds: simMat.uniforms.uSeeds,
       tHalo: { value: null },
       uAge: { value: 0 },
@@ -156,6 +157,10 @@ export const mount = (canvas, options = {}) => {
   const wet = new WebGLRenderTarget(1, 1, smoothOptions)
   displayMat.uniforms.tRelief.value = relief.texture
   displayMat.uniforms.tWet.value = wet.texture
+  const axisMat = material(S.AXIS_FRAG, { uAspect: { value: 1 }, uSeed: simMat.uniforms.uSeed })
+  const axis = new WebGLRenderTarget(1, 1, smoothOptions)
+  simMat.uniforms.tAxis.value = axis.texture
+  displayMat.uniforms.tAxis.value = axis.texture
   const haloMat = material(S.HALO_FRAG, { tMap: { value: null }, uStep: { value: new Vector2() } })
   const halo = [
     new WebGLRenderTarget(1, 1, smoothOptions),
@@ -189,6 +194,8 @@ export const mount = (canvas, options = {}) => {
       seed.z = 3 + Math.random()
     })
     simMat.uniforms.uSeed.value = Math.random()
+    axisMat.uniforms.uAspect.value = w / h
+    pass(axisMat, axis)
     simMat.uniforms.uThaw.value = 0
     simMat.uniforms.uHeat.value = 0
     simMat.uniforms.uReset.value = 1
@@ -226,6 +233,7 @@ export const mount = (canvas, options = {}) => {
     state.forEach((rt) => rt.setSize(gridW, gridH))
     relief.setSize(gridW, gridH)
     wet.setSize(gridW, gridH)
+    axis.setSize(Math.ceil(gridW / 4), Math.ceil(gridH / 4))
     halo.forEach((rt) => rt.setSize(Math.ceil(gridW / 8), Math.ceil(gridH / 8)))
     heatRadius = Math.max(Math.min(gridW, gridH) * 0.05, 14)
     growSteps = Math.max(gridW, gridH) * GROW_STEPS_PER_CELL
@@ -390,8 +398,8 @@ export const mount = (canvas, options = {}) => {
       host.removeEventListener('pointerup', onPointerUp)
       host.removeEventListener('pointercancel', onPointerLeave)
       host.removeEventListener('pointerleave', onPointerLeave)
-      ;[...state, relief, wet, ...halo].forEach((rt) => rt.dispose())
-      ;[simMat, reliefMat, wetMat, haloMat, displayMat].forEach((mat) => mat.dispose())
+      ;[...state, relief, wet, axis, ...halo].forEach((rt) => rt.dispose())
+      ;[simMat, reliefMat, wetMat, axisMat, haloMat, displayMat].forEach((mat) => mat.dispose())
       triangle.dispose()
       renderer.dispose()
     },
