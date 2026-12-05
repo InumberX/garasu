@@ -28,6 +28,6 @@ thumbAlt: A cobalt-blue kiriko sake cup cut with a linked-chrysanthemum pattern 
 
 An Edo kiriko sake cup. Clear glass is cased in a thin layer of coloured glass, and where grooves are cut into it with a wheel the colour falls away and the pattern appears. Inside the cup the pattern on the far side and the chrysanthemum in the foot show through, and the table catches a coloured shadow with the pattern in it.
 
-Each click sends the wheel once round the cup to cut a new pattern: kiku-tsunagi in cobalt, asanoha in red, and shippō in purple.
+Each click sends the wheel once round the cup to cut a new pattern, and the next pattern waits until it has gone all the way round. The patterns are kiku-tsunagi in cobalt, asanoha in red, and shippō in purple.
 
 The shape, the pattern and the light are all computed in the shader.

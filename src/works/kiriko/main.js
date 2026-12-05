@@ -136,7 +136,8 @@ export const mount = (canvas, options = {}) => {
   // ── interaction: drag to turn the cup (and tilt the view), tap to cut another pattern.
   // Only a press on the canvas itself counts: the page's own buttons and links share its parent,
   // and capturing their pointer would swallow their clicks. One pointer at a time: a second
-  // finger would otherwise take over the drag from where the first one is.
+  // finger would otherwise take over the drag from where the first one is. Only the main button:
+  // a right click opens the menu.
   let spin = 0.4
   let spinVelocity = 0
   let elevation = ELEVATION
@@ -149,7 +150,7 @@ export const mount = (canvas, options = {}) => {
   let downAt = 0
   let lastMoveAt = -10
   const onPointerDown = (event) => {
-    if (event.target !== canvas || pointerId !== null) return
+    if (event.target !== canvas || pointerId !== null || event.button !== 0) return
     pointerId = event.pointerId
     lastX = downX = event.clientX
     lastY = downY = event.clientY
@@ -180,10 +181,19 @@ export const mount = (canvas, options = {}) => {
     if (moved < 8 && event.timeStamp - downAt < 400 && setCut(cut + 1)) spinVelocity = 0
     lastMoveAt = elapsed
   }
+  // A drag that ends without a release (the browser took the gesture over, or the capture was
+  // lost while the pointer was elsewhere) is let go of, and never counts as a tap. After an
+  // ordinary release this finds the pointer already let go of.
+  const onPointerLost = (event) => {
+    if (event.pointerId !== pointerId) return
+    pointerId = null
+    lastMoveAt = elapsed
+  }
   canvas.addEventListener('pointerdown', onPointerDown)
   canvas.addEventListener('pointermove', onPointerMove, { passive: true })
   canvas.addEventListener('pointerup', onPointerUp)
-  canvas.addEventListener('pointercancel', onPointerUp)
+  canvas.addEventListener('pointercancel', onPointerLost)
+  canvas.addEventListener('lostpointercapture', onPointerLost)
 
   // ── loop
   const right = new Vector3()
@@ -286,7 +296,8 @@ export const mount = (canvas, options = {}) => {
       canvas.removeEventListener('pointerdown', onPointerDown)
       canvas.removeEventListener('pointermove', onPointerMove)
       canvas.removeEventListener('pointerup', onPointerUp)
-      canvas.removeEventListener('pointercancel', onPointerUp)
+      canvas.removeEventListener('pointercancel', onPointerLost)
+      canvas.removeEventListener('lostpointercapture', onPointerLost)
       triangle.dispose()
       material.dispose()
       renderer.dispose()
