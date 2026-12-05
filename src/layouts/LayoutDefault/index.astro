@@ -15,7 +15,7 @@ import LayoutHeader from '../../components/common/LayoutHeader/index.astro'
 import LayoutMain from '../../components/ui/layouts/LayoutMain/index.astro'
 
 // The site's pages: the background glass, the header, the page and the footer.
-interface Props {
+type Props = {
   /** The page's own title; the site name is appended. Omit on the top page. */
   title?: string
   description?: string

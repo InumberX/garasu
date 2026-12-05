@@ -5,15 +5,15 @@ import LayoutInner from '../LayoutInner/index.astro'
 import styles from './index.module.css'
 
 // The column a page's blocks stack in, with the page's space above and below.
-interface Props {
+type Props = {
   as?: HTMLTag
-  /** `narrow` is the width of an article. */
-  size?: 'default' | 'narrow'
+  /** The width, as LayoutInner's `size`. */
+  size?: 'small' | 'medium' | 'large'
   /** The space between blocks. */
   gap?: 'medium' | 'large'
 }
 
-const { as = 'div', size = 'default', gap = 'medium' } = Astro.props
+const { as = 'div', size = 'large', gap = 'medium' } = Astro.props
 ---
 
 <LayoutInner as={as} size={size} class:list={[styles.wrapper, styles[gap]]}>

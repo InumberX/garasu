@@ -1,20 +1,20 @@
 ---
 import { render } from 'astro:content'
 
-import WorkControls from '../../../components/pages/WorkDetail/WorkControls/index.astro'
-import WorkHead from '../../../components/pages/WorkDetail/WorkHead/index.astro'
-import WorkNeighbours from '../../../components/pages/WorkDetail/WorkNeighbours/index.astro'
-import WorkSection from '../../../components/pages/WorkDetail/WorkSection/index.astro'
-import WorkSpecs from '../../../components/pages/WorkDetail/WorkSpecs/index.astro'
-import WorkStage from '../../../components/pages/WorkDetail/WorkStage/index.astro'
-import WorkTechniques from '../../../components/pages/WorkDetail/WorkTechniques/index.astro'
+import WorkControls from '../../../components/pages/GR20_101/WorkControls/index.astro'
+import WorkHead from '../../../components/pages/GR20_101/WorkHead/index.astro'
+import WorkNeighbours from '../../../components/pages/GR20_101/WorkNeighbours/index.astro'
+import WorkSection from '../../../components/pages/GR20_101/WorkSection/index.astro'
+import WorkSpecs from '../../../components/pages/GR20_101/WorkSpecs/index.astro'
+import WorkStage from '../../../components/pages/GR20_101/WorkStage/index.astro'
+import WorkTechniques from '../../../components/pages/GR20_101/WorkTechniques/index.astro'
 import LayoutPageWrapper from '../../../components/ui/layouts/LayoutPageWrapper/index.astro'
 import LayoutDefault from '../../../layouts/LayoutDefault/index.astro'
 import { getArticlePaths, getOgImagePath, type Work } from '../../../utils/works'
 
 export const getStaticPaths = getArticlePaths
 
-interface Props {
+type Props = {
   work: Work
   older?: Work
   newer?: Work
@@ -27,7 +27,7 @@ const image = await getOgImagePath(work)
 ---
 
 <LayoutDefault title={data.title} description={data.summary} image={image}>
-  <LayoutPageWrapper as="article" size="narrow" gap="large">
+  <LayoutPageWrapper as="article" size="medium" gap="large">
     <WorkHead work={work} />
     <WorkStage work={work} />
     <WorkSection title="概要">

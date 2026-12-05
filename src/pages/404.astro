@@ -1,8 +1,13 @@
 ---
-import NotFoundMessage from '../components/pages/NotFound/NotFoundMessage/index.astro'
+import BaseButton from '../components/ui/buttons/BaseButton/index.astro'
+import ErrorMessage from '../components/ui/errors/ErrorMessage/index.astro'
 import LayoutDefault from '../layouts/LayoutDefault/index.astro'
+
+const TITLE = 'ページが見つかりません'
 ---
 
-<LayoutDefault title="ページが見つかりません" description="お探しのページは見つかりませんでした。">
-  <NotFoundMessage />
+<LayoutDefault title={TITLE} description="お探しのページは見つかりませんでした。">
+  <ErrorMessage code="404" title={TITLE} text="お探しのページは、移動したか、なくなった可能性があります。">
+    <BaseButton href="/works">作品一覧へ <span aria-hidden="true">→</span></BaseButton>
+  </ErrorMessage>
 </LayoutDefault>

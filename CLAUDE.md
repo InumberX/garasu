@@ -64,14 +64,31 @@ after_works・yorozu と同じ 3 層に分ける。どれも `<Name>/index.astro
 | 層 | 置くもの | 今あるもの |
 |---|---|---|
 | `components/common/` | サイトに 1 つだけある枠の部品 | `AppHead`（`<head>` の中身）、`LayoutHeader`、`LayoutFooter`、`LayoutBackground`（背景の流体の canvas と起動のスクリプト） |
-| `components/ui/<種類>/` | 使い回す部品。種類は複数形 | `buttons/`（`BaseButton`、`CircleButton`）、`tags/BaseTag`、`panels/BasePanel`、`cards/WorkCard`、`lists/WorkCardList`、`icons/`（`SvgIcon`、`CircleArrow`）、`typographies/`（`PageTitle`、`SectionTitle`、`SectionLead`、`MonoText`）、`layouts/`（`LayoutMain`、`LayoutInner`、`LayoutPageWrapper`） |
-| `components/pages/<ページ>/` | そのページだけの部品 | `Top/`、`Works/`、`WorkDetail/`、`WorkPlay/`、`NotFound/` |
+| `components/ui/<種類>/` | 使い回す部品。種類は複数形 | `buttons/`（`BaseButton`、`CircleButton`）、`tags/BaseTag`、`panels/BasePanel`、`cards/WorkCard`、`lists/WorkCardList`、`icons/`（`SvgIcon`、`CircleArrow`）、`typographies/`（`PageTitle`、`SectionTitle`、`SectionLead`、`MonoText`）、`errors/ErrorMessage`、`layouts/`（`LayoutMain`、`LayoutInner`、`LayoutPageWrapper`） |
+| `components/pages/<画面 ID>/` | その画面だけの部品。ディレクトリ名は画面 ID（下の「画面 ID」） | `GR10_100/`、`GR20_100/`、`GR20_101/`、`GR20_102/` |
 
 - **ルート（`src/pages/*.astro`）は、データの取得とページの組み立てだけを持つ。** レイアウトを選び、`components/pages/` の部品を並べる。ルートに HTML の要素やスタイルを直接書かない。
 - **見た目を持つものは必ず部品にする。** `global.css` に共通のクラスは置かない（置くのはトークンと、`a`・`img`・`button` などの要素の既定だけ）。
 - 部品の見た目の違いは props で選ぶ（`BaseButton` の `variant`・`size`、`PageTitle` の `size`、`MonoText` の `tracking` など）。置き場所や並べ方（余白、位置、幅）は、使う側が外側の要素か、`class` で渡したクラスで決める。**`class` で渡してよいのは、部品自身が持たないプロパティだけ**（同じプロパティを渡すと、どちらが勝つかは CSS の読み込み順で決まり、当てにできない）。
+- **幅を決めて中央に寄せるのは `ui/layouts/LayoutInner`**（`size` は `large` = ページの幅、`medium` = 記事の幅、`small` = 文章の幅。名前は after_works と同じ）。ヘッダー、フッター、各画面の枠が使う。部品の中で `max-width` と `margin-inline: auto` を自前で書かない。
 - `BaseButton` は `href` があればリンク、無ければボタン。すでにリンクの中にある見た目だけのボタンは `as="span"`。`BaseTag` は `href` があればリンク、無ければ `aria-pressed` を持つ切り替えボタン。
 - レイアウト（`src/layouts/`）は `<html>` から始まるページ全体の枠。`LayoutDefault` はヘッダー・フッター・背景の流体・クライアントルーターを持つ。`LayoutPlay` はどれも持たず、暗い背景だけ。`<head>` はどちらも `AppHead` に任せる。
+
+## 画面 ID
+
+yorozu（`YZ`）・sugidama（`SG`）と同じ書式。接頭辞は **`GR`**、形式は `GR<カテゴリ 2 桁>_<画面 3 桁>`。十の位がカテゴリ（`10` = 共通 / トップ、`20` = 作品）、下 3 桁がカテゴリの中の画面で、`100` から始めて関連する画面を `101`、`102` と増やす。
+
+| 画面 ID | ルート | 画面 | ルートのファイル |
+|---|---|---|---|
+| `GR10_100` | `/` | トップ | `src/pages/index.astro` |
+| `GR20_100` | `/works` | 作品一覧 | `src/pages/works/index.astro` |
+| `GR20_101` | `/works/<id>` | 作品の記事 | `src/pages/works/[slug]/index.astro` |
+| `GR20_102` | `/works/<id>/play` | 作品の全画面表示 | `src/pages/works/[slug]/play.astro` |
+
+- 画面だけの部品は `src/components/pages/<画面 ID>/` に置く。
+- **ルートのファイル名は画面 ID にしない。** Astro はファイルの場所を URL にするので、yorozu のように `routes/<画面 ID>/` には置けない。対応は上の表で引く。
+- 404 には画面 ID を振らない（yorozu・sugidama と同じ）。`src/pages/404.astro` が `ui/errors/ErrorMessage` を使う。
+- 画面を足すときは、この表に行を足してから部品のディレクトリを作る。
 
 ## ファイルの分け方
 
@@ -140,7 +157,7 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 - **ページ遷移をまたいで残す。** `<ClientRouter />` が中身だけを差し替え、`transition:persist` の canvas はそのまま引き継がれる。WebGL の状態もアニメーションも途切れない。
 - 見た目は 2 つあり、その間を補間する。`hero`（トップ。造形が横長の画面では右、縦長では上に寄る）と `ambient`（それ以外。拡大して中央に置き、淡くする）。ページは `<main data-fluid>` で選ぶ（`LayoutDefault` の `fluid` プロパティ。`ui/layouts/LayoutMain` が属性を付ける）。トップではスクロール量でも `ambient` へ寄る。
 - three.js は、ページの表示が終わってから動的 import で読む。
-- **ルーターはモジュールスクリプトを再実行しない。** ページ固有の初期化は `astro:page-load` に掛ける（`components/pages/Works/TagFilter/filter.ts` の絞り込みが例）。流体の見た目の切り替えは `astro:after-swap`。
+- **ルーターはモジュールスクリプトを再実行しない。** ページ固有の初期化は `astro:page-load` に掛ける（`components/pages/GR20_100/TagFilter/filter.ts` の絞り込みが例）。流体の見た目の切り替えは `astro:after-swap`。
 - `prefers-reduced-motion` では時間を進めず、大きさか見た目が変わったときだけ描く。`ambient` では解像度を落とし、1 フレームおきに描く。フレームが間に合わないときは解像度を段階的に下げる。
 
 ## デザイン
@@ -253,3 +270,4 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 
 - ファイル名・ディレクトリ名は英語 / ローマ字の kebab-case（Astro のコンポーネントとレイアウトは PascalCase）。UI の文言とドキュメントは日本語。
 - セミコロンなし、シングルクォート（yorozu・sugidama と同じ）。
+- **型は `interface` ではなく `type` で書く**（`.astro` の `Props` も `type Props = { … }`）。`.ts` は oxlint の `typescript/consistent-type-definitions` が検査する。`declare module` の中など、宣言のマージが要るところだけ `interface` を使う。

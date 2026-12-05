@@ -8,7 +8,7 @@ import styles from './index.module.css'
 // A work on its own, in the tab the article opens: no header, footer or background glass, and
 // no client router. The article is the page to index, so this one names it as canonical and
 // stays out of search engines.
-interface Props {
+type Props = {
   title: string
   description: string
   /** The article's path. */

@@ -7,7 +7,7 @@ import CircleArrow from '../../icons/CircleArrow/index.astro'
 import MonoText from '../../typographies/MonoText/index.astro'
 import styles from './index.module.css'
 
-interface Props {
+type Props = {
   work: Work
   /** Load the image at once: for cards visible without scrolling. */
   eager?: boolean

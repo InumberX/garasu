@@ -3,7 +3,7 @@ import type { Work } from '../../../../utils/works'
 import WorkSection from '../WorkSection/index.astro'
 import styles from './index.module.css'
 
-interface Props {
+type Props = {
   specs: Work['data']['specs']
   /** Whether the work's source is distributed, and so under the site's licence. */
   source: boolean

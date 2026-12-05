@@ -1,10 +1,18 @@
+/* Centres its content and keeps it off the edges of the screen. */
 .inner {
   margin-inline: auto;
-  max-width: var(--page);
   padding-inline: var(--gutter);
   width: 100%;
 }
 
-.narrow {
+.large {
+  max-width: var(--page);
+}
+
+.medium {
   max-width: 1104px;
+}
+
+.small {
+  max-width: 768px;
 }

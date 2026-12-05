@@ -5,13 +5,13 @@ import styles from './index.module.css'
 
 type Props = HTMLAttributes<'div'> & {
   as?: HTMLTag
-  /** `narrow` is the width of an article. */
-  size?: 'default' | 'narrow'
+  /** `large` is the width of the page, `medium` of an article, `small` of a column of text. */
+  size?: 'small' | 'medium' | 'large'
 }
 
-const { as: Tag = 'div', size = 'default', class: className, ...rest } = Astro.props
+const { as: Tag = 'div', size = 'large', class: className, ...rest } = Astro.props
 ---
 
-<Tag class:list={[styles.inner, size === 'narrow' && styles.narrow, className]} {...rest}>
+<Tag class:list={[styles.inner, styles[size], className]} {...rest}>
   <slot />
 </Tag>

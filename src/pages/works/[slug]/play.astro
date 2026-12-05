@@ -1,11 +1,11 @@
 ---
-import PlayStage from '../../../components/pages/WorkPlay/PlayStage/index.astro'
+import PlayStage from '../../../components/pages/GR20_102/PlayStage/index.astro'
 import LayoutPlay from '../../../layouts/LayoutPlay/index.astro'
 import { getPlayPaths, type Work } from '../../../utils/works'
 
 export const getStaticPaths = getPlayPaths
 
-interface Props {
+type Props = {
   work: Work
 }
 

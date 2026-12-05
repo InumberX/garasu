@@ -1,0 +1,24 @@
+---
+import LayoutInner from '../../layouts/LayoutInner/index.astro'
+import MonoText from '../../typographies/MonoText/index.astro'
+import PageTitle from '../../typographies/PageTitle/index.astro'
+import SectionLead from '../../typographies/SectionLead/index.astro'
+import styles from './index.module.css'
+
+// The message of a page that cannot be shown. What the visitor can do next goes in the slot.
+type Props = {
+  /** The status, shown small above the title. */
+  code: string
+  title: string
+  text: string
+}
+
+const { code, title, text } = Astro.props
+---
+
+<LayoutInner class={styles.message}>
+  <MonoText as="p" muted>{code}</MonoText>
+  <PageTitle size="small">{title}</PageTitle>
+  <SectionLead>{text}</SectionLead>
+  <slot />
+</LayoutInner>
