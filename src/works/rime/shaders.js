@@ -125,8 +125,9 @@ void main(){
   hi=max(max(hi,phi),max(max(ee,ww),max(nn,ss)));
   float div=0.0;
   float cross=0.0;
+  // read outside the branch: a texture read inside one can make a compiler run both sides
+  float theta0=texture2D(tAxis,vUv).r;
   if(hi-lo>1e-5){
-    float theta0=texture2D(tAxis,vUv).r;
     vec2 gc=vec2(e.r-w.r,n.r-s.r)*h;
     vec2 ge=vec2(ee-phi,ne.r-se.r)*h;
     vec2 gw=vec2(phi-ww,nw.r-sw.r)*h;

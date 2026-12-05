@@ -27,16 +27,17 @@ const MAX_STEPS_PER_FRAME = 10
 const MAX_CELLS = 1408
 // Cells per CSS pixel. More than one, so a branch a few cells wide stays fine on screen.
 const CELLS_PER_PIXEL = 1.4
-// The pane thaws and starts again once the crystals have had time to cover it (this many steps
-// for each cell along the longer side) and nobody has touched it for HOLD seconds. The thaw
-// takes THAW seconds.
+// Unless the visitor prefers reduced motion, the pane thaws and starts again once the crystals
+// have had time to cover it (this many steps for each cell along the longer side) and nobody
+// has touched it for HOLD seconds. The thaw takes THAW seconds. With reduced motion the pane
+// stays frozen, and the piece stops computing once it has settled.
 const GROW_STEPS_PER_CELL = 20
 const HOLD = 12
 const THAW = 7
 
 /**
  * Starts the piece on a canvas. The canvas is sized to its parent element.
- * Returns `{ reset, dispose }`, or `null` when WebGL2 or float render targets are not available.
+ * Returns `{ reset, dispose }`, or `null` when WebGL2 or rendering to a float texture is not available.
  */
 export const mount = (canvas, options = {}) => {
   const host = canvas.parentElement
@@ -56,15 +57,10 @@ export const mount = (canvas, options = {}) => {
   } catch {
     return null
   }
-  // The growth needs more precision than a half float holds, so the state is a full float
-  // texture where the device can render to one.
-  const gl = renderer.getContext()
-  const stateType = gl.getExtension('EXT_color_buffer_float')
-    ? FloatType
-    : gl.getExtension('EXT_color_buffer_half_float')
-      ? HalfFloatType
-      : null
-  if (!stateType) {
+  // The growth needs more precision than a half float holds: in a half-float state the frost
+  // grows and then wears away. So a device that cannot render to a full float texture does
+  // not run the piece.
+  if (!renderer.getContext().getExtension('EXT_color_buffer_float')) {
     renderer.dispose()
     return null
   }
@@ -139,7 +135,7 @@ export const mount = (canvas, options = {}) => {
   )
 
   const stateOptions = {
-    type: stateType,
+    type: FloatType,
     minFilter: NearestFilter,
     magFilter: NearestFilter,
     wrapS: ClampToEdgeWrapping,
@@ -180,6 +176,8 @@ export const mount = (canvas, options = {}) => {
   // real window is coldest, and a few out on the glass.
   let age = 0
   let thawAt = -1
+  // with reduced motion: the step count after which the pane counts as settled
+  let settledAfter = 0
   const reset = () => {
     const { x: w, y: h } = cells
     seeds.forEach((seed, i) => {
@@ -203,6 +201,7 @@ export const mount = (canvas, options = {}) => {
     simMat.uniforms.uReset.value = 0
     age = 0
     thawAt = -1
+    settledAfter = growSteps
   }
 
   // ── layout
@@ -212,6 +211,8 @@ export const mount = (canvas, options = {}) => {
   let elapsed = 0
   let heatRadius = 14
   let growSteps = 0
+  // the canvas has been cleared (a new size) and needs drawing again
+  let dirty = true
   const resize = () => {
     const cssW = Math.max(host.clientWidth, 1)
     const cssH = Math.max(host.clientHeight, 1)
@@ -220,10 +221,11 @@ export const mount = (canvas, options = {}) => {
     height = Math.max(Math.round(cssH * dpr), 2)
     renderer.setSize(width, height, false)
     displayMat.uniforms.uRes.value.set(width, height)
+    dirty = true
 
-    // CELLS_PER_PIXEL cells per CSS pixel, up to MAX_CELLS along the longer side. The grid is rounded to
-    // steps of 16 cells, so a small change of the size (a mobile browser's toolbar) keeps the
-    // frost that is there.
+    // CELLS_PER_PIXEL cells per CSS pixel, up to MAX_CELLS along the longer side. The grid is
+    // rounded to steps of 16 cells, so a change of a few pixels keeps the frost that is there.
+    // A larger one (a rotated phone, a resized window) starts the pane again.
     const k = Math.min(CELLS_PER_PIXEL, MAX_CELLS / Math.max(cssW, cssH))
     const gridW = Math.max(Math.round((cssW * k) / 16) * 16, 32)
     const gridH = Math.max(Math.round((cssH * k) / 16) * 16, 32)
@@ -315,7 +317,13 @@ export const mount = (canvas, options = {}) => {
 
     // the pane thaws on its own once it has been frozen and untouched for a while
     const touched = pressed || elapsed - pointerAt < 0.25
-    if (touched) touchedAt = elapsed
+    if (touched) {
+      touchedAt = elapsed
+      settledAfter = Math.max(settledAfter, age + growSteps * 0.5)
+    }
+    // With reduced motion nothing thaws, so a pane that has frozen over no longer changes:
+    // leave the last frame on the canvas and compute nothing until it is touched or resized.
+    if (reduced && !dirty && age > settledAfter && elapsed > 1.5) return
     if (!reduced && thawAt < 0 && age > growSteps && elapsed - touchedAt > HOLD) thawAt = elapsed
     let thaw = 0
     if (thawAt >= 0) {
@@ -364,6 +372,7 @@ export const mount = (canvas, options = {}) => {
     displayMat.uniforms.uTime.value = reduced ? 0 : elapsed % 3600
     displayMat.uniforms.uFade.value = Math.min(elapsed / 1.2, 1)
     pass(displayMat, null)
+    dirty = false
   }
 
   const update = () => {
