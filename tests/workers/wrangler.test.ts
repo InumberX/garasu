@@ -60,7 +60,7 @@ describe('readSiteEnv', () => {
   it('uses local values, kept out of search engines, when no environment is named', () => {
     expect(readSiteEnv('')).toEqual({
       SITE_URL: 'http://localhost:4321',
-      SITE_NAME: 'garasu',
+      SITE_NAME: 'garasu(development)',
       NO_INDEX: 'true',
     })
   })

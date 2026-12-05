@@ -11,7 +11,7 @@ afterEach(() => {
 describe('getPageMeta', () => {
   it('uses the site title, description and OGP image on a page that gives none', () => {
     const meta = getPageMeta({ pathname: '/', site: SITE })
-    expect(meta.title).toBe('garasu — 3DCG とシェーダー作品の展示室')
+    expect(meta.title).toBe('garasu(development) — 3DCG とシェーダー作品の展示室')
     expect(meta.description).toContain('展示室')
     expect(meta.ogImage.href).toBe('https://garasu.test/assets/img/img-ogp.jpg')
     expect(meta.ogType).toBe('website')
@@ -19,7 +19,7 @@ describe('getPageMeta', () => {
 
   it('appends the site name to a page title and marks the page as an article', () => {
     const meta = getPageMeta({ title: 'MYRIAD', pathname: '/works/myriad', site: SITE })
-    expect(meta.title).toBe('MYRIAD | garasu')
+    expect(meta.title).toBe('MYRIAD | garasu(development)')
     expect(meta.ogType).toBe('article')
   })
 

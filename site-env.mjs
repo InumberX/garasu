@@ -12,7 +12,7 @@ export const SITE_ENV_KEYS = ['SITE_URL', 'SITE_NAME', 'NO_INDEX']
 
 const LOCAL = {
   SITE_URL: 'http://localhost:4321',
-  SITE_NAME: 'garasu',
+  SITE_NAME: 'garasu(development)',
   NO_INDEX: 'true',
 }
 

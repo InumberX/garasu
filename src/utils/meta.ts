@@ -1,5 +1,5 @@
 // Set from the environment being built (site-env.mjs); it marks staging in every title.
-export const SITE_NAME = process.env.SITE_NAME ?? 'garasu'
+export const SITE_NAME = process.env.SITE_NAME ?? 'garasu(development)'
 
 const DEFAULT_TITLE = `${SITE_NAME} — 3DCG とシェーダー作品の展示室`
 const DEFAULT_DESCRIPTION =
