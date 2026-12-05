@@ -20,7 +20,7 @@ import {
 import * as S from './shaders.js'
 
 const SEED_COUNT = 14
-// Simulation steps per second. The crystals cover a wide pane in a little under a minute.
+// Simulation steps per second, when the frame rate keeps up (see MAX_STEPS_PER_FRAME and `rate`).
 const STEPS_PER_SECOND = 480
 const MAX_STEPS_PER_FRAME = 10
 // The most cells along the longer side of the pane.
