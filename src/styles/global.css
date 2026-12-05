@@ -33,9 +33,10 @@
     --page: 1344px;
 
     /* How the pieces that overlap other components stack, lowest first. A z-index that only
-       orders the parts inside one component is written there as a number. */
+       orders the parts inside one component is written there as a number. The header's value is
+       the one after_works, yorozu and sugidama use. */
     --z-index-background: -1;
-    --z-index-header: 10;
+    --z-index-header: 10000;
     --glass-edge: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(20 24 26 / 6%);
     --shadow-lift: 0 2px 4px rgb(20 24 26 / 10%), 0 14px 28px -10px rgb(30 60 70 / 40%);
     --shadow-lift-hover: 0 4px 8px rgb(20 24 26 / 12%), 0 22px 40px -12px rgb(30 60 70 / 50%);
