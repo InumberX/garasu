@@ -18,6 +18,9 @@ const { pathname } = Astro.url
 const lang = getLangFromPathname(pathname)
 const t = MESSAGES[lang]
 const works = toLangPath(lang, '/works')
+// The 404 page stands in for a path that does not exist, so its own language leads to the top.
+const isNotFound = switchLangPath(pathname, 'ja') === '/404'
+const ownPath = isNotFound ? toLangPath(lang, '/') : switchLangPath(pathname, lang)
 const onWorks = switchLangPath(pathname, lang).startsWith(works)
 ---
 
@@ -33,7 +36,7 @@ const onWorks = switchLangPath(pathname, lang).startsWith(works)
         {
           LANGS.map((to) => (
             <a
-              href={to === lang ? switchLangPath(pathname, to) : (otherLangPath ?? switchLangPath(pathname, to))}
+              href={to === lang ? ownPath : (otherLangPath ?? switchLangPath(pathname, to))}
               hreflang={to}
               lang={to}
               aria-label={t[to]}
