@@ -1,0 +1,30 @@
+---
+import { getLangFromPathname } from '../../../../utils/i18n'
+import type { Work } from '../../../../utils/works'
+import WorkSection from '../WorkSection/index.astro'
+import { MESSAGES } from '../WorkSection/messages'
+import styles from './index.module.css'
+
+type Props = {
+  specs: Work['data']['specs']
+  /** Whether the work's source is distributed, and so under the site's licence. */
+  source: boolean
+}
+
+const { specs, source } = Astro.props
+const rows = source ? [...specs, { label: 'license', value: 'MIT' }] : specs
+const t = MESSAGES[getLangFromPathname(Astro.url.pathname)]
+---
+
+<WorkSection title={t.specs}>
+  <dl class={styles.WorkSpecs}>
+    {
+      rows.map((row) => (
+        <>
+          <dt class={styles.WorkSpecs__label}>{row.label}</dt>
+          <dd>{row.value}</dd>
+        </>
+      ))
+    }
+  </dl>
+</WorkSection>

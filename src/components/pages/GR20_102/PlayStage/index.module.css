@@ -1,0 +1,54 @@
+@layer component-page {
+  .PlayStage {
+    block-size: 100svb;
+    overflow: hidden;
+    position: relative;
+    touch-action: none;
+  }
+
+  .PlayStage__canvas {
+    block-size: 100%;
+    display: block;
+    inline-size: 100%;
+    inset: 0;
+    position: absolute;
+  }
+
+  .PlayStage__fallback {
+    color: #e9efec;
+    display: grid;
+    font-size: 15px;
+    inset: 0;
+    line-height: 2;
+    padding: 24px;
+    place-items: center;
+    position: absolute;
+    text-align: center;
+  }
+
+  .PlayStage__back,
+  .PlayStage__full {
+    color: var(--ink);
+    position: absolute;
+
+    @mixin getClampPx inset-block-end, 16, 24;
+  }
+
+  .PlayStage__back {
+    @mixin getClampPx inset-inline-start, 16, 24;
+  }
+
+  .PlayStage__full {
+    @mixin getClampPx inset-inline-end, 16, 24;
+  }
+
+  .PlayStage__mark {
+    letter-spacing: 0.26em;
+  }
+
+  .PlayStage__rule {
+    background: rgb(20 24 26 / 40%);
+    block-size: 16px;
+    inline-size: 1px;
+  }
+}

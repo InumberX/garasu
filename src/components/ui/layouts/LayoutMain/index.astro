@@ -1,0 +1,14 @@
+---
+import styles from './index.module.css'
+
+type Props = {
+  /** How the background glass looks behind this page (components/common/LayoutBackground). */
+  fluid?: 'hero' | 'ambient'
+}
+
+const { fluid = 'ambient' } = Astro.props
+---
+
+<main class={styles.LayoutMain} data-fluid={fluid}>
+  <slot />
+</main>

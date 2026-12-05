@@ -1,0 +1,33 @@
+---
+import { TAGS } from '../../../../data/tags'
+import { getLangFromPathname, toLangPath } from '../../../../utils/i18n'
+import { formatDate, type Work } from '../../../../utils/works'
+import BaseTag from '../../../ui/tags/BaseTag/index.astro'
+import MonoText from '../../../ui/typographies/MonoText/index.astro'
+import PageTitle from '../../../ui/typographies/PageTitle/index.astro'
+import styles from './index.module.css'
+import { MESSAGES } from './messages'
+
+type Props = {
+  work: Work
+}
+
+const { work } = Astro.props
+const { data } = work
+const date = formatDate(data.publishedAt)
+const lang = getLangFromPathname(Astro.url.pathname)
+const t = MESSAGES[lang]
+const works = toLangPath(lang, '/works')
+---
+
+<div class={styles.WorkHead}>
+  <MonoText as="nav" muted tracking="snug" class={styles.WorkHead__breadcrumb} aria-label={t.breadcrumb}>
+    <a href={works}>Works</a> / No.{work.number}
+  </MonoText>
+  <PageTitle size="large">{data.title}</PageTitle>
+  <p class={styles.WorkHead__summary}>{data.summary}</p>
+  <div class={styles.WorkHead__meta}>
+    <time class={styles.WorkHead__date} datetime={date}><MonoText muted>{date}</MonoText></time>
+    {data.tags.map((tag) => <BaseTag href={`${works}?tag=${tag}`}>{TAGS[tag].label}</BaseTag>)}
+  </div>
+</div>

@@ -1,0 +1,8 @@
+@layer component-ui-middle {
+  .ErrorMessage {
+    align-items: flex-start;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+}

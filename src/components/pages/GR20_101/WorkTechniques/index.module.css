@@ -1,0 +1,35 @@
+@layer component-page {
+  .WorkTechniques {
+    display: flex;
+    flex-direction: column;
+
+    @mixin getClampPx gap, 16, 24;
+  }
+
+  .WorkTechniques__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+
+    @mixin getClampPx gap, 16, 24;
+  }
+
+  .WorkTechniques__item {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    @mixin getClampPx padding, 20, 24;
+  }
+
+  .WorkTechniques__name {
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .WorkTechniques__text {
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.9;
+  }
+}

@@ -1,0 +1,26 @@
+---
+import { TAGS, TAG_IDS } from '../../../../data/tags'
+import { getLangFromPathname } from '../../../../utils/i18n'
+import BaseTag from '../../../ui/tags/BaseTag/index.astro'
+import MonoText from '../../../ui/typographies/MonoText/index.astro'
+import styles from './index.module.css'
+import { MESSAGES } from './messages'
+
+const t = MESSAGES[getLangFromPathname(Astro.url.pathname)]
+---
+
+<div
+  class={styles.TagFilter}
+  role="group"
+  aria-label={t.label}
+  data-filter
+  data-tags={TAG_IDS.join(' ')}
+>
+  <MonoText muted class={styles.TagFilter__label}>tag</MonoText>
+  <BaseTag pressed data-tag-all>{t.all}</BaseTag>
+  {TAG_IDS.map((id) => <BaseTag data-tag={id}>{TAGS[id].label}</BaseTag>)}
+</div>
+
+<script>
+  import './filter.ts'
+</script>

@@ -1,0 +1,17 @@
+---
+import type { HTMLAttributes, HTMLTag } from 'astro/types'
+
+import styles from './index.module.css'
+
+type Props = HTMLAttributes<'div'> & {
+  as?: HTMLTag
+  /** `large` is the width of the page, `medium` of an article, `small` of a column of text. */
+  size?: 'small' | 'medium' | 'large'
+}
+
+const { as: Tag = 'div', size = 'large', class: className, ...rest } = Astro.props
+---
+
+<Tag class:list={[styles.LayoutInner, styles[`LayoutInner--${size}`], className]} {...rest}>
+  <slot />
+</Tag>

@@ -1,0 +1,20 @@
+---
+import { getLangFromPathname } from '../../../utils/i18n'
+import LayoutInner from '../../ui/layouts/LayoutInner/index.astro'
+import styles from './index.module.css'
+import { MESSAGES } from './messages'
+
+const t = MESSAGES[getLangFromPathname(Astro.url.pathname)]
+---
+
+<LayoutInner as="footer" id="about">
+  <div class={styles.LayoutFooter__inner}>
+    <p class={styles.LayoutFooter__text}>{t.about}</p>
+    <div class={styles.LayoutFooter__links}>
+      <a href="https://github.com/InumberX/garasu">GitHub</a>
+      <a href="https://yorozu.afterworks.jp">yorozu</a>
+      <a href="https://sugidama.afterworks.jp">sugidama</a>
+      <span class={styles.LayoutFooter__copyright}>© after works</span>
+    </div>
+  </div>
+</LayoutInner>

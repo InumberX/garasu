@@ -1,0 +1,29 @@
+---
+import { getLangFromPathname } from '../../../../utils/i18n'
+import BaseButton from '../../../ui/buttons/BaseButton/index.astro'
+import LayoutInner from '../../../ui/layouts/LayoutInner/index.astro'
+import MonoText from '../../../ui/typographies/MonoText/index.astro'
+import PageTitle from '../../../ui/typographies/PageTitle/index.astro'
+import SectionLead from '../../../ui/typographies/SectionLead/index.astro'
+import styles from './index.module.css'
+import { MESSAGES } from './messages'
+
+type Props = {
+  /** The id of the block the button scrolls to. */
+  targetId: string
+}
+
+const { targetId } = Astro.props
+const t = MESSAGES[getLangFromPathname(Astro.url.pathname)]
+---
+
+<LayoutInner as="section" class={styles.TopHero}>
+  <div class={styles.TopHero__copy}>
+    <MonoText as="p" muted tracking="wide">3DCG / Shader works</MonoText>
+    <PageTitle size="hero" lang="ja">硝子</PageTitle>
+    <SectionLead class={styles.TopHero__lead}>{t.lead}</SectionLead>
+    <BaseButton variant="primary" href={`#${targetId}`}>
+      {t.button} <span aria-hidden="true">↓</span>
+    </BaseButton>
+  </div>
+</LayoutInner>

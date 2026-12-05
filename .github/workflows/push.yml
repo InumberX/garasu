@@ -1,0 +1,114 @@
+name: push
+
+on:
+  push:
+    branches:
+      - '**'
+
+permissions:
+  contents: read
+
+env:
+  cache-version: v1
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      npm-cache-dir-path: ${{ steps.npm-cache-dir-path.outputs.dir }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+
+      - name: Get npm cache directory path
+        id: npm-cache-dir-path
+        run: echo "dir=$(npm config get cache)" >> $GITHUB_OUTPUT
+
+      - name: Cache dependencies
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.npm-cache-dir-path.outputs.dir }}
+          key: ${{ env.cache-version }}-${{ runner.os }}-npm-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ env.cache-version }}-${{ runner.os }}-npm-
+
+      - run: npm ci
+
+  lint:
+    runs-on: ubuntu-latest
+    needs: setup
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+
+      - name: Cache dependencies
+        uses: actions/cache@v6
+        with:
+          path: ${{ needs.setup.outputs.npm-cache-dir-path }}
+          key: ${{ env.cache-version }}-${{ runner.os }}-npm-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ env.cache-version }}-${{ runner.os }}-npm-
+
+      - run: npm ci
+      - run: npm run format
+      - run: npm run stylelint
+      - run: npm run lint
+      - run: npm run typecheck
+
+  test:
+    runs-on: ubuntu-latest
+    needs: setup
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+
+      - name: Cache dependencies
+        uses: actions/cache@v6
+        with:
+          path: ${{ needs.setup.outputs.npm-cache-dir-path }}
+          key: ${{ env.cache-version }}-${{ runner.os }}-npm-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ env.cache-version }}-${{ runner.os }}-npm-
+
+      - run: npm ci
+      - run: npm run test -- --run
+
+  # サイトをビルドし、デプロイせずに wrangler の設定を両環境で確かめる。
+  # ビルドの失敗も wrangler.jsonc の誤りも、develop / main に入る前にここで落ちる。
+  build:
+    runs-on: ubuntu-latest
+    needs: [setup, lint, test]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+
+      - name: Cache dependencies
+        uses: actions/cache@v6
+        with:
+          path: ${{ needs.setup.outputs.npm-cache-dir-path }}
+          key: ${{ env.cache-version }}-${{ runner.os }}-npm-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ env.cache-version }}-${{ runner.os }}-npm-
+
+      - run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Check the wrangler config for both environments
+        run: |
+          npx wrangler deploy --dry-run --env=development
+          npx wrangler deploy --dry-run --env=production

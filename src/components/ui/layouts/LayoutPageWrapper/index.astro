@@ -1,0 +1,27 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import styles from './index.module.css'
+
+// Everything a screen puts in <main>. It owns the space under the header and above the footer;
+// the bands inside it (LayoutSection) own the space between themselves.
+type Props = HTMLAttributes<'div'> & {
+  /** For a screen whose first band reaches up to the header. */
+  isTopNoSpace?: boolean
+  isBottomNoSpace?: boolean
+}
+
+const { isTopNoSpace = false, isBottomNoSpace = false, class: className, ...rest } = Astro.props
+---
+
+<div
+  class:list={[
+    styles.LayoutPageWrapper,
+    isTopNoSpace && styles['LayoutPageWrapper--topNoSpace'],
+    isBottomNoSpace && styles['LayoutPageWrapper--bottomNoSpace'],
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</div>

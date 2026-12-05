@@ -1,0 +1,4 @@
+# Copy to .dev.vars to turn the Basic-auth gate on under `wrangler dev`.
+# Both or neither: one without the other answers 503.
+BASIC_AUTH_USER=
+BASIC_AUTH_PASS=

@@ -1,0 +1,41 @@
+@layer component-common {
+  .LayoutFooter__inner {
+    align-items: center;
+    border-block-start: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 48px;
+    justify-content: space-between;
+    padding-block: 32px 56px;
+    padding-inline: 0;
+  }
+
+  .LayoutFooter__text {
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 2;
+    max-inline-size: 520px;
+  }
+
+  .LayoutFooter__links {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    gap: 8px 24px;
+    letter-spacing: 0.08em;
+  }
+
+  .LayoutFooter__links a {
+    align-items: center;
+    display: inline-flex;
+    min-block-size: 44px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .LayoutFooter__copyright {
+    color: var(--muted);
+  }
+}

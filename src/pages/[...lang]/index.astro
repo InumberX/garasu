@@ -1,0 +1,20 @@
+---
+import TopHero from '../../components/pages/GR10_100/TopHero/index.astro'
+import TopLatest from '../../components/pages/GR10_100/TopLatest/index.astro'
+import LayoutPageWrapper from '../../components/ui/layouts/LayoutPageWrapper/index.astro'
+import LayoutDefault from '../../layouts/LayoutDefault/index.astro'
+import { fromLangParam, getLangPaths } from '../../utils/i18n'
+import { getLatestWorks } from '../../utils/works'
+
+export const getStaticPaths = getLangPaths
+
+const LATEST_ID = 'latest'
+const works = await getLatestWorks(fromLangParam(Astro.params.lang))
+---
+
+<LayoutDefault fluid="hero">
+  <LayoutPageWrapper isTopNoSpace>
+    <TopHero targetId={LATEST_ID} />
+    <TopLatest id={LATEST_ID} works={works} />
+  </LayoutPageWrapper>
+</LayoutDefault>

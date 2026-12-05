@@ -1,0 +1,64 @@
+{
+  "name": "garasu",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/check-layers.mjs && node scripts/build-downloads.mjs",
+    "preview": "astro preview",
+    "typecheck": "astro check",
+    "format": "oxfmt --check \"./{src,scripts,tests,workers}/**/*.{js,mjs,ts}\" \"./*.{mjs,ts}\"",
+    "format-fix": "oxfmt --write \"./{src,scripts,tests,workers}/**/*.{js,mjs,ts}\" \"./*.{mjs,ts}\"",
+    "stylelint": "stylelint \"./src/**/*.css\"",
+    "stylelint-fix": "stylelint --fix \"./src/**/*.css\"",
+    "lint": "oxlint . --max-warnings=0",
+    "lint-fix": "oxlint --fix .",
+    "test": "vitest",
+    "upgrade": "npx npm-check-updates -u",
+    "upgrade-check": "npx npm-check-updates",
+    "pre-commit": "npm run typecheck && npm run format-fix && npm run lint-fix && npm run stylelint-fix",
+    "bundle": "wrangler deploy --dry-run --env=production",
+    "deploy-development": "DEPLOY_ENV=development npm run build && wrangler deploy --env=development",
+    "deploy-production": "DEPLOY_ENV=production npm run build && wrangler deploy --env=production"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/shippori-mincho": "^5.3.0",
+    "@fontsource/zen-kaku-gothic-new": "^5.3.1",
+    "@inumberx/cloudflare-workers-basic-auth": "^1.0.1",
+    "astro": "^7.4.14",
+    "ress": "^6.0.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@csstools/postcss-global-data": "^4.0.0",
+    "browserslist": "^4.29.6",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.3",
+    "oxfmt": "^0.75.0",
+    "oxlint": "^1.96.0",
+    "postcss": "^8.5.34",
+    "postcss-custom-media": "^12.0.4",
+    "postcss-mixins": "^12.1.2",
+    "postcss-nested": "^9.0.1",
+    "stylelint": "^17.16.0",
+    "stylelint-config-standard": "^40.0.0",
+    "stylelint-order": "^8.1.3",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
+  },
+  "browserslist": [
+    "last 1 Chrome versions",
+    "last 1 Edge versions",
+    "last 1 Firefox versions",
+    "Safari >= 17",
+    "iOS >= 17",
+    "last 1 ChromeAndroid versions"
+  ]
+}

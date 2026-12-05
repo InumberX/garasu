@@ -1,0 +1,50 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import styles from './index.module.css'
+
+type Props = HTMLAttributes<'a'> & {
+  /**
+   * With `href` it is a link, without it a button. `span` is for the look alone, inside
+   * something that is already a link.
+   */
+  as?: 'span'
+  variant?: 'default' | 'primary'
+  size?: 'medium' | 'small'
+  /** Takes the full width while its container is narrower than `sm`. */
+  fullOnNarrow?: boolean
+}
+
+const {
+  as,
+  href,
+  variant = 'default',
+  size = 'medium',
+  fullOnNarrow = false,
+  class: className,
+  ...rest
+} = Astro.props
+const classList = [
+  styles.BaseButton,
+  variant === 'primary' && styles['BaseButton--primary'],
+  size === 'small' && styles['BaseButton--small'],
+  fullOnNarrow && styles['BaseButton--fullOnNarrow'],
+  className,
+]
+---
+
+{
+  as === 'span' ? (
+    <span class:list={classList}>
+      <slot />
+    </span>
+  ) : href ? (
+    <a class:list={classList} href={href} {...rest}>
+      <slot />
+    </a>
+  ) : (
+    <button type="button" class:list={classList} {...(rest as HTMLAttributes<'button'>)}>
+      <slot />
+    </button>
+  )
+}

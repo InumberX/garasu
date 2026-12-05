@@ -1,0 +1,14 @@
+@layer component-ui-low {
+  .LayoutPageWrapper {
+    @mixin getClampPx padding-block-start, 40, 72;
+    @mixin getClampPx padding-block-end, 64, 96;
+  }
+
+  .LayoutPageWrapper.LayoutPageWrapper--topNoSpace {
+    padding-block-start: 0;
+  }
+
+  .LayoutPageWrapper.LayoutPageWrapper--bottomNoSpace {
+    padding-block-end: 0;
+  }
+}

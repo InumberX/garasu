@@ -1,0 +1,6 @@
+@layer component-page {
+  .WorksResult__more {
+    display: flex;
+    justify-content: center;
+  }
+}

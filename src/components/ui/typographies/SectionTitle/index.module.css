@@ -1,0 +1,15 @@
+@layer component-ui-low {
+  .SectionTitle {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: 0.08em;
+  }
+
+  .SectionTitle.SectionTitle--medium {
+    @mixin getClampRem font-size, 24, 28;
+  }
+
+  .SectionTitle.SectionTitle--large {
+    @mixin getClampRem font-size, 30, 36;
+  }
+}

@@ -1,0 +1,58 @@
+---
+import { Image } from 'astro:assets'
+
+import { getLangFromPathname } from '../../../../utils/i18n'
+import { downloadUrl, playUrl, sourceUrl, type Work } from '../../../../utils/works'
+import BaseButton from '../../../ui/buttons/BaseButton/index.astro'
+import SvgIcon from '../../../ui/icons/SvgIcon/index.astro'
+import styles from './index.module.css'
+import { MESSAGES } from './messages'
+
+// The still of the work, which opens the work itself in a new tab, and the links to its source.
+type Props = {
+  work: Work
+}
+
+const { work } = Astro.props
+const { data } = work
+const lang = getLangFromPathname(Astro.url.pathname)
+const t = MESSAGES[lang]
+---
+
+<div class={styles.WorkStage}>
+  <a
+    class={styles.WorkStage__frame}
+    href={playUrl(lang, work.id)}
+    target="_blank"
+    rel="noopener"
+    aria-label={t.openLabel(data.title)}
+  >
+    <Image
+      src={data.thumb}
+      alt={data.thumbAlt}
+      widths={[640, 1200, 2000]}
+      sizes="(min-width: 1104px) 1008px, 92vw"
+      loading="eager"
+    />
+    <span class={styles.WorkStage__open}>
+      <BaseButton as="span" variant="primary">{t.open} <SvgIcon name="open" /></BaseButton>
+    </span>
+  </a>
+  <div class={styles.WorkStage__actions}>
+    <p class={styles.WorkStage__note}>{t.note}</p>
+    {
+      data.source && (
+        <div class={styles.WorkStage__buttons}>
+          <BaseButton href={sourceUrl(work.id)} fullOnNarrow>
+            <SvgIcon name="code" />
+            {t.source}
+          </BaseButton>
+          <BaseButton href={downloadUrl(work.id)} download data-astro-reload fullOnNarrow>
+            <SvgIcon name="download" />
+            {t.download}
+          </BaseButton>
+        </div>
+      )
+    }
+  </div>
+</div>

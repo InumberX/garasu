@@ -1,0 +1,45 @@
+---
+import { getLangFromPathname } from '../../../../utils/i18n'
+import { articleUrl, type Work } from '../../../../utils/works'
+import MonoText from '../../../ui/typographies/MonoText/index.astro'
+import styles from './index.module.css'
+import { MESSAGES } from './messages'
+
+type Props = {
+  older?: Work
+  newer?: Work
+}
+
+const { older, newer } = Astro.props
+const lang = getLangFromPathname(Astro.url.pathname)
+const t = MESSAGES[lang]
+---
+
+<nav class={styles.WorkNeighbours} aria-label={t.label}>
+  {
+    newer ? (
+      <a class:list={[styles.WorkNeighbours__item, styles['WorkNeighbours__item--link'], styles['WorkNeighbours__item--next']]} href={articleUrl(lang, newer.id)}>
+        <MonoText muted>{t.next} →</MonoText>
+        <span class={styles.WorkNeighbours__name}>{newer.data.title}</span>
+      </a>
+    ) : (
+      <span class:list={[styles.WorkNeighbours__item, styles['WorkNeighbours__item--none'], styles['WorkNeighbours__item--next']]}>
+        <MonoText>{t.next} →</MonoText>
+        <span>{t.newest}</span>
+      </span>
+    )
+  }
+  {
+    older ? (
+      <a class:list={[styles.WorkNeighbours__item, styles['WorkNeighbours__item--link']]} href={articleUrl(lang, older.id)}>
+        <MonoText muted>← {t.previous}</MonoText>
+        <span class={styles.WorkNeighbours__name}>{older.data.title}</span>
+      </a>
+    ) : (
+      <span class:list={[styles.WorkNeighbours__item, styles['WorkNeighbours__item--none']]}>
+        <MonoText>← {t.previous}</MonoText>
+        <span>{t.oldest}</span>
+      </span>
+    )
+  }
+</nav>

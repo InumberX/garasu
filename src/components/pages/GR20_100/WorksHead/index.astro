@@ -1,0 +1,23 @@
+---
+import { getLangFromPathname } from '../../../../utils/i18n'
+import MonoText from '../../../ui/typographies/MonoText/index.astro'
+import PageTitle from '../../../ui/typographies/PageTitle/index.astro'
+import styles from './index.module.css'
+import { MESSAGES } from './messages'
+
+type Props = {
+  /** How many works there are. The filter script rewrites the count as tags are picked. */
+  total: number
+}
+
+const { total } = Astro.props
+const t = MESSAGES[getLangFromPathname(Astro.url.pathname)]
+---
+
+<div class={styles.WorksHead}>
+  <div class={styles.WorksHead__heading}>
+    <MonoText as="p" muted tracking="wide">Works</MonoText>
+    <PageTitle>{t.title}</PageTitle>
+  </div>
+  <MonoText as="p" class={styles.WorksHead__count} aria-live="polite" data-count>{total} / {total} works</MonoText>
+</div>

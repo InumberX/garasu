@@ -1,0 +1,40 @@
+---
+import { getLangFromPathname } from '../../../../utils/i18n'
+import { articleUrl, type Work } from '../../../../utils/works'
+import BaseButton from '../../../ui/buttons/BaseButton/index.astro'
+import CircleButton from '../../../ui/buttons/CircleButton/index.astro'
+import SvgIcon from '../../../ui/icons/SvgIcon/index.astro'
+import styles from './index.module.css'
+import { MESSAGES } from './messages'
+
+// The work, filling the window. play.ts loads the work's own module into the canvas.
+type Props = {
+  work: Work
+}
+
+const { work } = Astro.props
+const { data } = work
+const lang = getLangFromPathname(Astro.url.pathname)
+const t = MESSAGES[lang]
+---
+
+<main class={styles.PlayStage} data-stage data-slug={work.id}>
+  <canvas class={styles.PlayStage__canvas} aria-label={data.thumbAlt} role="img" data-work-canvas></canvas>
+  <p class={styles.PlayStage__fallback} data-fallback hidden>{t.fallback}</p>
+  <div class={styles.PlayStage__back}>
+    <BaseButton size="small" href={articleUrl(lang, work.id)}>
+      <span class={styles.PlayStage__mark}>garasu</span>
+      <span class={styles.PlayStage__rule} aria-hidden="true"></span>
+      <span>No.{work.number} {data.title}</span>
+    </BaseButton>
+  </div>
+  <div class={styles.PlayStage__full}>
+    <CircleButton aria-label={t.fullscreen} data-fullscreen>
+      <SvgIcon name="fullscreen" />
+    </CircleButton>
+  </div>
+</main>
+
+<script>
+  import './play.ts'
+</script>

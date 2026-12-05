@@ -1,0 +1,42 @@
+@layer component-ui-low {
+  .WorkCard {
+    @mixin getSurfaceLift;
+
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-block: 12px 20px;
+    padding-inline: 12px;
+  }
+
+  .WorkCard img {
+    aspect-ratio: 4 / 3;
+    border-radius: 8px;
+    inline-size: 100%;
+    object-fit: cover;
+    object-position: 66% 50%;
+  }
+
+  .WorkCard__label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-block: 0;
+    padding-inline: 8px;
+  }
+
+  .WorkCard__row {
+    align-items: center;
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+  }
+
+  .WorkCard__title {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+  }
+}

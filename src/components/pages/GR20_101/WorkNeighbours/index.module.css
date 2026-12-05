@@ -1,0 +1,44 @@
+@layer component-page {
+  .WorkNeighbours {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+
+    @mixin getClampPx gap, 16, 24;
+  }
+
+  .WorkNeighbours__item {
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    font-size: 14px;
+    gap: 8px;
+
+    @mixin getClampPx padding, 20, 24;
+  }
+
+  .WorkNeighbours__item.WorkNeighbours__item--link {
+    @mixin getSurfaceLift;
+  }
+
+  .WorkNeighbours__item.WorkNeighbours__item--next {
+    align-items: flex-end;
+    text-align: end;
+
+    /* Side by side, the older work is on the left and the newer on the right. */
+    @mixin getContainerQuerySm {
+      order: 2;
+    }
+  }
+
+  .WorkNeighbours__item.WorkNeighbours__item--none {
+    border: 1px dashed #8c9491;
+    color: var(--muted);
+  }
+
+  .WorkNeighbours__name {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+  }
+}

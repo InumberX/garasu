@@ -1,0 +1,70 @@
+@layer component-common {
+  .LayoutHeader {
+    @mixin getClampPx padding-block-start, 12, 24;
+  }
+
+  .LayoutHeader__panel {
+    align-items: center;
+    display: flex;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    gap: 16px;
+    justify-content: space-between;
+    letter-spacing: 0.12em;
+    min-block-size: 56px;
+    padding-block: 0;
+
+    @mixin getClampPx padding-inline, 16, 24;
+  }
+
+  .LayoutHeader__mark {
+    font-size: 16px;
+    letter-spacing: 0.3em;
+  }
+
+  .LayoutHeader__menu {
+    align-items: center;
+    display: flex;
+
+    @mixin getClampPx gap, 8, 24;
+  }
+
+  /* The language switch, set apart from the pages by a hairline. */
+  .LayoutHeader__langs {
+    border-inline-start: 1px solid var(--line);
+    gap: 0;
+
+    @mixin getClampPx padding-inline-start, 8, 24;
+  }
+
+  .LayoutHeader__langs a:not([aria-current]) {
+    color: var(--ink-muted);
+  }
+
+  .LayoutHeader__nav {
+    display: flex;
+
+    @mixin getClampPx gap, 8, 24;
+  }
+
+  .LayoutHeader__nav a,
+  .LayoutHeader__mark {
+    align-items: center;
+    display: inline-flex;
+    min-block-size: 44px;
+    padding-block: 0;
+    padding-inline: 4px;
+  }
+
+  .LayoutHeader__nav a[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+
+  @media (--media-hover) {
+    .LayoutHeader__nav a:hover {
+      text-decoration: underline;
+      text-underline-offset: 6px;
+    }
+  }
+}

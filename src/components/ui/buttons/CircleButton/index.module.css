@@ -1,0 +1,13 @@
+@layer component-ui-low {
+  .CircleButton {
+    @mixin getSurfaceLift;
+
+    align-items: center;
+    block-size: 48px;
+    border-radius: 50%;
+    color: var(--ink);
+    display: inline-flex;
+    inline-size: 48px;
+    justify-content: center;
+  }
+}

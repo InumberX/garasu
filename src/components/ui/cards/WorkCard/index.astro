@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets'
+
+import { TAGS } from '../../../../data/tags'
+import { getLangFromPathname } from '../../../../utils/i18n'
+import { articleUrl, type Work } from '../../../../utils/works'
+import CircleArrow from '../../icons/CircleArrow/index.astro'
+import MonoText from '../../typographies/MonoText/index.astro'
+import styles from './index.module.css'
+
+type Props = {
+  work: Work
+  /** Load the image at once: for cards visible without scrolling. */
+  eager?: boolean
+}
+
+const { work, eager = false } = Astro.props
+const { data } = work
+const lang = getLangFromPathname(Astro.url.pathname)
+---
+
+<a class={styles.WorkCard} href={articleUrl(lang, work.id)} data-work data-tags={data.tags.join(' ')}>
+  <Image
+    src={data.thumb}
+    alt=""
+    widths={[400, 800]}
+    sizes="(min-width: 1000px) 400px, (min-width: 660px) 46vw, 92vw"
+    loading={eager ? 'eager' : 'lazy'}
+  />
+  <span class={styles.WorkCard__label}>
+    <MonoText muted>No.{work.number} · {data.publishedAt.getUTCFullYear()}</MonoText>
+    <span class={styles.WorkCard__row}>
+      <span class={styles.WorkCard__title}>{data.title}</span>
+      <CircleArrow />
+    </span>
+    <MonoText muted tracking="tight">{data.tags.map((tag) => TAGS[tag].label).join(' / ')}</MonoText>
+  </span>
+</a>

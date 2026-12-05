@@ -1,0 +1,29 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import styles from './index.module.css'
+
+type Props = HTMLAttributes<'a'> & {
+  /** Without `href` it is a toggle button, and this is its `aria-pressed`. */
+  pressed?: boolean
+}
+
+const { href, pressed = false, class: className, ...rest } = Astro.props
+---
+
+{
+  href ? (
+    <a class:list={[styles.BaseTag, className]} href={href} {...rest}>
+      <slot />
+    </a>
+  ) : (
+    <button
+      type="button"
+      class:list={[styles.BaseTag, className]}
+      aria-pressed={pressed ? 'true' : 'false'}
+      {...(rest as HTMLAttributes<'button'>)}
+    >
+      <slot />
+    </button>
+  )
+}

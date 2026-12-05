@@ -1,0 +1,33 @@
+@layer component-ui-low {
+  .LayoutSection.LayoutSection--topNone {
+    padding-block-start: 0;
+  }
+
+  .LayoutSection.LayoutSection--topSmall {
+    @mixin getClampPx padding-block-start, 40, 72;
+  }
+
+  .LayoutSection.LayoutSection--topMedium {
+    @mixin getClampPx padding-block-start, 64, 96;
+  }
+
+  .LayoutSection.LayoutSection--topLarge {
+    @mixin getClampPx padding-block-start, 64, 128;
+  }
+
+  .LayoutSection.LayoutSection--bottomNone {
+    padding-block-end: 0;
+  }
+
+  .LayoutSection.LayoutSection--bottomSmall {
+    @mixin getClampPx padding-block-end, 40, 72;
+  }
+
+  .LayoutSection.LayoutSection--bottomMedium {
+    @mixin getClampPx padding-block-end, 64, 96;
+  }
+
+  .LayoutSection.LayoutSection--bottomLarge {
+    @mixin getClampPx padding-block-end, 64, 128;
+  }
+}

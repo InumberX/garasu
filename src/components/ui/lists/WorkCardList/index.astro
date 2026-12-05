@@ -1,0 +1,17 @@
+---
+import type { Work } from '../../../../utils/works'
+import WorkCard from '../../cards/WorkCard/index.astro'
+import styles from './index.module.css'
+
+type Props = {
+  works: Work[]
+  /** How many cards, from the first, load their image at once. */
+  eagerCount?: number
+}
+
+const { works, eagerCount = 0 } = Astro.props
+---
+
+<div class={styles.WorkCardList}>
+  {works.map((work, index) => <WorkCard work={work} eager={index < eagerCount} />)}
+</div>

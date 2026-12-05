@@ -1,0 +1,12 @@
+@layer component-page {
+  .TagFilter {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .TagFilter__label {
+    padding-inline-end: 8px;
+  }
+}

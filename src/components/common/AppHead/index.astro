@@ -1,0 +1,60 @@
+---
+import { getLangFromPathname } from '../../../utils/i18n'
+import { getPageMeta } from '../../../utils/meta'
+import GoogleAnalytics from '../GoogleAnalytics/index.astro'
+
+type Props = {
+  /** The page's own title; the site name is appended. Omit on the top page. */
+  title?: string
+  description?: string
+  /** An image for link previews, as a path from the site root. Defaults to the site's OGP image. */
+  image?: string
+  /** The path search engines should index instead of this page's own. */
+  canonicalPath?: string
+  /** Keeps this page out of search engines whatever the environment. */
+  noIndex?: boolean
+  themeColor?: string
+  /** Whether this page exists in the other language too (and is one to index). */
+  hasAlternates?: boolean
+}
+
+const {
+  title,
+  description,
+  image,
+  canonicalPath,
+  noIndex = false,
+  themeColor = '#f7f8f7',
+  hasAlternates = false,
+} = Astro.props
+const meta = getPageMeta({
+  title,
+  description,
+  image,
+  pathname: canonicalPath ?? Astro.url.pathname,
+  lang: getLangFromPathname(Astro.url.pathname),
+  hasAlternates,
+  site: Astro.site,
+})
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{meta.title}</title>
+<meta name="description" content={meta.description} />
+{(noIndex || meta.noIndex) && <meta name="robots" content="noindex, nofollow" />}
+<link rel="canonical" href={meta.canonical} />
+{meta.alternates.map(({ hreflang, href }) => <link rel="alternate" hreflang={hreflang} href={href} />)}
+{/* The icon is a render of the glass, so there is no SVG one: the .ico holds 16 to 64px. */}
+<link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" />
+<link rel="apple-touch-icon" href="/apple-icon.png" type="image/png" sizes="180x180" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="theme-color" content={themeColor} />
+<meta property="og:site_name" content={meta.siteName} />
+<meta property="og:title" content={meta.title} />
+<meta property="og:description" content={meta.description} />
+<meta property="og:url" content={meta.canonical} />
+<meta property="og:type" content={meta.ogType} />
+<meta property="og:image" content={meta.ogImage} />
+<meta name="twitter:card" content="summary_large_image" />
+<GoogleAnalytics />
