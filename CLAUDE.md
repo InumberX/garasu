@@ -64,21 +64,36 @@ after_works・yorozu と同じ 3 層に分ける。どれも `<Name>/index.astro
 | 層 | 置くもの | 今あるもの |
 |---|---|---|
 | `components/common/` | サイトに 1 つだけある枠の部品 | `AppHead`（`<head>` の中身）、`LayoutHeader`、`LayoutFooter`、`LayoutBackground`（背景の流体の canvas と起動のスクリプト） |
-| `components/ui/<種類>/` | 使い回す部品。種類は複数形 | `buttons/`（`BaseButton`、`CircleButton`）、`tags/BaseTag`、`panels/BasePanel`、`cards/WorkCard`、`lists/WorkCardList`、`icons/`（`SvgIcon`、`CircleArrow`）、`typographies/`（`PageTitle`、`SectionTitle`、`SectionLead`、`MonoText`）、`errors/ErrorMessage`、`layouts/`（`LayoutMain`、`LayoutSection`、`LayoutInner`、`LayoutPageWrapper`） |
+| `components/ui/<種類>/` | 使い回す部品。種類は複数形 | `buttons/`（`BaseButton`、`CircleButton`）、`tags/BaseTag`、`panels/BasePanel`、`cards/WorkCard`、`lists/WorkCardList`、`icons/`（`SvgIcon`、`CircleArrow`）、`typographies/`（`PageTitle`、`SectionTitle`、`SectionLead`、`MonoText`）、`errors/ErrorMessage`、`layouts/`（`LayoutWrapper`、`LayoutMain`、`LayoutPageWrapper`、`LayoutSection`、`LayoutInner`、`LayoutStack`） |
 | `components/pages/<画面 ID>/` | その画面だけの部品。ディレクトリ名は画面 ID（下の「画面 ID」） | `GR10_100/`、`GR20_100/`、`GR20_101/`、`GR20_102/` |
 
-- **ルート（`src/pages/*.astro`）は、データの取得とページの組み立てだけを持つ。** レイアウトを選び、`components/pages/` の部品を並べる。ルートに HTML の要素やスタイルを直接書かない。
+- **ルート（`src/pages/*.astro`）は、データの取得とページの組み立てだけを持つ。** レイアウトを選び、枠の部品（`ui/layouts/`）と `components/pages/` の部品を並べる。ルートに HTML の要素やスタイルを直接書かない。
 - **見た目を持つものは必ず部品にする。** `global.css` に共通のクラスは置かない（置くのはトークンと、`a`・`img`・`button` などの要素の既定だけ）。
 - 部品の見た目の違いは props で選ぶ（`BaseButton` の `variant`・`size`、`PageTitle` の `size`、`MonoText` の `tracking` など）。置き場所や並べ方（余白、位置、幅）は、使う側が外側の要素か、`class` で渡したクラスで決める。**`class` で渡してよいのは、部品自身が持たないプロパティだけ**（同じプロパティを渡すと、どちらが勝つかは CSS の読み込み順で決まり、当てにできない）。
-- **画面の枠は 3 つの部品に分ける**（after_works・yorozu と同じ役割）。外から順に重ねる。
+- **画面の枠は、役割ごとの部品を外から順に重ねて作る**（名前と役割は after_works・yorozu と同じ。`LayoutStack` だけ garasu で足した）。
 
-  | 部品 | 受け持つもの |
-  |---|---|
-  | `LayoutSection` | 画面の 1 つの帯の、上下の余白。`topSpace` と `bottomSpace` を `none`・`small`（40〜72px）・`medium`（64〜96px）・`large`（64〜128px）から選ぶ。タグは `as`（既定は `section`） |
-  | `LayoutInner` | 幅と左右の余白。`size` を `small`・`medium`・`large` から選ぶ |
-  | `LayoutPageWrapper` | 1 列にブロックが並ぶ画面の枠。上の 2 つを重ね、ブロックの間隔（`gap`）を足す |
+  | 部品 | 受け持つもの | 置く場所 |
+  |---|---|---|
+  | `LayoutWrapper` | ページ全体を、画面の高さ以上の 1 列にする（ヘッダー・main・フッター） | `LayoutDefault` |
+  | `LayoutMain` | `<main>`。コンテナクエリの基準と、背景の流体の見た目（`data-fluid`） | `LayoutDefault` |
+  | `LayoutPageWrapper` | 画面の中身の全体。ヘッダーの下とフッターの上の余白。ヘッダーまで届く画面は `isTopNoSpace` | 各ルート |
+  | `LayoutSection` | 画面の 1 つの帯の、上下の余白。`topSpace` と `bottomSpace` を `none`・`small`（40〜72px）・`medium`（64〜96px）・`large`（64〜128px）から選ぶ。タグは `as`（既定は `section`） | ルートか、画面の部品 |
+  | `LayoutInner` | 幅と左右の余白。`size` を `small`・`medium`・`large` から選ぶ | 帯の中 |
+  | `LayoutStack` | 縦に並ぶブロックの間隔。`gap` を `medium`・`large` から選ぶ | 幅の中 |
 
-  帯の上下の余白を部品の中で自前に書かない。例外はトップのメインビジュアル（`GR10_100/TopHero`）だけで、背景の流体の位置に合わせて高さと余白を決めている。
+  ```astro
+  <LayoutDefault>
+    <LayoutPageWrapper>
+      <LayoutSection>
+        <LayoutInner>
+          <LayoutStack>…</LayoutStack>
+        </LayoutInner>
+      </LayoutSection>
+    </LayoutPageWrapper>
+  </LayoutDefault>
+  ```
+
+  帯の上下の余白や幅を、部品の中で自前に書かない。例外はトップのメインビジュアル（`GR10_100/TopHero`）だけで、背景の流体の位置に合わせて高さと余白を決めている。
 - **幅を決めて中央に寄せるのは `ui/layouts/LayoutInner`**（`size` は `large` = ページの幅、`medium` = 記事の幅、`small` = 文章の幅。名前は after_works と同じ）。ヘッダー、フッター、各画面の枠が使う。部品の中で `max-width` と `margin-inline: auto` を自前で書かない。
 - `BaseButton` は `href` があればリンク、無ければボタン。すでにリンクの中にある見た目だけのボタンは `as="span"`。`BaseTag` は `href` があればリンク、無ければ `aria-pressed` を持つ切り替えボタン。
 - レイアウト（`src/layouts/`）は `<html>` から始まるページ全体の枠。`LayoutDefault` はヘッダー・フッター・背景の流体・クライアントルーターを持つ。`LayoutPlay` はどれも持たず、暗い背景だけ。`<head>` はどちらも `AppHead` に任せる。

@@ -1,0 +1,17 @@
+---
+import type { HTMLAttributes, HTMLTag } from 'astro/types'
+
+import styles from './index.module.css'
+
+// Blocks one under another, with the same space between them.
+type Props = HTMLAttributes<'div'> & {
+  as?: HTMLTag
+  gap?: 'medium' | 'large'
+}
+
+const { as: Tag = 'div', gap = 'medium', class: className, ...rest } = Astro.props
+---
+
+<Tag class:list={[styles.stack, styles[gap], className]} {...rest}>
+  <slot />
+</Tag>

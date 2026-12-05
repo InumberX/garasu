@@ -17,7 +17,7 @@ type Props = {
 const { code, title, text } = Astro.props
 ---
 
-<LayoutSection as="div" topSpace="large" bottomSpace="large">
+<LayoutSection as="div" topSpace="small" bottomSpace="small">
   <LayoutInner class={styles.message}>
     <MonoText as="p" muted>{code}</MonoText>
     <PageTitle size="small">{title}</PageTitle>

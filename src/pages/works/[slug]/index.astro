@@ -8,7 +8,10 @@ import WorkSection from '../../../components/pages/GR20_101/WorkSection/index.as
 import WorkSpecs from '../../../components/pages/GR20_101/WorkSpecs/index.astro'
 import WorkStage from '../../../components/pages/GR20_101/WorkStage/index.astro'
 import WorkTechniques from '../../../components/pages/GR20_101/WorkTechniques/index.astro'
+import LayoutInner from '../../../components/ui/layouts/LayoutInner/index.astro'
 import LayoutPageWrapper from '../../../components/ui/layouts/LayoutPageWrapper/index.astro'
+import LayoutSection from '../../../components/ui/layouts/LayoutSection/index.astro'
+import LayoutStack from '../../../components/ui/layouts/LayoutStack/index.astro'
 import LayoutDefault from '../../../layouts/LayoutDefault/index.astro'
 import { getArticlePaths, getOgImagePath, type Work } from '../../../utils/works'
 
@@ -27,15 +30,21 @@ const image = await getOgImagePath(work)
 ---
 
 <LayoutDefault title={data.title} description={data.summary} image={image}>
-  <LayoutPageWrapper as="article" size="medium" gap="large">
-    <WorkHead work={work} />
-    <WorkStage work={work} />
-    <WorkSection title="概要">
-      <Content />
-    </WorkSection>
-    <WorkTechniques techniques={data.techniques} />
-    <WorkControls controls={data.controls} />
-    <WorkSpecs specs={data.specs} source={data.source} />
-    <WorkNeighbours older={older} newer={newer} />
+  <LayoutPageWrapper>
+    <LayoutSection as="article" topSpace="none" bottomSpace="none">
+      <LayoutInner size="medium">
+        <LayoutStack gap="large">
+          <WorkHead work={work} />
+          <WorkStage work={work} />
+          <WorkSection title="概要">
+            <Content />
+          </WorkSection>
+          <WorkTechniques techniques={data.techniques} />
+          <WorkControls controls={data.controls} />
+          <WorkSpecs specs={data.specs} source={data.source} />
+          <WorkNeighbours older={older} newer={newer} />
+        </LayoutStack>
+      </LayoutInner>
+    </LayoutSection>
   </LayoutPageWrapper>
 </LayoutDefault>

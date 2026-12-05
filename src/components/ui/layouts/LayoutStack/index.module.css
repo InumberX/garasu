@@ -1,0 +1,12 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.medium {
+  @mixin getClampPx gap, 28, 40;
+}
+
+.large {
+  @mixin getClampPx gap, 40, 72;
+}

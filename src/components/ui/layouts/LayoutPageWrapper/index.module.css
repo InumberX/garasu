@@ -1,12 +1,12 @@
 .wrapper {
-  display: flex;
-  flex-direction: column;
+  @mixin getClampPx padding-block-start, 40, 72;
+  @mixin getClampPx padding-block-end, 64, 96;
 }
 
-.medium {
-  @mixin getClampPx gap, 28, 40;
+.topNoSpace {
+  padding-block-start: 0;
 }
 
-.large {
-  @mixin getClampPx gap, 40, 72;
+.bottomNoSpace {
+  padding-block-end: 0;
 }

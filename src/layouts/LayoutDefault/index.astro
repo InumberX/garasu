@@ -13,6 +13,7 @@ import LayoutBackground from '../../components/common/LayoutBackground/index.ast
 import LayoutFooter from '../../components/common/LayoutFooter/index.astro'
 import LayoutHeader from '../../components/common/LayoutHeader/index.astro'
 import LayoutMain from '../../components/ui/layouts/LayoutMain/index.astro'
+import LayoutWrapper from '../../components/ui/layouts/LayoutWrapper/index.astro'
 
 // The site's pages: the background glass, the header, the page and the footer.
 type Props = {
@@ -36,10 +37,12 @@ const { title, description, image, fluid = 'ambient' } = Astro.props
   </head>
   <body>
     <LayoutBackground />
-    <LayoutHeader />
-    <LayoutMain fluid={fluid}>
-      <slot />
-    </LayoutMain>
-    <LayoutFooter />
+    <LayoutWrapper>
+      <LayoutHeader />
+      <LayoutMain fluid={fluid}>
+        <slot />
+      </LayoutMain>
+      <LayoutFooter />
+    </LayoutWrapper>
   </body>
 </html>

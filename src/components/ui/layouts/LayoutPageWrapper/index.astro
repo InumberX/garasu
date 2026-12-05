@@ -1,25 +1,27 @@
 ---
-import type { HTMLTag } from 'astro/types'
+import type { HTMLAttributes } from 'astro/types'
 
-import LayoutInner from '../LayoutInner/index.astro'
-import LayoutSection from '../LayoutSection/index.astro'
 import styles from './index.module.css'
 
-// A page that is one column of blocks: the band (LayoutSection), the width (LayoutInner) and
-// the space between the blocks.
-type Props = {
-  as?: HTMLTag
-  /** The width, as LayoutInner's `size`. */
-  size?: 'small' | 'medium' | 'large'
-  /** The space between blocks. */
-  gap?: 'medium' | 'large'
+// Everything a screen puts in <main>. It owns the space under the header and above the footer;
+// the bands inside it (LayoutSection) own the space between themselves.
+type Props = HTMLAttributes<'div'> & {
+  /** For a screen whose first band reaches up to the header. */
+  isTopNoSpace?: boolean
+  isBottomNoSpace?: boolean
 }
 
-const { as = 'div', size = 'large', gap = 'medium' } = Astro.props
+const { isTopNoSpace = false, isBottomNoSpace = false, class: className, ...rest } = Astro.props
 ---
 
-<LayoutSection as={as} topSpace="small" bottomSpace="medium">
-  <LayoutInner size={size} class:list={[styles.wrapper, styles[gap]]}>
-    <slot />
-  </LayoutInner>
-</LayoutSection>
+<div
+  class:list={[
+    styles.wrapper,
+    isTopNoSpace && styles.topNoSpace,
+    isBottomNoSpace && styles.bottomNoSpace,
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</div>
