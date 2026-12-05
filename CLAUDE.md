@@ -123,6 +123,26 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 
 - 押せるものの高さは 44px 以上。
 
+## アイコンと OGP
+
+yorozu と同じ一式を `public/` に置く。`Layout.astro` と `/play` のページが読む。
+
+| ファイル | 用途 |
+|---|---|
+| `favicon.svg` | マークの元。背景は透明 |
+| `favicon.ico` | SVG のアイコンに対応しないブラウザ用。16・24・32・48px |
+| `apple-icon.png` | 180px。白地にマークと、床に落ちる影と光 |
+| `android-icon-192.png`、`android-icon-512.png` | `manifest.webmanifest` の `any` |
+| `android-icon-maskable-512.png` | 同じく `maskable`。マークを安全領域（中央の 80%）に収めてある |
+| `manifest.webmanifest` | 名前、色、上の 3 つのアイコン |
+| `assets/img/img-ogp.jpg` | 1200×630。サイト全体の OGP 画像 |
+
+- マークは、ガラスの造形を上から 3 色（緑・青・橙）の光で照らした形。色は背景の流体と同じ系統で、小さくしても読めるよう彩度を上げてある。
+- PNG と ico は SVG から書き出したもの。白地の版の元は `design/icon-tile.svg` と `design/icon-tile-maskable.svg`。マークを変えたら全部を書き出し直す。
+- OGP 画像は、サイトの背景の流体を実際に描画した画像に、サイトと同じ書体で文字を重ねたもの。
+- **ページごとの OGP**: 記事ページは作品の静止画（`thumb`）、それ以外は `img-ogp.jpg`。`twitter:card` は常に `summary_large_image`。
+- OGP 画像を差し替えるときは、ファイル名を変える。SNS は画像の URL で覚えているので、同じ名前のままだと古い画像が出続ける。
+
 ## CSS と対応ブラウザ
 
 - **PostCSS を使う**（`postcss.config.mjs`）。`postcss-mixins` で共通の mixin を持ち、`postcss-custom-media` で名前付きのメディア条件を持ち、`postcss-nested` が mixin を展開する（ネストも書ける）。mixin の名前と計算は after_works の `postcss.config.mjs` と同じ。`.astro` の `<style>` にも `global.css` にも効く。`@import` の取り込みは Vite、圧縮は Vite の Lightning CSS、`<style>` のスコープは Astro が行う。

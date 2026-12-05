@@ -15,7 +15,7 @@ interface Props {
   /** The page's own title; the site name is appended. Omit on the top page. */
   title?: string
   description?: string
-  /** An image for link previews, as a path from the site root. */
+  /** An image for link previews, as a path from the site root. Defaults to the site's OGP image. */
   image?: string
   /** How the background glass looks behind this page. */
   fluid?: 'hero' | 'ambient'
@@ -28,7 +28,8 @@ const DEFAULT_DESCRIPTION =
 const { title, description = DEFAULT_DESCRIPTION, image, fluid = 'ambient' } = Astro.props
 const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} — 3DCG とシェーダー作品の展示室`
 const canonical = new URL(Astro.url.pathname, Astro.site)
-const ogImage = image ? new URL(image, Astro.site) : undefined
+// A page without an image of its own gets the site's.
+const ogImage = new URL(image ?? '/assets/img/img-ogp.jpg', Astro.site)
 // Set by the staging deploy (npm run deploy-development), so search engines leave it alone.
 const noIndex = process.env.NO_INDEX === 'true'
 ---
@@ -42,15 +43,19 @@ const noIndex = process.env.NO_INDEX === 'true'
     <meta name="description" content={description} />
     {noIndex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
+    {/* favicon.ico is for browsers that do not take an SVG icon. Its `sizes` is 32x32, the value widely used beside an SVG one. */}
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-icon.png" type="image/png" sizes="180x180" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#f7f8f7" />
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content={title ? 'article' : 'website'} />
-    {ogImage && <meta property="og:image" content={ogImage} />}
-    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
     <ClientRouter />
   </head>
   <body>

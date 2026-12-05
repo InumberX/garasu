@@ -28,7 +28,11 @@ const articleUrl = new URL(`/works/${work.id}`, Astro.site)
     <!-- The article is the page to index; this one is only the piece itself. -->
     <meta name="robots" content="noindex" />
     <link rel="canonical" href={articleUrl} />
+    {/* favicon.ico is for browsers that do not take an SVG icon. Its `sizes` is 32x32, the value widely used beside an SVG one. */}
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-icon.png" type="image/png" sizes="180x180" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#06080b" />
   </head>
   <body>
