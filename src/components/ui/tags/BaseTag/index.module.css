@@ -3,10 +3,10 @@
     @mixin getSurfaceLift;
 
     align-items: center;
-    border-radius: 999px;
+    border-radius: calc(infinity * 1px);
     display: inline-flex;
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: 12px;
     min-block-size: 40px;
     padding-block: 12px;
     padding-inline: 18px;
@@ -17,7 +17,7 @@
   .BaseTag[aria-pressed='true']:hover {
     background: rgb(255 255 255 / 45%);
     border-color: rgb(20 24 26 / 22%);
-    box-shadow: inset 0 2px 5px rgb(20 24 26 / 24%);
+    box-shadow: inset 0 2px 4px rgb(20 24 26 / 24%);
     font-weight: 500;
     transform: none;
   }

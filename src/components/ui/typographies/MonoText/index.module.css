@@ -1,7 +1,7 @@
 @layer component-ui-low {
   .MonoText {
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: 12px;
   }
 
   .MonoText.MonoText--tight {

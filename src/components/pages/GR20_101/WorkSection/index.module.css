@@ -12,7 +12,7 @@
 
   /* The paragraphs come from the work's Markdown, or from the page that fills the slot. */
   .WorkSection p {
-    @mixin getClampRem font-size, 15, 16;
+    @mixin getFontSize 16;
 
     color: #1f2624;
     line-height: 2.1;

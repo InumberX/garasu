@@ -31,7 +31,7 @@
   }
 
   .WorkNeighbours__item.WorkNeighbours__item--none {
-    border: 1px dashed #8c9491;
+    border: 2px dashed #8c9491;
     color: var(--muted);
   }
 

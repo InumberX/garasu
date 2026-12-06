@@ -1,6 +1,6 @@
 @layer component-page {
   .WorkSpecs {
-    border-block: 1px solid #c9cecb;
+    border-block: 2px solid #c9cecb;
     display: grid;
     font-family: var(--font-mono);
     font-size: 14px;

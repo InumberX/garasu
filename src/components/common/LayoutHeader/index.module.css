@@ -14,7 +14,7 @@
     background: linear-gradient(135deg, rgb(255 255 255 / 94%), rgb(255 255 255 / 82%));
     display: flex;
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: 12px;
     justify-content: space-between;
     letter-spacing: 0.12em;
 
@@ -42,7 +42,7 @@
 
   /* The language switch, set apart from the pages by a hairline. */
   .LayoutHeader__langs {
-    border-inline-start: 1px solid var(--line);
+    border-inline-start: 2px solid var(--line);
     gap: 0;
 
     @mixin getClampPx padding-inline-start, 4, 24;

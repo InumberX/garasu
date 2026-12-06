@@ -1,7 +1,7 @@
 @layer component-common {
   .LayoutFooter__inner {
     align-items: center;
-    border-block-start: 1px solid var(--line);
+    border-block-start: 2px solid var(--line);
     display: flex;
     flex-wrap: wrap;
     gap: 24px 48px;
@@ -22,7 +22,7 @@
     display: flex;
     flex-wrap: wrap;
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: 12px;
     gap: 8px 24px;
     letter-spacing: 0.08em;
   }
