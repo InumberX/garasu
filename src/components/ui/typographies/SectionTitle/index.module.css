@@ -1,8 +1,9 @@
 @layer component-ui-low {
   .SectionTitle {
     font-family: var(--font-serif);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     letter-spacing: 0.08em;
+    line-height: 1.2;
   }
 
   .SectionTitle.SectionTitle--medium {

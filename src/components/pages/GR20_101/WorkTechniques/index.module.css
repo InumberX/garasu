@@ -22,14 +22,15 @@
   }
 
   .WorkTechniques__name {
-    font-size: 18px;
-    font-weight: 500;
+    @mixin getFontSize 18;
+
+    font-weight: var(--font-weight-medium);
     letter-spacing: 0.04em;
   }
 
   .WorkTechniques__text {
+    @mixin getFontSize 14;
+
     color: var(--ink-soft);
-    font-size: 14px;
-    line-height: 1.9;
   }
 }

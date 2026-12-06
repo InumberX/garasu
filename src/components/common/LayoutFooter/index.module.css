@@ -11,18 +11,19 @@
   }
 
   .LayoutFooter__text {
+    @mixin getFontSize 14;
+
     color: var(--ink-soft);
-    font-size: 14px;
-    line-height: 2;
     max-inline-size: 520px;
   }
 
   .LayoutFooter__links {
+    @mixin getFontSize 12;
+
     align-items: center;
     display: flex;
     flex-wrap: wrap;
     font-family: var(--font-mono);
-    font-size: 12px;
     gap: 8px 24px;
     letter-spacing: 0.08em;
   }

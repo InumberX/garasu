@@ -15,7 +15,6 @@
 
   .WorkHead__summary {
     color: #1f2624;
-    line-height: 2;
     max-inline-size: 720px;
 
     @mixin getClampRem font-size, 16, 18;

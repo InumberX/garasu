@@ -1,9 +1,10 @@
 @layer component-page {
   .WorkSpecs {
+    @mixin getFontSize 14;
+
     border-block: 2px solid #c9cecb;
     display: grid;
     font-family: var(--font-mono);
-    font-size: 14px;
     grid-template-columns: minmax(96px, 140px) minmax(0, 1fr);
     padding-block: 24px;
     row-gap: 16px;

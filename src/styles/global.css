@@ -27,6 +27,10 @@
     --font-serif: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
     --font-sans: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --font-weight-light: 300;
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-bold: 700;
 
     @mixin getClampPx --gutter, 20, 48;
 
@@ -47,6 +51,8 @@
     color: var(--ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    font-weight: var(--font-weight-regular);
+    line-height: 1.6;
     scroll-behavior: smooth;
 
     /* The header stays on screen (LayoutHeader): keep what a link scrolls to clear of it.

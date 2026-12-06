@@ -34,9 +34,10 @@
   }
 
   .WorkCard__title {
+    @mixin getFontSize 28;
+
     font-family: var(--font-serif);
-    font-size: 28px;
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     letter-spacing: 0.06em;
   }
 }
