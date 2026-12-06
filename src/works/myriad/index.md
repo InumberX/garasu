@@ -2,6 +2,7 @@
 title: MYRIAD
 summary: 光を分ける一塊のガラスと、そのまわりを巡る九万の粒子。
 publishedAt: 2026-12-04
+updatedAt: 2026-12-06
 tags:
   - glass
   - particles

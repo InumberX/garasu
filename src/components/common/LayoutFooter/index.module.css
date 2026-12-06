@@ -37,5 +37,6 @@
 
   .LayoutFooter__copyright {
     color: var(--muted);
+    font-size: inherit;
   }
 }

@@ -159,6 +159,7 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 `src/works/<id>/` を作り、`index.md`・`main.js`・`thumb.jpg` を置く。英語でも出すなら `index.en.md` を足す（`title`・`summary`・`techniques`・`controls`・`thumbAlt` と概要の本文。日付・タグ・仕様・画像は `index.md` のものを使う）。一覧・記事・全画面ページ・zip は自動で増える。
 
 - `main.js` は `export const mount = (canvas, options) => ({ dispose }) | null` を持つ。canvas は親要素の大きさに合わせて描く。WebGL2 が使えないときは `null` を返す。
+- ポインターのイベントは canvas で受ける（親要素では受けない）。全画面ページでは、親要素に記事へ戻るリンクと全画面ボタンも入っているので、親で受けるとそれらを押したときに作品も反応する。`setPointerCapture` を親に掛けると、それらのクリックが届かなくなる。
 - 作品はそのディレクトリだけで完結させる（サイトのコードを import しない）。zip にして配るため。
 - 番号（No.001）は公開日の古い順に自動で振る。
 - タグは `src/data/tags.ts` の語彙から選ぶ。語彙にない値はビルドが失敗する。新しいタグは先に語彙へ足す。

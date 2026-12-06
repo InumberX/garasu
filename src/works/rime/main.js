@@ -37,7 +37,8 @@ const THAW = 7
 
 /**
  * Starts the piece on a canvas. The canvas is sized to its parent element.
- * Returns `{ reset, dispose }`, or `null` when WebGL2 or rendering to a float texture is not available.
+ * Returns `{ reset, dispose }`, or `null` when WebGL2 or rendering to a float texture is not
+ * available.
  */
 export const mount = (canvas, options = {}) => {
   const host = canvas.parentElement
@@ -279,11 +280,13 @@ export const mount = (canvas, options = {}) => {
     fresh = true
     pointerAt = -10
   }
-  host.addEventListener('pointermove', onPointerMove, { passive: true })
-  host.addEventListener('pointerdown', onPointerDown, { passive: true })
-  host.addEventListener('pointerup', onPointerUp, { passive: true })
-  host.addEventListener('pointercancel', onPointerLeave, { passive: true })
-  host.addEventListener('pointerleave', onPointerLeave, { passive: true })
+  // On the canvas, not its parent: the page's own buttons and links sit in the parent too, and
+  // pressing one must not count as a touch on the piece.
+  canvas.addEventListener('pointermove', onPointerMove, { passive: true })
+  canvas.addEventListener('pointerdown', onPointerDown, { passive: true })
+  canvas.addEventListener('pointerup', onPointerUp, { passive: true })
+  canvas.addEventListener('pointercancel', onPointerLeave, { passive: true })
+  canvas.addEventListener('pointerleave', onPointerLeave, { passive: true })
 
   // ── loop
   let last = 0
@@ -405,11 +408,11 @@ export const mount = (canvas, options = {}) => {
       intersection.disconnect()
       resizeObserver.disconnect()
       document.removeEventListener('visibilitychange', update)
-      host.removeEventListener('pointermove', onPointerMove)
-      host.removeEventListener('pointerdown', onPointerDown)
-      host.removeEventListener('pointerup', onPointerUp)
-      host.removeEventListener('pointercancel', onPointerLeave)
-      host.removeEventListener('pointerleave', onPointerLeave)
+      canvas.removeEventListener('pointermove', onPointerMove)
+      canvas.removeEventListener('pointerdown', onPointerDown)
+      canvas.removeEventListener('pointerup', onPointerUp)
+      canvas.removeEventListener('pointercancel', onPointerLeave)
+      canvas.removeEventListener('pointerleave', onPointerLeave)
       ;[...state, relief, wet, axis, ...halo].forEach((rt) => rt.dispose())
       ;[simMat, reliefMat, wetMat, axisMat, haloMat, displayMat].forEach((mat) => mat.dispose())
       triangle.dispose()

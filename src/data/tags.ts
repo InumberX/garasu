@@ -3,6 +3,7 @@
 export const TAGS = {
   glass: { label: 'glass' },
   particles: { label: 'particles' },
+  raymarching: { label: 'raymarching' },
   simulation: { label: 'simulation' },
 } as const
 

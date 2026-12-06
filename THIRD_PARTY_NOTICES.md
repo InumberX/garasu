@@ -30,7 +30,8 @@ THE SOFTWARE.
 
 ## Hash without Sine
 
-The hash functions in `src/works/rime/shaders.js` (`hash12`, `hash22`) are from
+The hash functions in `src/works/rime/shaders.js` (`hash12`, `hash22`) and `src/works/kiriko/shaders.js`
+(`hash12`) are from
 [Hash without Sine](https://www.shadertoy.com/view/4djSRW) by David Hoskins.
 
 ```

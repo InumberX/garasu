@@ -246,7 +246,8 @@ export const mount = (canvas, options = {}) => {
     const aspect = cssW / cssH
     camera.aspect = aspect
     cameraDistance = 8 * Math.max(1, 0.82 / aspect)
-    // Shift the optical centre so the form leaves room for the copy: right on wide screens, up on tall ones.
+    // Shift the optical centre so the form leaves room for the copy: right on wide screens, up on
+    // tall ones.
     if (aspect > 1.15) camera.setViewOffset(width, height, -width * 0.17, 0, width, height)
     else camera.setViewOffset(width, height, 0, height * 0.13, width, height)
     camera.updateProjectionMatrix()
@@ -290,8 +291,10 @@ export const mount = (canvas, options = {}) => {
     pulse = 1
     setPalette(paletteIndex + 1)
   }
-  host.addEventListener('pointermove', onPointerMove, { passive: true })
-  host.addEventListener('pointerdown', onPointerDown, { passive: true })
+  // On the canvas, not its parent: the page's own buttons and links sit in the parent too, and
+  // pressing one must not count as a touch on the piece.
+  canvas.addEventListener('pointermove', onPointerMove, { passive: true })
+  canvas.addEventListener('pointerdown', onPointerDown, { passive: true })
 
   // ── loop
   let elapsed = 0
@@ -434,8 +437,8 @@ export const mount = (canvas, options = {}) => {
       intersection.disconnect()
       resizeObserver.disconnect()
       document.removeEventListener('visibilitychange', update)
-      host.removeEventListener('pointermove', onPointerMove)
-      host.removeEventListener('pointerdown', onPointerDown)
+      canvas.removeEventListener('pointermove', onPointerMove)
+      canvas.removeEventListener('pointerdown', onPointerDown)
       ;[rtBack, rtMain, ...down, ...up].forEach((rt) => rt.dispose())
       scene.traverse((object) => {
         object.geometry?.dispose()
