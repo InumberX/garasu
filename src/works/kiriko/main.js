@@ -134,8 +134,8 @@ export const mount = (canvas, options = {}) => {
   }
 
   // ── interaction: drag to turn the cup (and tilt the view), tap to cut another pattern.
-  // Only a press on the canvas itself counts: the page's own buttons and links share its parent,
-  // and capturing their pointer would swallow their clicks. One pointer at a time: a second
+  // The events are taken on the canvas, not its parent: the page's own buttons and links share
+  // the parent, and capturing their pointer would swallow their clicks. One pointer at a time: a second
   // finger would otherwise take over the drag from where the first one is. Only the main button:
   // a right click opens the menu.
   let spin = 0.4
@@ -150,7 +150,7 @@ export const mount = (canvas, options = {}) => {
   let downAt = 0
   let lastMoveAt = -10
   const onPointerDown = (event) => {
-    if (event.target !== canvas || pointerId !== null || event.button !== 0) return
+    if (pointerId !== null || event.button !== 0) return
     pointerId = event.pointerId
     lastX = downX = event.clientX
     lastY = downY = event.clientY
