@@ -10,11 +10,12 @@
 
   /* More opaque than a plate elsewhere: the page passes under it, and its links must stay readable. */
   .LayoutHeader__panel {
+    @mixin getFontSize 12;
+
     align-items: center;
     background: linear-gradient(135deg, rgb(255 255 255 / 94%), rgb(255 255 255 / 82%));
     display: flex;
     font-family: var(--font-mono);
-    font-size: 13px;
     justify-content: space-between;
     letter-spacing: 0.12em;
 
@@ -29,7 +30,8 @@
   }
 
   .LayoutHeader__mark {
-    font-size: 16px;
+    @mixin getFontSize 16;
+
     letter-spacing: 0.3em;
   }
 
@@ -40,9 +42,9 @@
     @mixin getClampPx gap, 4, 24;
   }
 
-  /* The language switch, set apart from the pages by a hairline. */
+  /* The language switch, set apart from the pages by a thin rule. */
   .LayoutHeader__langs {
-    border-inline-start: 1px solid var(--line);
+    border-inline-start: 2px solid var(--line);
     gap: 0;
 
     @mixin getClampPx padding-inline-start, 4, 24;
@@ -55,7 +57,7 @@
   }
 
   .LayoutHeader__langs a:not([aria-current]) {
-    color: var(--ink-muted);
+    color: var(--muted);
   }
 
   .LayoutHeader__nav {

@@ -1,34 +1,31 @@
 @layer component-ui-low {
   .PageTitle {
     font-family: var(--font-serif);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
+    line-height: 1.2;
   }
 
   .PageTitle.PageTitle--hero {
     @mixin getClampRem font-size, 80, 136;
 
     letter-spacing: 0.12em;
-    line-height: 1;
   }
 
   .PageTitle.PageTitle--large {
     @mixin getClampRem font-size, 52, 80;
 
     letter-spacing: 0.06em;
-    line-height: 1.1;
   }
 
   .PageTitle.PageTitle--medium {
     @mixin getClampRem font-size, 44, 64;
 
     letter-spacing: 0.08em;
-    line-height: 1.1;
   }
 
   .PageTitle.PageTitle--small {
     @mixin getClampRem font-size, 32, 56;
 
     letter-spacing: 0.06em;
-    line-height: 1.3;
   }
 }

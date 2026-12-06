@@ -5,6 +5,7 @@ export const TAGS = {
   particles: { label: 'particles' },
   raymarching: { label: 'raymarching' },
   simulation: { label: 'simulation' },
+  water: { label: 'water' },
 } as const
 
 export type TagId = keyof typeof TAGS

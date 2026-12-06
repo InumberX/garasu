@@ -27,6 +27,11 @@
     --font-serif: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
     --font-sans: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --font-weight-light: 300;
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-bold: 700;
+    --line-height-text: 1.8;
 
     @mixin getClampPx --gutter, 20, 48;
 
@@ -37,7 +42,7 @@
        the one after_works, yorozu and sugidama use. */
     --z-index-background: -1;
     --z-index-header: 10000;
-    --glass-edge: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(20 24 26 / 6%);
+    --glass-edge: inset 0 2px 0 #fff, inset 0 -2px 0 rgb(20 24 26 / 6%);
     --shadow-lift: 0 2px 4px rgb(20 24 26 / 10%), 0 14px 28px -10px rgb(30 60 70 / 40%);
     --shadow-lift-hover: 0 4px 8px rgb(20 24 26 / 12%), 0 22px 40px -12px rgb(30 60 70 / 50%);
   }
@@ -47,12 +52,18 @@
     color: var(--ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    line-height: 1;
     scroll-behavior: smooth;
 
     /* The header stays on screen (LayoutHeader): keep what a link scrolls to clear of it.
        The header's largest height (24px above it + 56px) and 16px of air. */
     scroll-padding-block-start: 96px;
     -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-weight: var(--font-weight-regular);
+    line-height: 1.6;
   }
 
   /* ress leaves links as the browser draws them. */
@@ -74,7 +85,7 @@
   /* ress removes the focus outline from links, buttons and form controls; this puts one back. */
   :focus-visible {
     outline: 2px solid var(--ink);
-    outline-offset: 3px;
+    outline-offset: 2px;
   }
 
   /* ress hides [hidden] in its layer, where any `display` set below would undo it. */

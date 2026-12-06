@@ -15,11 +15,11 @@
   }
 
   .PlayStage__fallback {
+    @mixin getFontSize 16;
+
     color: #e9efec;
     display: grid;
-    font-size: 15px;
     inset: 0;
-    line-height: 2;
     padding: 24px;
     place-items: center;
     position: absolute;
@@ -49,6 +49,6 @@
   .PlayStage__rule {
     background: rgb(20 24 26 / 40%);
     block-size: 16px;
-    inline-size: 1px;
+    inline-size: 2px;
   }
 }
