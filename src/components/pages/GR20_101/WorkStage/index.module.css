@@ -35,7 +35,7 @@
     position: absolute;
     translate: -50% -50%;
 
-    /* On a phone the still is small, so the button moves to its corner and shrinks. */
+    /* While the container is narrower than sm, the still is small: the button moves to its corner and shrinks. */
     @mixin getContainerQueryReverseSm {
       inset-block: auto 16px;
       inset-inline: auto 16px;
