@@ -135,9 +135,9 @@ export const mount = (canvas, options = {}) => {
 
   // ── interaction: drag to turn the cup (and tilt the view), tap to cut another pattern.
   // The events are taken on the canvas, not its parent: the page's own buttons and links share
-  // the parent, and capturing their pointer would swallow their clicks. One pointer at a time: a second
-  // finger would otherwise take over the drag from where the first one is. Only the main button:
-  // a right click opens the menu.
+  // the parent, and capturing their pointer would swallow their clicks. One pointer at a time:
+  // a second finger would otherwise take over the drag from where the first one is. Only the main
+  // button: a right click opens the menu.
   let spin = 0.4
   let spinVelocity = 0
   let elevation = ELEVATION

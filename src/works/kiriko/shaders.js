@@ -39,7 +39,7 @@ const float RT=0.64;       // outer radius at the rim
 const float WALL=0.055;
 const float BASE=0.2;      // the thick base
 const float LAYER=0.0035;  // the coloured glass cased over the clear
-const float SLOPE=0.85;    // the cutting wheel's V: depth per unit of distance from the groove's line
+const float SLOPE=0.85;    // the cutting wheel's V: depth per unit of distance from the groove
 const float BAND0=0.17;    // the cut band, between two horizontal lines
 const float BAND1=0.86;
 const float IOR=1.52;
@@ -304,7 +304,8 @@ float fresnel(float cosi,float eta){
 // Follows a ray through the cup. Returns the light gathered by reflections in acc (when gather is
 // set) and leaves o and d (three directions, one per colour) where the ray left the cup, with
 // what survived of it in thru.
-void trace(inout vec3 o,inout vec3 d,inout vec3 dR,inout vec3 dB,out vec3 thru,out vec3 acc,bool gather,out bool hitCup){
+void trace(inout vec3 o,inout vec3 d,inout vec3 dR,inout vec3 dB,
+           out vec3 thru,out vec3 acc,bool gather,out bool hitCup){
   // the camera's rays may be turned back by the cut facets more often than the light's
   int events=gather?7:5;
   thru=vec3(1.0);

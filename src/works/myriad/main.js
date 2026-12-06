@@ -246,7 +246,8 @@ export const mount = (canvas, options = {}) => {
     const aspect = cssW / cssH
     camera.aspect = aspect
     cameraDistance = 8 * Math.max(1, 0.82 / aspect)
-    // Shift the optical centre so the form leaves room for the copy: right on wide screens, up on tall ones.
+    // Shift the optical centre so the form leaves room for the copy: right on wide screens, up on
+    // tall ones.
     if (aspect > 1.15) camera.setViewOffset(width, height, -width * 0.17, 0, width, height)
     else camera.setViewOffset(width, height, 0, height * 0.13, width, height)
     camera.updateProjectionMatrix()

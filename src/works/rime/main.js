@@ -37,7 +37,8 @@ const THAW = 7
 
 /**
  * Starts the piece on a canvas. The canvas is sized to its parent element.
- * Returns `{ reset, dispose }`, or `null` when WebGL2 or rendering to a float texture is not available.
+ * Returns `{ reset, dispose }`, or `null` when WebGL2 or rendering to a float texture is not
+ * available.
  */
 export const mount = (canvas, options = {}) => {
   const host = canvas.parentElement
