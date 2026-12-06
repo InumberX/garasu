@@ -34,6 +34,22 @@
     inset-inline-start: 50%;
     position: absolute;
     translate: -50% -50%;
+
+    /* On a phone the still is small, so the button moves to its corner and shrinks. */
+    @mixin getContainerQueryReverseSm {
+      inset-block: auto 16px;
+      inset-inline: auto 16px;
+      translate: none;
+    }
+  }
+
+  .WorkStage__openButton {
+    @mixin getContainerQueryReverseSm {
+      font-size: 13px;
+      gap: 8px;
+      min-block-size: 40px;
+      padding-inline: 16px;
+    }
   }
 
   .WorkStage__actions {
