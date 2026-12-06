@@ -31,6 +31,7 @@
     --font-weight-regular: 400;
     --font-weight-medium: 500;
     --font-weight-bold: 700;
+    --line-height-text: 1.8;
 
     @mixin getClampPx --gutter, 20, 48;
 

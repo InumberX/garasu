@@ -219,7 +219,7 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
   | 主要なボタン | より白く、影が大きい | — | `BaseButton` の `variant="primary"` |
   | 選択中のタグ | 影が消えて沈んでいる | — | `BaseTag` の `pressed` |
 
-- 行の高さは `global.css` の `html` の `1.6` を継承する（sugidama・after_works と同じ）。部品で `line-height` を書くのは、見出し（`PageTitle`・`SectionTitle` の `1.2`）だけ。
+- 行の高さは `global.css` の `html` の `1.6` を継承する（sugidama・after_works と同じ）。部品で `line-height` を書くのは、見出し（`PageTitle`・`SectionTitle` の `1.2`）と、何行も続く本文の部品（`SectionLead`・`WorkSection`・`WorkTechniques` の本文。`var(--line-height-text)`、1.8）だけ。本文の行間を変えるときは `--line-height-text` を直す。
 - 文字の大きさは `font-size` を直接書かず、`@mixin getFontSize 14;` か `getClampRem` で書く。文字の太さは `var(--font-weight-regular)` などの変数で書く（after_works と同じ）。
 - ボタンとタグの高さは、上下の padding と、継承した行の高さで決める（yorozu・sugidama・after_works と同じ）。`min-block-size` は最低の高さ（40px）の下限としてだけ使う。
 - **ヘッダーは画面の上に追従する**（`LayoutHeader` の `position: sticky`）。リンクは `Home` と `Works`、その右に言語の切り替え。

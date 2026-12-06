@@ -15,5 +15,6 @@
     @mixin getClampRem font-size, 14, 16;
 
     color: #1f2624;
+    line-height: var(--line-height-text);
   }
 }

@@ -32,5 +32,6 @@
     @mixin getFontSize 14;
 
     color: var(--ink-soft);
+    line-height: var(--line-height-text);
   }
 }
