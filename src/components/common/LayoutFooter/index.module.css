@@ -1,7 +1,7 @@
 @layer component-common {
   .LayoutFooter__inner {
     align-items: center;
-    border-block-start: 1px solid var(--line);
+    border-block-start: 2px solid var(--line);
     display: flex;
     flex-wrap: wrap;
     gap: 24px 48px;
@@ -11,18 +11,20 @@
   }
 
   .LayoutFooter__text {
+    @mixin getFontSize 14;
+
     color: var(--ink-soft);
-    font-size: 14px;
-    line-height: 2;
+    line-height: var(--line-height-text);
     max-inline-size: 520px;
   }
 
   .LayoutFooter__links {
+    @mixin getFontSize 12;
+
     align-items: center;
     display: flex;
     flex-wrap: wrap;
     font-family: var(--font-mono);
-    font-size: 13px;
     gap: 8px 24px;
     letter-spacing: 0.08em;
   }

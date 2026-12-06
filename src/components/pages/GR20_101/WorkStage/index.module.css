@@ -34,6 +34,23 @@
     inset-inline-start: 50%;
     position: absolute;
     translate: -50% -50%;
+
+    /* While the container is narrower than sm, the still is small: the button moves to its corner and shrinks. */
+    @mixin getContainerQueryReverseSm {
+      inset-block: auto 16px;
+      inset-inline: auto 16px;
+      translate: none;
+    }
+  }
+
+  .WorkStage__openButton {
+    @mixin getContainerQueryReverseSm {
+      @mixin getFontSize 12;
+
+      gap: 8px;
+      padding-block: 8px;
+      padding-inline: 16px;
+    }
   }
 
   .WorkStage__actions {
@@ -45,9 +62,9 @@
   }
 
   .WorkStage__note {
+    @mixin getFontSize 12;
+
     color: var(--muted);
-    font-size: 13px;
-    line-height: 1.8;
   }
 
   .WorkStage__buttons {

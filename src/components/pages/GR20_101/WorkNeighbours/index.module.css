@@ -7,10 +7,11 @@
   }
 
   .WorkNeighbours__item {
+    @mixin getFontSize 14;
+
     border-radius: 16px;
     display: flex;
     flex-direction: column;
-    font-size: 14px;
     gap: 8px;
 
     @mixin getClampPx padding, 20, 24;
@@ -31,14 +32,15 @@
   }
 
   .WorkNeighbours__item.WorkNeighbours__item--none {
-    border: 1px dashed #8c9491;
+    border: 2px dashed #8c9491;
     color: var(--muted);
   }
 
   .WorkNeighbours__name {
+    @mixin getFontSize 24;
+
     font-family: var(--font-serif);
-    font-size: 24px;
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     letter-spacing: 0.06em;
   }
 }
