@@ -10,7 +10,8 @@ const stylesheets = readdirSync(src, { recursive: true })
   .filter((name) => name.endsWith('.css'))
   .map((name) => relative(src, join(src, name)).replaceAll('\\', '/'))
 
-// The odd numbers a stylesheet writes as px, or passes to the size mixins (CLAUDE.md, "CSS と対応ブラウザ").
+// The odd numbers a stylesheet writes as px, or passes to the size mixins
+// (CLAUDE.md, "CSS と対応ブラウザ").
 // `calc(infinity * 1px)` is how a fully rounded corner is written, so its `1px` is not a size.
 const findOddPx = (css: string) => {
   const code = css.replaceAll(/\/\*[\s\S]*?\*\//g, '').replaceAll('calc(infinity * 1px)', '')
