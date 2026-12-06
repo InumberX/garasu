@@ -47,7 +47,7 @@
     @mixin getContainerQueryReverseSm {
       font-size: 13px;
       gap: 8px;
-      min-block-size: 40px;
+      padding-block: 9px;
       padding-inline: 16px;
     }
   }

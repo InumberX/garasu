@@ -10,8 +10,9 @@
     gap: 10px;
     justify-content: center;
     letter-spacing: 0.08em;
-    min-block-size: 48px;
-    padding-block: 0;
+    line-height: 20px;
+    min-block-size: 40px;
+    padding-block: 13px;
     padding-inline: 24px;
     white-space: nowrap;
   }
@@ -24,8 +25,7 @@
       var(--shadow-lift-hover);
     font-size: 15px;
     letter-spacing: 0.1em;
-    min-block-size: 56px;
-    padding-block: 0;
+    padding-block: 17px;
     padding-inline: 30px;
   }
 
@@ -34,7 +34,6 @@
     font-size: 12px;
     gap: 14px;
     letter-spacing: 0.12em;
-    padding-block: 0;
     padding-inline: 20px;
   }
 

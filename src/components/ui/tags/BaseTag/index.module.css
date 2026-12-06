@@ -7,8 +7,9 @@
     display: inline-flex;
     font-family: var(--font-mono);
     font-size: 13px;
-    min-block-size: 44px;
-    padding-block: 0;
+    line-height: 20px;
+    min-block-size: 40px;
+    padding-block: 11px;
     padding-inline: 18px;
   }
 
