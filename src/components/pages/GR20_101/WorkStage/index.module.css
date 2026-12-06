@@ -45,9 +45,9 @@
 
   .WorkStage__openButton {
     @mixin getContainerQueryReverseSm {
-      font-size: 13px;
+      font-size: 12px;
       gap: 8px;
-      padding-block: 9px;
+      padding-block: 10px;
       padding-inline: 16px;
     }
   }

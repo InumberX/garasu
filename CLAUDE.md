@@ -219,7 +219,7 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
   | 主要なボタン | より白く、影が大きい | — | `BaseButton` の `variant="primary"` |
   | 選択中のタグ | 影が消えて沈んでいる | — | `BaseTag` の `pressed` |
 
-- ボタンとタグの高さは、上下の padding と `line-height` で決める（yorozu・sugidama・after_works と同じ）。`min-block-size` は最低の高さ（40px）の下限としてだけ使う。
+- ボタンとタグの高さは、上下の padding と、継承した行の高さで決める（yorozu・sugidama・after_works と同じ）。`line-height` は部品ごとに書かない。`min-block-size` は最低の高さ（40px）の下限としてだけ使う。
 - **ヘッダーは画面の上に追従する**（`LayoutHeader` の `position: sticky`）。リンクは `Home` と `Works`、その右に言語の切り替え。
   - ページが下を通るので、ヘッダーの面だけ、ほかのガラスより濃くしている。
   - ページ内リンクの行き先がヘッダーに隠れないよう、`global.css` の `html` に `scroll-padding-block-start: 96px` を入れている。ヘッダーの最大の高さ（上の余白 24px + 本体 56px）に 16px を足した値なので、ヘッダーの高さを変えたら一緒に直す。
