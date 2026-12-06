@@ -35,7 +35,9 @@ const t = MESSAGES[lang]
       loading="eager"
     />
     <span class={styles.WorkStage__open}>
-      <BaseButton as="span" variant="primary" class={styles.WorkStage__openButton}>{t.open} <SvgIcon name="open" /></BaseButton>
+      <BaseButton as="span" variant="primary" class={styles.WorkStage__openButton}>
+        {t.open} <SvgIcon name="open" />
+      </BaseButton>
     </span>
   </a>
   <div class={styles.WorkStage__actions}>

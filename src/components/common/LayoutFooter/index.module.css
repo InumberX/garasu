@@ -14,6 +14,7 @@
     @mixin getFontSize 14;
 
     color: var(--ink-soft);
+    line-height: var(--line-height-text);
     max-inline-size: 520px;
   }
 

@@ -42,7 +42,7 @@
     @mixin getClampPx gap, 4, 24;
   }
 
-  /* The language switch, set apart from the pages by a hairline. */
+  /* The language switch, set apart from the pages by a thin rule. */
   .LayoutHeader__langs {
     border-inline-start: 2px solid var(--line);
     gap: 0;

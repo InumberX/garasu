@@ -52,14 +52,18 @@
     color: var(--ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    font-weight: var(--font-weight-regular);
-    line-height: 1.6;
+    line-height: 1;
     scroll-behavior: smooth;
 
     /* The header stays on screen (LayoutHeader): keep what a link scrolls to clear of it.
        The header's largest height (24px above it + 56px) and 16px of air. */
     scroll-padding-block-start: 96px;
     -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-weight: var(--font-weight-regular);
+    line-height: 1.6;
   }
 
   /* ress leaves links as the browser draws them. */

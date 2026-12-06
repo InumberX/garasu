@@ -219,7 +219,7 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
   | 主要なボタン | より白く、影が大きい | — | `BaseButton` の `variant="primary"` |
   | 選択中のタグ | 影が消えて沈んでいる | — | `BaseTag` の `pressed` |
 
-- 行の高さは `global.css` の `html` の `1.6` を継承する（sugidama・after_works と同じ）。部品で `line-height` を書くのは、見出し（`PageTitle`・`SectionTitle` の `1.2`）と、何行も続く本文の部品（`SectionLead`、記事の要約（`WorkHead`）・概要（`WorkSection`）・技法の説明（`WorkTechniques`）。`var(--line-height-text)`、1.8）だけ。本文の行間を変えるときは `--line-height-text` を直す。
+- 行の高さは `global.css` の `body` の `1.6` を継承する（`html` は `1`。sugidama・after_works と同じ）。部品で `line-height` を書くのは、見出し（`PageTitle`・`SectionTitle` の `1.2`）と、何行も続く本文の部品（`SectionLead`、フッターの説明文（`LayoutFooter`）、記事の要約（`WorkHead`）・概要（`WorkSection`）・技法の説明（`WorkTechniques`）。`var(--line-height-text)`、1.8）だけ。本文の行間を変えるときは `--line-height-text` を直す。
 - 文字の大きさは `font-size` を直接書かず、`@mixin getFontSize 14;` か `getClampRem` で書く。文字の太さは `var(--font-weight-regular)` などの変数で書く（after_works と同じ）。
 - ボタンとタグの高さは、上下の padding と、継承した行の高さで決める（yorozu・sugidama・after_works と同じ）。`min-block-size` は最低の高さ（40px）の下限としてだけ使う。
 - **ヘッダーは画面の上に追従する**（`LayoutHeader` の `position: sticky`）。リンクは `Home` と `Works`、その右に言語の切り替え。
@@ -303,7 +303,7 @@ reset, lib, base, component-ui-primitive, component-ui-low, component-ui-middle,
 
   上の 3 つは after_works と同じ定義。
 
-- **CSS に書く px の数値は偶数にする**（`13px` ではなく `12px`、`1px` の線は `2px`）。`getClampPx` / `getClampRem` / `getFontSize` に渡す数値も同じ。角を丸ごと丸めるときは `999px` ではなく `calc(infinity * 1px)` と書く。
+- **CSS に書く px の数値は偶数にする**（`13px` ではなく `12px`、`1px` の線は `2px`）。`getClampPx` / `getClampRem` / `getFontSize` に渡す数値も同じ。角を丸ごと丸めるときは `999px` ではなく `calc(infinity * 1px)` と書く。`tests/styles/px-values.test.ts` が検査する。
 - **幅で変わる大きさは `clamp()` を手で書かず、`getClampPx` / `getClampRem` を使う。** 値が 2 つある指定は分けて書く（`padding-block-start` と `padding-block-end`）。
 - **ページの中のレイアウトを幅で切り替えるときは、メディアクエリではなくコンテナクエリを使う**（yorozu と同じ）。`ui/layouts/LayoutMain` の `<main>` が `container-type: inline-size` を持つ。メディアクエリを使うのは、上の名前付きの条件（幅ではない特性と、トップのメインビジュアルの縦横比）だけ。
 - **stylelint**（`.stylelintrc.json`）が `src` の `.css` を見る。設定は sugidama のものが元で、`stylelint-config-standard` に、プロパティのアルファベット順（`stylelint-order`）を足している。garasu で足したのは、`@mixin`・`@define-mixin`・`@custom-media` を知らない at-rule として扱わないこと、CSS Modules の `:global()` を許すこと、クラス名の形（`*.module.css` は BEM ベース）、物理プロパティ・物理の値・`vw` / `vh` 系の単位の禁止。mixin を定義する `mixins.css` だけ、ネストの検査を 2 つ切ってある。`-webkit-backdrop-filter` を書くので `property-no-vendor-prefix` は切ってある。
