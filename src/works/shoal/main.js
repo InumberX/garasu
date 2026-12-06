@@ -27,7 +27,9 @@ const WAVE_COUNT = 14
 const CELLS_PER_UNIT = 300
 const MAX_CELLS = 640
 const STEPS_PER_SECOND = 150
-const MAX_STEPS_PER_FRAME = 4
+const MAX_STEPS_PER_FRAME = 5
+// How high a ripple stands: the simulation's heights are multiplied by this (screen heights).
+const RIPPLE_HEIGHT = 1 / 300
 // The caustics grid: one vertex every this many CSS pixels, and the most along the longer side.
 const PIXELS_PER_VERTEX = 2.2
 const MAX_VERTICES = 720
@@ -41,6 +43,9 @@ const LIGHT = new Vector3(0.16, -0.1, -1).normalize()
 const IORS = [1.322, 1.336, 1.354]
 // Unless the visitor prefers reduced motion, a drop falls somewhere every so often.
 const DROP_EVERY = [3.5, 8]
+// With reduced motion the wind's waves stand still, and the piece draws only while the
+// visitor's ripples are still moving: this many seconds after the last push or drop.
+const RIPPLE_SETTLE = 10
 
 /**
  * Starts the piece on a canvas. The canvas is sized to its parent element.
@@ -249,6 +254,8 @@ export const mount = (canvas, options = {}) => {
   let height = 1
   let cssW = 1
   let cssH = 1
+  // the canvas may have been cleared (a new size, a return to view) and needs drawing again
+  let dirty = true
   const resize = () => {
     cssW = Math.max(host.clientWidth, 1)
     cssH = Math.max(host.clientHeight, 1)
@@ -259,6 +266,7 @@ export const mount = (canvas, options = {}) => {
     displayMat.uniforms.uRes.value.set(width, height)
     // the caustics need fewer pixels than the screen: they are soft at a pixel's scale
     caustic.setSize(Math.max(Math.round(width * 0.7), 2), Math.max(Math.round(height * 0.7), 2))
+    dirty = true
 
     const aspect = cssW / cssH
     view.set(-aspect / 2, -0.5, aspect, 1)
@@ -274,10 +282,11 @@ export const mount = (canvas, options = {}) => {
       texel.set(1 / simW, 1 / simH)
       state.forEach((rt) => rt.setSize(simW, simH))
       ripple.setSize(simW, simH)
+      // the slope pass takes the difference across two cells, and turns it into a slope on
+      // the screen, so a ripple keeps its steepness whatever size the cells are
+      slopeMat.uniforms.uScale.value = RIPPLE_HEIGHT / ((2 * domain.w) / simH)
       clearRipples()
     }
-    // heights are in units of a cell; the slope pass turns them into world slopes
-    slopeMat.uniforms.uScale.value = 0.5
     simMat.uniforms.uRadius.value = Math.max(simH * 0.022, 3)
 
     const pxPerUnit = cssH * scale
@@ -310,6 +319,8 @@ export const mount = (canvas, options = {}) => {
     )
   }
   const onPointerMove = (event) => {
+    // only the first finger: a second one would draw a stroke across to it
+    if (!event.isPrimary) return
     const cell = toCell(event)
     if (fresh) previous.copy(cell)
     else moved += cell.distanceTo(pointer)
@@ -352,6 +363,7 @@ export const mount = (canvas, options = {}) => {
   let slowSince = 0
   let owed = 0
   let nextDrop = 2
+  let stirredAt = -Infinity
   const channels = [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)]
 
   const frame = (now) => {
@@ -359,7 +371,7 @@ export const mount = (canvas, options = {}) => {
     const dt = Math.min((now - last) / 1000 || 0.016, 0.1)
     last = now
     elapsed += dt
-    clock += dt * (reduced ? 0.3 : 1)
+    if (!reduced) clock += dt
 
     // when the frame budget is missed, lower the resolution
     frameAvg += (dt * 1000 - frameAvg) * 0.05
@@ -376,16 +388,28 @@ export const mount = (canvas, options = {}) => {
     if (!reduced && elapsed > nextDrop) {
       nextDrop = elapsed + DROP_EVERY[0] + Math.random() * (DROP_EVERY[1] - DROP_EVERY[0])
       if (!pendingDrop) {
-        const m = MARGIN / domain.w
+        // inside the screen: the margin is a different share of the surface across and down
+        const mx = MARGIN / domain.z
+        const my = MARGIN / domain.w
         pendingDrop = {
-          x: (m + Math.random() * (1 - 2 * m)) * cells.x,
-          y: (m + Math.random() * (1 - 2 * m)) * cells.y,
+          x: (mx + Math.random() * (1 - 2 * mx)) * cells.x,
+          y: (my + Math.random() * (1 - 2 * my)) * cells.y,
           small: true,
         }
       }
     }
 
-    owed += dt * STEPS_PER_SECOND * (reduced ? 0.4 : 1)
+    // With reduced motion the wind's waves stand still, so once the fade-in is over and the
+    // visitor's ripples have died down the picture no longer changes: leave the last frame on
+    // the canvas and compute nothing until the water is touched or resized.
+    const stirred = pendingDrop || (!fresh && moved > 0)
+    if (stirred) stirredAt = elapsed
+    if (reduced && !dirty && elapsed > 1.3 && elapsed - stirredAt > RIPPLE_SETTLE) {
+      owed = 0
+      return
+    }
+
+    owed += dt * STEPS_PER_SECOND
     const steps = Math.min(Math.floor(owed), MAX_STEPS_PER_FRAME)
     owed = Math.min(owed - steps, 1)
     // the stroke since the last frame, a part of it in each step; a faster stroke pushes more
@@ -432,12 +456,15 @@ export const mount = (canvas, options = {}) => {
 
     displayMat.uniforms.uFade.value = Math.min(elapsed / 1.2, 1)
     pass(displayMat, null)
+    dirty = false
   }
 
   const update = () => {
     const should = visible && !document.hidden
     if (should && !running) {
       running = true
+      // a browser may drop a canvas's picture while it is out of sight
+      dirty = true
       last = performance.now()
       raf = requestAnimationFrame(frame)
     } else if (!should && running) {

@@ -200,7 +200,9 @@ vec3 sand(vec2 q,out vec2 slope){
   float phase=dot(q,dir)*46.0+warp;
   float crest=sin(phase+0.6*sin(phase));
   slope=dir*cos(phase)*0.05*(0.5+fbm(q*1.3+7.0));
-  float grain=vnoise(q*900.0)*0.6+vnoise(q*380.0)*0.4;
+  // a grain at the scale of the screen's pixels: any finer and it would shimmer as the view
+  // through the waves moves over it
+  float grain=vnoise(q*uRes.y*0.5)*0.6+vnoise(q*uRes.y*0.2)*0.4;
   float patch_=fbm(q*3.0+uBedSeed);
   vec3 col=mix(vec3(0.90,0.88,0.83),vec3(0.97,0.96,0.92),patch_);
   col*=0.93+0.09*grain+0.02*crest;
