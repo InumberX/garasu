@@ -256,6 +256,10 @@ export const mount = (canvas, options = {}) => {
   let cssH = 1
   // the canvas may have been cleared (a new size, a return to view) and needs drawing again
   let dirty = true
+  // A ripple moves about the same number of cells each step. Where MAX_CELLS leaves fewer
+  // cells to a unit of screen (a very wide screen), the simulation takes fewer steps a second,
+  // so the ripples cross the screen at the same speed.
+  let stepRate = 1
   const resize = () => {
     cssW = Math.max(host.clientWidth, 1)
     cssH = Math.max(host.clientHeight, 1)
@@ -285,6 +289,7 @@ export const mount = (canvas, options = {}) => {
       // the slope pass takes the difference across two cells, and turns it into a slope on
       // the screen, so a ripple keeps its steepness whatever size the cells are
       slopeMat.uniforms.uScale.value = RIPPLE_HEIGHT / ((2 * domain.w) / simH)
+      stepRate = simH / domain.w / CELLS_PER_UNIT
       clearRipples()
     }
     simMat.uniforms.uRadius.value = Math.max(simH * 0.022, 3)
@@ -318,8 +323,9 @@ export const mount = (canvas, options = {}) => {
       ((wy - domain.y) / domain.w) * cells.y
     )
   }
+  // Only the first finger counts: a second one would draw a stroke across to it, and lifting
+  // the second would end the first one's stroke.
   const onPointerMove = (event) => {
-    // only the first finger: a second one would draw a stroke across to it
     if (!event.isPrimary) return
     const cell = toCell(event)
     if (fresh) previous.copy(cell)
@@ -328,7 +334,6 @@ export const mount = (canvas, options = {}) => {
     pointer.copy(cell)
   }
   const onPointerDown = (event) => {
-    // only the first finger
     if (!event.isPrimary) return
     fresh = true
     onPointerMove(event)
@@ -340,7 +345,8 @@ export const mount = (canvas, options = {}) => {
     pressed = false
     if (event.pointerType !== 'mouse') fresh = true
   }
-  const onPointerLeave = () => {
+  const onPointerLeave = (event) => {
+    if (!event.isPrimary) return
     pressed = false
     fresh = true
   }
@@ -409,7 +415,7 @@ export const mount = (canvas, options = {}) => {
       return
     }
 
-    owed += dt * STEPS_PER_SECOND
+    owed += dt * STEPS_PER_SECOND * stepRate
     const steps = Math.min(Math.floor(owed), MAX_STEPS_PER_FRAME)
     owed = Math.min(owed - steps, 1)
     // the stroke since the last frame, a part of it in each step; a faster stroke pushes more
