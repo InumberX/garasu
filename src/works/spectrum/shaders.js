@@ -42,8 +42,8 @@ void main(){
 }
 `
 
-// The running mean of the passes: the new pass is given the weight uAlpha (1 / the number of
-// passes so far), so after n passes the image is their average.
+// The running mean of the passes, weighted by their rays: the new pass is given the weight
+// uAlpha (its rays / all the rays so far), so the image is the average over every ray.
 export const BLEND_FRAG = /* glsl */ `
 uniform sampler2D tPrev;
 uniform sampler2D tPass;

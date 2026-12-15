@@ -40,8 +40,8 @@ import * as S from './shaders.js'
 const RAYS = 1024
 const MIN_RAYS = 384
 const MAX_BOUNCES = 14
-// Frames are added up until this many; after that the picture is still and nothing is drawn
-// until something moves.
+// Frames of RAYS rays are added up until this many rays in all (fewer rays a frame take more
+// frames); after that the picture is still and nothing is drawn until something moves.
 const MAX_PASSES = 72
 // The width a ray is drawn with (CSS pixels), and how bright the beam is before it is split.
 const LINE_PX = 1.6
@@ -311,10 +311,12 @@ export const mount = (canvas, options = {}) => {
   let raf = 0
   let running = false
   let last = 0
+  // set when the loop starts again after a rest, so the rest is not counted as a frame
+  let waking = false
   // asks for a frame, unless one is already coming; the loop stops itself when idle
   const wake = () => {
     if (!running || raf) return
-    last = performance.now()
+    waking = true
     raf = requestAnimationFrame(frame)
   }
   const redraw = () => {
@@ -709,7 +711,9 @@ export const mount = (canvas, options = {}) => {
 
   function frame(now) {
     raf = 0
-    const dt = Math.min((now - last) / 1000 || 0.016, 0.1)
+    if (!running) return
+    const dt = waking ? 0.016 : Math.min(Math.max((now - last) / 1000, 0), 0.1)
+    waking = false
     last = now
     elapsed += dt
     const fading = elapsed < 1.3
@@ -739,7 +743,9 @@ export const mount = (canvas, options = {}) => {
     drawShapes()
     needsDisplay = false
     // straight to the next frame, so that the time between frames includes this one's work
-    if (running && (fading || traced < RAYS_TO_REST)) raf = requestAnimationFrame(frame)
+    // a frame asked for during this one (a quality step resizes) continues the loop
+    waking = false
+    if (running && !raf && (fading || traced < RAYS_TO_REST)) raf = requestAnimationFrame(frame)
   }
 
   const update = () => {
