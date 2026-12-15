@@ -51,8 +51,6 @@ const HANDLE_PX = 7
 const HANDLE_GAP_PX = 20
 // How far outside a piece or a handle a press still takes hold of it (CSS pixels).
 const PAD_PX = 14
-// The height of the strip at the bottom that the play page's buttons cover (CSS pixels).
-const BUTTONS_PX = 88
 
 const GLASS_FILL = [0.62, 0.76, 0.92, 0.05]
 const GLASS_LINE = [0.8, 0.88, 1, 0.34]
@@ -103,6 +101,8 @@ const defaultLayout = (aspect) => {
 export const mount = (canvas, options = {}) => {
   const host = canvas.parentElement
   const fixedQuality = options.fixedQuality ?? false
+  // CSS pixels at the bottom that the page covers with its own controls
+  const bottomInset = options.bottomInset ?? 0
 
   let renderer
   try {
@@ -235,32 +235,47 @@ export const mount = (canvas, options = {}) => {
     uSeed: { value: Math.random() * 50 },
   })
 
-  // ── the pieces. Positions are kept as shares of the half width and half height of the
-  // screen, so a resize keeps each piece at the same place on it.
-  const lamp = { fx: 0, fy: 0, angle: 0, x: 0, y: 0, length: 1, height: 1, beam: 1 }
+  // ── the pieces, in screen heights from the middle of the screen
+  const lamp = { angle: 0, x: 0, y: 0, length: 1, height: 1, beam: 1 }
   const pieces = [
     { kind: 'prism', handle: -Math.PI / 2 },
     { kind: 'lens', handle: Math.PI / 2 },
     { kind: 'corner', handle: (-3 * Math.PI) / 4 },
-  ].map((piece) => ({ ...piece, fx: 0, fy: 0, angle: 0, x: 0, y: 0, radius: 1, edges: null }))
-  // until the visitor moves something, a resize lays everything out afresh
+  ].map((piece) => ({ ...piece, angle: 0, x: 0, y: 0, radius: 1, edges: null }))
+  // Until the visitor moves something, a resize lays everything out afresh. After that a
+  // resize keeps each piece where it is, unless the screen turns between portrait and
+  // landscape: the light would then run across the new screen, so it starts again.
   let arranged = false
+  let portrait = null
 
   const place = (item) => {
-    item.x = (item.fx * view.z) / 2
-    item.y = item.fy * 0.5
     if (item.shape) item.edges = placeEdges(item.shape, item.x, item.y, item.angle)
   }
+  // the share of the screen's height, at the bottom, that the page covers
+  const inset = () => Math.min(bottomInset / cssH, 0.5)
   const moveTo = (item, x, y) => {
     const margin = 0.02
-    // the play page's back and fullscreen buttons cover the bottom of the screen
-    const bottom = Math.max(margin, BUTTONS_PX / cssH)
-    item.fx = (Math.min(Math.max(x, view.x + margin), view.x + view.z - margin) * 2) / view.z
-    item.fy = Math.min(Math.max(y, -0.5 + bottom), 0.5 - margin) * 2
+    const bottom = Math.max(margin, inset())
+    item.x = Math.min(Math.max(x, view.x + margin), view.x + view.z - margin)
+    item.y = Math.min(Math.max(y, -0.5 + bottom), 0.5 - margin)
     place(item)
   }
   const arrange = () => {
-    const layout = defaultLayout(view.z)
+    const nowPortrait = view.z < 1
+    if (portrait !== null && portrait !== nowPortrait) arranged = false
+    portrait = nowPortrait
+    // laid out in the part of the screen the page leaves uncovered, then fitted to the screen
+    const open = 1 - inset()
+    const fit = (p) => ({ x: p.x * open, y: p.y * open + (1 - open) / 2, angle: p.angle })
+    const base = defaultLayout(view.z / open)
+    const layout = {
+      size: base.size * open,
+      curve: base.curve * open,
+      light: fit(base.light),
+      prism: fit(base.prism),
+      lens: fit(base.lens),
+      corner: fit(base.corner),
+    }
     const size = layout.size
     const shapesOf = {
       prism: prismShape(size),
@@ -272,16 +287,16 @@ export const mount = (canvas, options = {}) => {
       piece.radius = piece.shape.radius
       if (!arranged) {
         piece.angle = layout[piece.kind].angle
-        moveTo(piece, layout[piece.kind].x, layout[piece.kind].y)
-      } else place(piece)
+      }
+      const at = arranged ? piece : layout[piece.kind]
+      moveTo(piece, at.x, at.y)
     })
     lamp.length = size * 0.42
     lamp.height = size * 0.2
     lamp.beam = size * 0.06
-    if (!arranged) {
-      lamp.angle = layout.light.angle
-      moveTo(lamp, layout.light.x, layout.light.y)
-    } else place(lamp)
+    if (!arranged) lamp.angle = layout.light.angle
+    const at = arranged ? lamp : layout.light
+    moveTo(lamp, at.x, at.y)
   }
 
   // ── progress
@@ -407,8 +422,13 @@ export const mount = (canvas, options = {}) => {
   const pxToWorld = (px) => px / cssH
   const handleOf = (piece) => {
     const d = piece.radius + pxToWorld(HANDLE_GAP_PX)
-    const a = piece.angle + piece.handle
-    return { x: piece.x + Math.cos(a) * d, y: piece.y + Math.sin(a) * d }
+    const at = (a) => ({ x: piece.x + Math.cos(a) * d, y: piece.y + Math.sin(a) * d })
+    const h = at(piece.angle + piece.handle)
+    const r = pxToWorld(HANDLE_PX)
+    const inside =
+      h.x > view.x + r && h.x < view.x + view.z - r && h.y > -0.5 + inset() + r && h.y < 0.5 - r
+    // a handle that would leave the screen moves to the other side of the piece
+    return inside ? h : at(piece.angle + piece.handle + Math.PI)
   }
   const lampCorners = () => {
     const c = Math.cos(lamp.angle)
@@ -630,10 +650,13 @@ export const mount = (canvas, options = {}) => {
     needsDisplay = true
   }
   const onWheel = (event) => {
+    // a pinch on a trackpad is a wheel with ctrl held: leave it to the browser's zoom
+    if (event.ctrlKey) return
     const target = targetAt(toWorld(event))
     if (target.kind === 'aim') return
     event.preventDefault()
-    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : 1) * 0.0015
+    const unit = [1, 16, 400][event.deltaMode] ?? 1
+    const delta = event.deltaY * unit * 0.0015
     if (target.kind === 'lamp') lamp.angle -= delta
     else {
       target.piece.angle -= delta

@@ -1,7 +1,8 @@
 // Each work is its own chunk; only the one this page names is loaded.
-const modules = import.meta.glob<{ mount: (canvas: HTMLCanvasElement) => unknown }>(
-  '../../../../works/*/main.js'
-)
+type MountOptions = { bottomInset?: number }
+const modules = import.meta.glob<{
+  mount: (canvas: HTMLCanvasElement, options?: MountOptions) => unknown
+}>('../../../../works/*/main.js')
 
 const stage = document.querySelector<HTMLElement>('[data-stage]')
 const canvas = document.querySelector<HTMLCanvasElement>('[data-work-canvas]')
@@ -15,7 +16,8 @@ const fail = () => {
 if (canvas && load) {
   load()
     .then(({ mount }) => {
-      if (!mount(canvas)) fail()
+      // the back and fullscreen buttons cover this much of the bottom of the stage
+      if (!mount(canvas, { bottomInset: 88 })) fail()
     })
     .catch(fail)
 } else fail()
