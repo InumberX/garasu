@@ -261,7 +261,8 @@ export const mount = (canvas, options = {}) => {
     place(item)
   }
   const arrange = () => {
-    const nowPortrait = view.z < 1
+    // judged on the uncovered part, the same shape defaultLayout is given below
+    const nowPortrait = view.z / (1 - inset()) < 1
     if (portrait !== null && portrait !== nowPortrait) arranged = false
     portrait = nowPortrait
     // laid out in the part of the screen the page leaves uncovered, then fitted to the screen
@@ -424,11 +425,15 @@ export const mount = (canvas, options = {}) => {
     const d = piece.radius + pxToWorld(HANDLE_GAP_PX)
     const at = (a) => ({ x: piece.x + Math.cos(a) * d, y: piece.y + Math.sin(a) * d })
     const h = at(piece.angle + piece.handle)
+    // while it is being turned, the handle stays on the side it was taken by
+    if (drag?.kind === 'turn' && drag.piece === piece) {
+      return drag.flipped ? at(piece.angle + piece.handle + Math.PI) : h
+    }
     const r = pxToWorld(HANDLE_PX)
     const inside =
       h.x > view.x + r && h.x < view.x + view.z - r && h.y > -0.5 + inset() + r && h.y < 0.5 - r
     // a handle that would leave the screen moves to the other side of the piece
-    return inside ? h : at(piece.angle + piece.handle + Math.PI)
+    return inside ? h : { ...at(piece.angle + piece.handle + Math.PI), flipped: true }
   }
   const lampCorners = () => {
     const c = Math.cos(lamp.angle)
@@ -562,7 +567,7 @@ export const mount = (canvas, options = {}) => {
     for (const piece of pieces) {
       const h = handleOf(piece)
       if (Math.hypot(p.x - h.x, p.y - h.y) < pxToWorld(HANDLE_PX) + pad) {
-        return { kind: 'turn', piece }
+        return { kind: 'turn', piece, flipped: !!h.flipped }
       }
     }
     // the exact outlines first, so where a pad overlaps another piece, the piece itself wins
@@ -613,6 +618,7 @@ export const mount = (canvas, options = {}) => {
     // a press anywhere on the handle turns the piece from where it is, without a jump
     if (target.kind === 'turn') {
       drag.turn = target.piece.angle - Math.atan2(p.y - target.piece.y, p.x - target.piece.x)
+      drag.flipped = !!target.flipped
     }
     canvas.style.cursor = cursorOf(target)
     if (target.kind === 'aim') {

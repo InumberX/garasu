@@ -16,7 +16,8 @@ const fail = () => {
 if (canvas && load) {
   load()
     .then(({ mount }) => {
-      // the back and fullscreen buttons cover this much of the bottom of the stage
+      // The back and fullscreen buttons cover this much of the bottom of the stage: at most
+      // 72px (a 48px button above a 16-24px inset, in index.module.css), plus room to spare.
       if (!mount(canvas, { bottomInset: 88 })) fail()
     })
     .catch(fail)
