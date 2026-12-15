@@ -13,7 +13,7 @@ techniques:
     description: The colour of each line is found from its wavelength through the response of the human eye (the CIE 1931 colour matching functions). They are balanced so that all the wavelengths together make white, and where the colours overlap again, the light turns white again.
   - id: fresnel
     name: Reflection and total internal reflection
-    description: The share of light a face reflects is found from the angle it strikes at by the Fresnel equations, and a ray is reflected with that probability. Light meeting a face from inside the glass at a shallow angle cannot leave, and is reflected entirely. The right-angle prism turns the light with this total internal reflection.
+    description: The Fresnel equations give the share of light a face reflects, from the angle at which the light strikes it; a ray is reflected with that probability. Light meeting a face from inside the glass at a shallow angle cannot leave, and is reflected entirely. The right-angle prism turns the light with this total internal reflection.
   - id: accumulation
     name: Accumulation
     description: Each frame's rays are chosen with slightly different wavelengths and places in the beam, and added to the picture so far as a running mean. When nothing moves, the thousand rays become seventy thousand in about a second, and the grain gives way to smooth bands. Drawing then stops, and nothing is computed until something moves again.
@@ -30,4 +30,4 @@ A lamp, a prism, a lens and a right-angle prism lie on a dark desk. The beam of 
 
 Every piece of glass can be moved and turned. Turn the prism and the fan opens and closes; at one angle the light is bent the least. The right-angle prism turns the light by reflecting it entirely inside the glass.
 
-The rainbow is not drawn. Following the rays one by one, each wavelength bent in a slightly different direction, and adding them up, the bands appear on their own.
+The rainbow is not drawn. Follow the rays one by one, bend each wavelength in a slightly different direction, add them up, and the bands appear on their own.

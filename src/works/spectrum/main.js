@@ -66,8 +66,10 @@ const LAMP_SLIT = [1, 0.97, 0.9, 0.95]
  */
 const defaultLayout = (aspect) => {
   const portrait = aspect < 1
-  const long = portrait ? 1 : aspect
   const short = portrait ? aspect : 1
+  // past 2:1 the distances stop growing, or the fan would outgrow the lens; the group stays
+  // in the middle of the screen
+  const long = Math.min(portrait ? 1 / aspect : aspect, 2) * short
   const size = 0.24 * Math.min(short, long * 0.55)
   // half the angle the prism turns green light through, at least deviation
   const half = (2 * Math.asin(indexOf(550) * 0.5) - Math.PI / 3) / 2
@@ -385,6 +387,8 @@ export const mount = (canvas, options = {}) => {
       const offset = (Math.random() - 0.5) * lamp.beam
       traceRay(pieces, sx - dy * offset, sy + dx * offset, dx, dy, lambda, segment, {
         maxBounces: MAX_BOUNCES,
+        // long enough to leave the screen from any point on it
+        far: Math.hypot(view.z, 1) + 0.1,
       })
     }
     linePositionAttr.clearUpdateRanges()
