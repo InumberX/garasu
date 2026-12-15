@@ -2,6 +2,7 @@
 // (src/content.config.ts), so `particle` and `particles` cannot both exist.
 export const TAGS = {
   glass: { label: 'glass' },
+  optics: { label: 'optics' },
   particles: { label: 'particles' },
   raymarching: { label: 'raymarching' },
   simulation: { label: 'simulation' },
