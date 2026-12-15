@@ -40,9 +40,10 @@ import * as S from './shaders.js'
 const RAYS = 1024
 const MIN_RAYS = 384
 const MAX_BOUNCES = 14
-// Frames of RAYS rays are added up until this many rays in all (fewer rays a frame take more
-// frames); after that the picture is still and nothing is drawn until something moves.
-const MAX_PASSES = 72
+// Frames are added up until this many rays in all (72 frames of RAYS; more frames once a slow
+// device traces fewer); after that the picture is still and nothing is drawn until something
+// moves.
+const RAYS_TO_REST = 72 * RAYS
 // The width a ray is drawn with (CSS pixels), and how bright the beam is before it is split.
 const LINE_PX = 1.6
 const BEAM_BRIGHTNESS = 1.4
@@ -55,6 +56,9 @@ const PAD_PX = 14
 const GLASS_FILL = [0.62, 0.76, 0.92, 0.05]
 const GLASS_LINE = [0.8, 0.88, 1, 0.34]
 const GLASS_LINE_HOT = [0.86, 0.93, 1, 0.62]
+// a piece's turning handle, while the piece is hovered or not
+const HANDLE_LINE = [0.8, 0.88, 1, 0.2]
+const HANDLE_LINE_HOT = [0.8, 0.88, 1, 0.36]
 const LAMP_BODY = [0.11, 0.12, 0.13, 1]
 const LAMP_SLIT = [1, 0.97, 0.9, 0.95]
 
@@ -303,8 +307,6 @@ export const mount = (canvas, options = {}) => {
   }
 
   // ── progress
-  // the picture is still once this many rays have been added up, at whatever rays per frame
-  const RAYS_TO_REST = MAX_PASSES * RAYS
   let traced = 0
   let needsDisplay = true
   let raysPerPass = RAYS
@@ -357,7 +359,7 @@ export const mount = (canvas, options = {}) => {
 
   // ── tracing one frame's rays
   const tracePass = () => {
-    const halfWidth = (LINE_PX * Math.min(devicePixelRatio || 1, 2) * scale) / 2 / height
+    const halfWidth = pxToWorld(LINE_PX) / 2
     const n = raysPerPass
     const intensity = (BEAM_BRIGHTNESS * lamp.beam) / (n * 2 * halfWidth)
     const dx = Math.cos(lamp.angle)
@@ -533,7 +535,7 @@ export const mount = (canvas, options = {}) => {
       outline(
         circle(h.x, h.y, pxToWorld(HANDLE_PX)),
         line,
-        handleHot || turning ? GLASS_LINE_HOT : [0.8, 0.88, 1, hot ? 0.36 : 0.2]
+        handleHot || turning ? GLASS_LINE_HOT : hot ? HANDLE_LINE_HOT : HANDLE_LINE
       )
     })
 
@@ -711,8 +713,7 @@ export const mount = (canvas, options = {}) => {
 
   function frame(now) {
     raf = 0
-    if (!running) return
-    const dt = waking ? 0.016 : Math.min(Math.max((now - last) / 1000, 0), 0.1)
+    const dt = waking ? 0.016 : Math.min((now - last) / 1000, 0.1)
     waking = false
     last = now
     elapsed += dt
@@ -742,8 +743,8 @@ export const mount = (canvas, options = {}) => {
     pass(displayMat, null)
     drawShapes()
     needsDisplay = false
-    // straight to the next frame, so that the time between frames includes this one's work
-    // a frame asked for during this one (a quality step resizes) continues the loop
+    // On straight to the next frame, so that the time between frames includes this one's work.
+    // A frame already asked for during this one (a quality step resizes) is that next frame.
     waking = false
     if (running && !raf && (fading || traced < RAYS_TO_REST)) raf = requestAnimationFrame(frame)
   }
