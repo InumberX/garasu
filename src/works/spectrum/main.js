@@ -303,12 +303,27 @@ export const mount = (canvas, options = {}) => {
   }
 
   // ── progress
-  let passes = 0
+  // the picture is still once this many rays have been added up, at whatever rays per frame
+  const RAYS_TO_REST = MAX_PASSES * RAYS
+  let traced = 0
   let needsDisplay = true
   let raysPerPass = RAYS
-  const changed = () => {
-    passes = 0
+  let raf = 0
+  let running = false
+  let last = 0
+  // asks for a frame, unless one is already coming; the loop stops itself when idle
+  const wake = () => {
+    if (!running || raf) return
+    last = performance.now()
+    raf = requestAnimationFrame(frame)
+  }
+  const redraw = () => {
     needsDisplay = true
+    wake()
+  }
+  const changed = () => {
+    traced = 0
+    redraw()
   }
 
   let scale = 1
@@ -403,9 +418,10 @@ export const mount = (canvas, options = {}) => {
     renderer.clear()
     pass(lineMat, passTarget, lines)
 
-    passes++
+    // a mean over rays, so a frame of fewer rays counts for less
+    traced += n
     blendMat.uniforms.tPrev.value = accum[0].texture
-    blendMat.uniforms.uAlpha.value = 1 / passes
+    blendMat.uniforms.uAlpha.value = n / traced
     pass(blendMat, accum[1])
     accum = [accum[1], accum[0]]
 
@@ -630,7 +646,7 @@ export const mount = (canvas, options = {}) => {
       arranged = true
     }
     hover = null
-    needsDisplay = true
+    redraw()
   }
   const onPointerMove = (event) => {
     const p = toWorld(event)
@@ -644,7 +660,7 @@ export const mount = (canvas, options = {}) => {
     const next = target.kind === 'aim' ? null : target
     if (!sameTarget(next, hover)) {
       hover = next
-      needsDisplay = true
+      redraw()
     }
   }
   const release = (event) => {
@@ -652,12 +668,12 @@ export const mount = (canvas, options = {}) => {
     pointerId = null
     drag = null
     canvas.style.cursor = ''
-    needsDisplay = true
+    redraw()
   }
   const onPointerLeave = () => {
     if (drag || !hover) return
     hover = null
-    needsDisplay = true
+    redraw()
   }
   const onWheel = (event) => {
     // a pinch on a trackpad is a wheel with ctrl held: leave it to the browser's zoom
@@ -682,23 +698,22 @@ export const mount = (canvas, options = {}) => {
   canvas.addEventListener('lostpointercapture', release)
   canvas.addEventListener('pointerleave', onPointerLeave, { passive: true })
   canvas.addEventListener('wheel', onWheel, { passive: false })
+  // the textures come back empty
+  canvas.addEventListener('webglcontextrestored', changed)
 
   // ── loop
   let elapsed = 0
-  let last = 0
-  let raf = 0
-  let running = false
   let visible = true
   let frameAvg = 16
   let slowSince = 0
 
-  const frame = (now) => {
-    raf = requestAnimationFrame(frame)
+  function frame(now) {
+    raf = 0
     const dt = Math.min((now - last) / 1000 || 0.016, 0.1)
     last = now
     elapsed += dt
     const fading = elapsed < 1.3
-    const tracing = passes < MAX_PASSES
+    const tracing = traced < RAYS_TO_REST
     if (!tracing && !needsDisplay && !fading) return
 
     // when the frame budget is missed while tracing, trace fewer rays, then lower the
@@ -723,6 +738,8 @@ export const mount = (canvas, options = {}) => {
     pass(displayMat, null)
     drawShapes()
     needsDisplay = false
+    // straight to the next frame, so that the time between frames includes this one's work
+    if (running && (fading || traced < RAYS_TO_REST)) raf = requestAnimationFrame(frame)
   }
 
   const update = () => {
@@ -730,12 +747,11 @@ export const mount = (canvas, options = {}) => {
     if (should && !running) {
       running = true
       // a browser may drop a canvas's picture while it is out of sight
-      needsDisplay = true
-      last = performance.now()
-      raf = requestAnimationFrame(frame)
+      redraw()
     } else if (!should && running) {
       running = false
       cancelAnimationFrame(raf)
+      raf = 0
     }
   }
   const intersection = new IntersectionObserver(([entry]) => {
@@ -760,6 +776,7 @@ export const mount = (canvas, options = {}) => {
       canvas.removeEventListener('lostpointercapture', release)
       canvas.removeEventListener('pointerleave', onPointerLeave)
       canvas.removeEventListener('wheel', onWheel)
+      canvas.removeEventListener('webglcontextrestored', changed)
       ;[passTarget, ...accum, ...glow].forEach((rt) => rt.dispose())
       ;[lineMat, shapeMat, blendMat, downMat, blurMat, displayMat].forEach((mat) => mat.dispose())
       lines.dispose()

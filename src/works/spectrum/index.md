@@ -33,7 +33,7 @@ specs:
   - label: tracing
     value: 2D rays on the CPU · up to 1,024 per frame
   - label: accumulation
-    value: running mean · up to 72 frames
+    value: running mean · 73,728 rays
   - label: dispersion
     value: Cauchy's equation · 400–700 nm
   - label: assets
