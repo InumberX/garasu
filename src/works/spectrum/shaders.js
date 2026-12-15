@@ -68,7 +68,7 @@ void main(){
 }
 `
 
-// A Gaussian blur along uDir (one texel, across or down).
+// A Gaussian blur along uDir (a step of one or more texels, across or down).
 export const BLUR_FRAG = /* glsl */ `
 uniform sampler2D tSrc;
 uniform vec2 uDir;
@@ -108,7 +108,6 @@ ${HASH}
 uniform sampler2D tAccum;
 uniform sampler2D tGlow;
 uniform vec4 uView;
-uniform vec2 uRes;
 uniform float uFade;
 uniform float uSeed;
 varying vec2 vUv;

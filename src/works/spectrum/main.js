@@ -51,6 +51,8 @@ const HANDLE_PX = 7
 const HANDLE_GAP_PX = 20
 // How far outside a piece or a handle a press still takes hold of it (CSS pixels).
 const PAD_PX = 14
+// The height of the strip at the bottom that the play page's buttons cover (CSS pixels).
+const BUTTONS_PX = 88
 
 const GLASS_FILL = [0.62, 0.76, 0.92, 0.05]
 const GLASS_LINE = [0.8, 0.88, 1, 0.34]
@@ -207,7 +209,9 @@ export const mount = (canvas, options = {}) => {
     depthBuffer: false,
   })
   const passTarget = new WebGLRenderTarget(1, 1, targetOptions(HalfFloatType))
-  const accumType = fullFloat ? FloatType : HalfFloatType
+  // a float target is sampled with linear filtering, which WebGL2 allows only with this
+  const accumType =
+    fullFloat && gl.getExtension('OES_texture_float_linear') ? FloatType : HalfFloatType
   let accum = [
     new WebGLRenderTarget(1, 1, targetOptions(accumType)),
     new WebGLRenderTarget(1, 1, targetOptions(accumType)),
@@ -227,7 +231,6 @@ export const mount = (canvas, options = {}) => {
     tAccum: { value: null },
     tGlow: { value: glow[0].texture },
     uView: { value: view },
-    uRes: { value: new Vector2(1, 1) },
     uFade: { value: 0 },
     uSeed: { value: Math.random() * 50 },
   })
@@ -250,8 +253,10 @@ export const mount = (canvas, options = {}) => {
   }
   const moveTo = (item, x, y) => {
     const margin = 0.02
+    // the play page's back and fullscreen buttons cover the bottom of the screen
+    const bottom = Math.max(margin, BUTTONS_PX / cssH)
     item.fx = (Math.min(Math.max(x, view.x + margin), view.x + view.z - margin) * 2) / view.z
-    item.fy = Math.min(Math.max(y, -0.5 + margin), 0.5 - margin) * 2
+    item.fy = Math.min(Math.max(y, -0.5 + bottom), 0.5 - margin) * 2
     place(item)
   }
   const arrange = () => {
@@ -306,7 +311,6 @@ export const mount = (canvas, options = {}) => {
     const gh = Math.max(Math.round(height / 4), 2)
     glow.forEach((rt) => rt.setSize(gw, gh))
     downMat.uniforms.uTexel.value.set(1 / width, 1 / height)
-    displayMat.uniforms.uRes.value.set(width, height)
     const aspect = cssW / cssH
     view.set(-aspect / 2, -0.5, aspect, 1)
     arrange()
@@ -503,7 +507,7 @@ export const mount = (canvas, options = {}) => {
         [fx - s * w + c * t * 0.2, fy + c * w + s * t * 0.2],
         [fx + s * w + c * t * 0.2, fy - c * w + s * t * 0.2],
         [fx + s * w - c * t, fy - c * w - s * t],
-      ].reverse(),
+      ],
       LAMP_SLIT
     )
 
@@ -564,7 +568,7 @@ export const mount = (canvas, options = {}) => {
     if (drag.kind === 'aim') aim(p)
     else if (drag.kind === 'turn') {
       const piece = drag.piece
-      piece.angle = Math.atan2(p.y - piece.y, p.x - piece.x) - piece.handle
+      piece.angle = Math.atan2(p.y - piece.y, p.x - piece.x) + drag.turn
       place(piece)
       changed()
     } else {
@@ -585,7 +589,11 @@ export const mount = (canvas, options = {}) => {
     const p = toWorld(event)
     const target = targetAt(p)
     const item = target.kind === 'lamp' ? lamp : target.piece
-    drag = { ...target, dx: item ? p.x - item.x : 0, dy: item ? p.y - item.y : 0 }
+    drag = { ...target, dx: item ? p.x - item.x : 0, dy: item ? p.y - item.y : 0, turn: 0 }
+    // a press anywhere on the handle turns the piece from where it is, without a jump
+    if (target.kind === 'turn') {
+      drag.turn = target.piece.angle - Math.atan2(p.y - target.piece.y, p.x - target.piece.x)
+    }
     canvas.style.cursor = cursorOf(target)
     if (target.kind === 'aim') {
       aim(p)

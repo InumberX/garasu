@@ -23,10 +23,16 @@ const placed = (shape: Shape, x = 0, y = 0, angle = 0) => ({
 })
 
 // The path of one ray, never reflected where it could pass.
-const path = (pieces: ReturnType<typeof placed>[], o: number[], d: number[], lambda = 550) => {
+const path = (
+  pieces: ReturnType<typeof placed>[],
+  o: number[],
+  d: number[],
+  lambda = 550,
+  random = () => 1
+) => {
   const segments: number[][] = []
   traceRay(pieces, o[0], o[1], d[0], d[1], lambda, (...s: number[]) => segments.push(s), {
-    random: () => 1,
+    random,
   })
   return segments
 }
@@ -81,6 +87,18 @@ describe('traceRay', () => {
     const violet = path([prism], o, d, 420).at(-1)!
     const red = path([prism], o, d, 680).at(-1)!
     expect(direction(violet)).toBeLessThan(direction(red))
+    // wide enough to see: here this glass parts them by about 6°, a real crown glass by 1.3°
+    expect(direction(red) - direction(violet)).toBeGreaterThan((3 * Math.PI) / 180)
+  })
+
+  it('reflects the share of the light that the Fresnel equations give', () => {
+    // at normal incidence, R = ((n - 1) / (n + 1))²
+    const n = indexOf(550)
+    const share = ((n - 1) / (n + 1)) ** 2
+    const prism = placed(prismShape(0.3))
+    const first = (random: number) => path([prism], [0, -1], [0, 1], 550, () => random)[1]
+    expect(direction(first(share - 0.005))).toBeCloseTo(-Math.PI / 2, 6)
+    expect(direction(first(share + 0.005))).toBeCloseTo(Math.PI / 2, 6)
   })
 
   it('reflects the light entirely inside a right-angle prism', () => {
