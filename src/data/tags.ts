@@ -7,6 +7,7 @@ export const TAGS = {
   physics: { label: 'physics' },
   raymarching: { label: 'raymarching' },
   simulation: { label: 'simulation' },
+  typography: { label: 'typography' },
   water: { label: 'water' },
 } as const
 

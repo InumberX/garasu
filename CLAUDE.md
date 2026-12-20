@@ -166,6 +166,7 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 - タグは `src/data/tags.ts` の語彙から選ぶ。語彙にない値はビルドが失敗する。新しいタグは先に語彙へ足す。
 - ソースを配れない作品は `source: false` にする。zip も「ソースを見る」も出ない。
 - 他人のコードを使ったら `THIRD_PARTY_NOTICES.md` に著作権表記を足す（zip に同梱される）。
+- フォントを使う作品は、使う文字だけに絞ったフォントを、data URL の文字列として `font.js` に入れる（zip は作品のスクリプトしか写さず、単体版も 1 ファイルで動かすため）。作品のディレクトリの `font.config.json` に元のフォントの URL と、`allCharacters()` を export するモジュールを書き、`node scripts/subset-font.mjs <id>` で作る。文章を変えたら作り直す（`font.js` の `CHARACTERS` と文章が食い違うと、作品のテストが落ちる）。フォントのライセンスは `THIRD_PARTY_NOTICES.md` に全文を入れる。YUGAMI が例。
 
 ## ページの役割
 
