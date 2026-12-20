@@ -26,7 +26,8 @@ vec3 tone(vec3 c){
 }
 
 // The room the glass reflects, by world direction: a pale ceiling, darker walls, and a bright
-// window towards the sun (uWin, with its axes uWinU and uWinV), divided into four panes.
+// window towards the sun (uWin, with its axes uWinU and uWinV). The window has no frame: on
+// marbles this small a cross of panes reads as a symbol rather than as glass.
 uniform vec3 uWin;
 uniform vec3 uWinU;
 uniform vec3 uWinV;
@@ -36,14 +37,12 @@ vec3 env(vec3 d){
   if(c>0.0){
     vec2 p=vec2(dot(d,uWinU),dot(d,uWinV))/c;
     vec2 a=abs(p);
-    float pane=(1.0-smoothstep(0.42,0.5,a.x))*(1.0-smoothstep(0.29,0.36,a.y));
-    // the window's frame and the cross between its panes
-    float bar=1.0-smoothstep(0.012,0.03,a.x)*smoothstep(0.012,0.03,a.y);
-    col+=vec3(12.0,11.8,11.2)*pane*(1.0-bar*0.8);
+    float pane=(1.0-smoothstep(0.26,0.5,a.x))*(1.0-smoothstep(0.16,0.38,a.y));
+    col+=vec3(12.0,11.8,11.2)*pane;
     // the light falling off round the window
     col+=vec3(0.35,0.34,0.32)*exp(-dot(p,p)*0.8);
   }
-  // a second, dimmer window behind the camera's left shoulder
+  // a second, dimmer window on the opposite side of the room
   float c2=dot(d,normalize(vec3(-uWin.x,-uWin.y,uWin.z)));
   col+=vec3(0.5)*smoothstep(0.9,0.94,c2);
   return col;
@@ -126,12 +125,15 @@ void main(){
 
   vec3 p=ro+rd*(-ro.z/rd.z);
   float rho=length(p.xy);
+  // taken before the branches: a derivative inside one is undefined where a 2x2 block of pixels
+  // takes different sides
+  float fw=fwidth(rho);
   vec3 col;
   if(rho<FLOOR_R){
     // porcelain, with one fine blue line drawn round it
     vec3 albedo=vec3(0.93,0.93,0.92);
     float line=abs(rho-0.9);
-    float aa=fwidth(rho)*1.2+1e-4;
+    float aa=fw*1.2+1e-4;
     albedo=mix(albedo,vec3(0.36,0.52,0.7),(1.0-smoothstep(0.004,0.004+aa,line))*0.85);
     // the rim shades the floor beside it from the sun: follow the light back to the rim and
     // see whether it has risen above it by then
@@ -158,7 +160,7 @@ void main(){
     vec3 marbles=marbleLight(p,ao);
     col=lit(albedo,n,ao*mix(0.84,1.0,smoothstep(0.0,0.35,s)),marbles);
     // past the rim's edge, the table, blended over a pixel so the edge is smooth
-    float edge=smoothstep(RIM_OUT-fwidth(rho),RIM_OUT+fwidth(rho),rho);
+    float edge=smoothstep(RIM_OUT-fw,RIM_OUT+fw,rho);
     if(edge>0.0){
       vec3 q=ro+rd*((TABLE_Z-ro.z)/rd.z);
       float rq=length(q.xy);

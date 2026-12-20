@@ -106,8 +106,8 @@ export const mount = (canvas, options = {}) => {
     1,
     random(Math.floor(Math.random() * 2 ** 31))
   )
-  // a gentle start: each one already drifting a little
-  for (let i = 0; i < count; i++) {
+  // a gentle start: each one already drifting a little, unless the visitor prefers stillness
+  for (let i = 0; i < count && !reduced; i++) {
     marbles.vx[i] = (Math.random() - 0.5) * 0.6
     marbles.vy[i] = (Math.random() - 0.5) * 0.6
   }

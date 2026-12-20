@@ -84,7 +84,8 @@ describe('step', () => {
     const before = state.vx[0] + state.vx[1]
     run(state, 0.4)
     expect(state.vx[0] + state.vx[1]).toBeCloseTo(before, 6)
-    // glass keeps nine tenths of the speed; the rest of the loss is the rolling resistance
+    // glass keeps nine tenths of the speed; the rest of the loss is the rolling resistance and
+    // the drag
     expect(state.vx[0]).toBeLessThan(-0.7)
     expect(state.vx[1]).toBeGreaterThan(0.7)
   })
@@ -123,7 +124,8 @@ describe('step', () => {
     const r = 0.1
     const state = one(-0.5, 0, 0.5)
     const seconds = (2 * Math.PI * r) / 0.5
-    // with no slowing down: the step's own resistance and drag are taken back each time
+    // held at the same speed: each step still slows it a little before it turns, so the turn
+    // falls about 0.3% short, inside the tolerance below
     for (let t = 0; t < seconds - 1e-9; t += STEP) {
       const dt = Math.min(STEP, seconds - t)
       state.vx[0] = 0.5
