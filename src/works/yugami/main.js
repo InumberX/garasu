@@ -86,7 +86,10 @@ export const mount = (canvas, options = {}) => {
   let cssW = 1
   let cssH = 1
   let dpr = 1
+  // The poem's character size, which the glass is measured in; while one poem fades into the
+  // next, the glass changes from one size to the other with it.
   let unit = 40
+  let nextUnit = unit
   let dirty = true
   const panes = PANES.map((pane) => ({ ...pane, cx: 0, cy: 0, hw: 0, hh: 0, lift: REST }))
   let placed = false
@@ -161,6 +164,9 @@ export const mount = (canvas, options = {}) => {
     dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(MAX_PIXELS / (cssW * cssH)))
     renderer.setSize(Math.round(cssW * dpr), Math.round(cssH * dpr), false)
     unit = layoutPoem(POEMS[poemIndex], cssW, cssH, bottomInset).size
+    nextUnit = fading
+      ? layoutPoem(POEMS[(poemIndex + 1) % POEMS.length], cssW, cssH, bottomInset).size
+      : unit
     placePanes()
     drawPoem(inks[0], POEMS[poemIndex])
     if (fading) drawPoem(inks[1], POEMS[(poemIndex + 1) % POEMS.length])
@@ -298,7 +304,9 @@ export const mount = (canvas, options = {}) => {
   }
   const nextPoem = () => {
     if (fading) return
-    drawPoem(inks[1], POEMS[(poemIndex + 1) % POEMS.length])
+    const next = POEMS[(poemIndex + 1) % POEMS.length]
+    drawPoem(inks[1], next)
+    nextUnit = layoutPoem(next, cssW, cssH, bottomInset).size
     fading = true
     fade = reduced ? 1 : 0
   }
@@ -340,8 +348,7 @@ export const mount = (canvas, options = {}) => {
         // the next poem becomes the current one
         poemIndex = (poemIndex + 1) % POEMS.length
         ;[inks[0], inks[1]] = [inks[1], inks[0]]
-        // the glass is measured in the poem's character size, which differs from poem to poem
-        unit = layoutPoem(POEMS[poemIndex], cssW, cssH, bottomInset).size
+        unit = nextUnit
         fading = false
         fade = 0
       }
@@ -368,10 +375,12 @@ export const mount = (canvas, options = {}) => {
     u.uRes.value.set(Math.round(cssW * dpr), Math.round(cssH * dpr))
     u.uDpr.value = Math.round(cssW * dpr) / cssW
     u.uSize.value.set(cssW, cssH)
-    u.uUnit.value = unit
+    const mix = fading ? fade * fade * (3 - 2 * fade) : 0
+    const shownUnit = unit + (nextUnit - unit) * mix
+    u.uUnit.value = shownUnit
     u.tInk.value = inks[0].texture
     u.tInkNext.value = inks[1].texture
-    u.uMix.value = fading ? fade * fade * (3 - 2 * fade) : 0
+    u.uMix.value = mix
     u.uFade.value = intro
     // the shader takes them topmost first
     const count = Math.min(panes.length, S.MAX_PANES)
@@ -382,7 +391,7 @@ export const mount = (canvas, options = {}) => {
         Math.cos(pane.turn),
         Math.sin(pane.turn),
         S.GLASS[pane.kind],
-        pane.lift * unit
+        pane.lift * shownUnit
       )
     }
     u.uCount.value = count
