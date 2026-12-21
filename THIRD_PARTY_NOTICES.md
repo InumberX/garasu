@@ -31,8 +31,8 @@ THE SOFTWARE.
 ## Hash without Sine
 
 The hash functions in `src/works/rime/shaders.js` (`hash12`, `hash22`), `src/works/kiriko/shaders.js`
-(`hash12`), `src/works/shoal/shaders.js` (`hash12`, `hash22`) and `src/works/yugami/shaders.js`
-(`hash12`) are from
+(`hash12`), `src/works/shoal/shaders.js` (`hash12`, `hash22`), `src/works/yugami/shaders.js`
+(`hash12`) and `src/works/mojie/shaders.js` (`hash12`) are from
 [Hash without Sine](https://www.shadertoy.com/view/4djSRW) by David Hoskins.
 
 ```
@@ -75,9 +75,9 @@ each under the SIL Open Font License 1.1.
 
 ## Shippori Mincho
 
-`src/works/yugami/font.js` holds a subset of [Shippori Mincho](https://github.com/fontdasu/ShipporiMincho)
-Medium (only the characters the work draws, made by `scripts/subset-font.mjs`), licensed under the
-SIL Open Font License, Version 1.1.
+`src/works/yugami/font.js` and `src/works/mojie/font.js` each hold a subset of
+[Shippori Mincho](https://github.com/fontdasu/ShipporiMincho) Medium (only the characters each work
+draws, made by `scripts/subset-font.mjs`), licensed under the SIL Open Font License, Version 1.1.
 
 ```
 Copyright 2021 The Shippori Mincho Project Authors (https://github.com/fontdasu/ShipporiMincho)
