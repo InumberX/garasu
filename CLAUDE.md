@@ -55,7 +55,7 @@ src/
   styles/            global.css（トークンと要素の既定）、mixins.css（ガラスの面）、custom-media.css
   utils/             works.ts（作品の取得、静的パス、URL）、work-list.ts（言語ごとの作品の並び）、i18n.ts（言語）、meta.ts（<head> の値）、crawler-files.ts（robots.txt と sitemap.xml の中身）、tag-filter.js
 workers/             Worker の入口（app.ts）と、Basic 認証・404 の処理（handler.ts）
-scripts/             build-downloads.mjs（zip）、check-layers.mjs（ビルド結果のレイヤーの検査）
+scripts/             build-downloads.mjs（zip）、check-layers.mjs（ビルド結果のレイヤーの検査）、subset-font.mjs（作品のフォントを使う文字だけに絞る）
 ```
 
 ## コンポーネント
@@ -166,6 +166,7 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 - タグは `src/data/tags.ts` の語彙から選ぶ。語彙にない値はビルドが失敗する。新しいタグは先に語彙へ足す。
 - ソースを配れない作品は `source: false` にする。zip も「ソースを見る」も出ない。
 - 他人のコードを使ったら `THIRD_PARTY_NOTICES.md` に著作権表記を足す（zip に同梱される）。
+- フォントを使う作品は、使う文字だけに絞ったフォントを、data URL の文字列として `font.js` に入れる（zip は作品のスクリプトしか写さず、単体版も 1 ファイルで動かすため）。作品のディレクトリの `font.config.json` に元のフォントの URL と、`allCharacters()` を export するモジュールを書き、`node scripts/subset-font.mjs <id>` で作る。文章を変えたら作り直す（`font.js` の `CHARACTERS` と文章が食い違うと、作品のテストが落ちる）。フォントのライセンスは `THIRD_PARTY_NOTICES.md` に全文を入れる。YUGAMI が例。
 
 ## ページの役割
 
