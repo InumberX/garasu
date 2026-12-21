@@ -55,7 +55,7 @@ src/
   styles/            global.css（トークンと要素の既定）、mixins.css（ガラスの面）、custom-media.css
   utils/             works.ts（作品の取得、静的パス、URL）、work-list.ts（言語ごとの作品の並び）、i18n.ts（言語）、meta.ts（<head> の値）、crawler-files.ts（robots.txt と sitemap.xml の中身）、tag-filter.js
 workers/             Worker の入口（app.ts）と、Basic 認証・404 の処理（handler.ts）
-scripts/             build-downloads.mjs（zip）、check-layers.mjs（ビルド結果のレイヤーの検査）
+scripts/             build-downloads.mjs（zip）、check-layers.mjs（ビルド結果のレイヤーの検査）、subset-font.mjs（作品のフォントを使う文字だけに絞る）
 ```
 
 ## コンポーネント

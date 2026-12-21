@@ -18,6 +18,8 @@ import * as S from './shaders.js'
 import { POEMS } from './texts.js'
 
 const FAMILY = 'yugami-mincho'
+// Drawn in when the embedded font cannot be loaded, so the poem still shows.
+const FALLBACK = 'serif'
 
 // The panes, bottom first. They start over the first poem, placed by fractions of the box it
 // fills, and are sized by the shorter side of the canvas: half sizes, and a lens's radius.
@@ -76,7 +78,9 @@ export const mount = (canvas, options = {}) => {
     return { surface, texture }
   })
   let poemIndex = 0
+  // whether the text can be drawn yet, and in which family
   let fontReady = false
+  let family = FAMILY
 
   // ── layout, in CSS pixels
   let cssW = 1
@@ -107,7 +111,7 @@ export const mount = (canvas, options = {}) => {
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
       for (const { ch, x, y, size, corner, turn } of glyphs) {
-        ctx.font = `${size * dpr}px ${FAMILY}`
+        ctx.font = `${size * dpr}px ${family}`
         ctx.setTransform(dpr, 0, 0, dpr, x * dpr, y * dpr)
         // vertical setting: the comma and the full stop move to the top right of the cell, and
         // brackets turn a quarter
@@ -123,11 +127,11 @@ export const mount = (canvas, options = {}) => {
   const placePanes = () => {
     const open = cssH - Math.min(bottomInset, cssH * 0.5)
     const short = Math.min(cssW, open)
-    const { bounds } = layoutPoem(POEMS[0], cssW, cssH, bottomInset)
+    const bounds = placed ? null : layoutPoem(POEMS[0], cssW, cssH, bottomInset).bounds
     for (const pane of panes) {
       pane.hw = pane.w * short
       pane.hh = (pane.kind === 'lens' ? pane.w : pane.h) * short
-      if (!placed) {
+      if (bounds) {
         pane.cx = bounds.left + pane.x * (bounds.right - bounds.left)
         pane.cy = bounds.top + pane.y * (bounds.bottom - bounds.top)
       }
@@ -202,19 +206,27 @@ export const mount = (canvas, options = {}) => {
   resizeObserver.observe(host)
   resize()
 
-  // ── the font: the subset embedded in font.js. Until it loads the paper stays blank.
+  // ── the font: the subset embedded in font.js. Until it loads the paper stays blank; if it
+  // cannot be loaded, the poem is set in the browser's own serif instead.
   let disposed = false
+  let fontAdded = false
   const face = new FontFace(FAMILY, `url(${FONT})`)
   face
     .load()
     .then(() => {
       if (disposed) return
       document.fonts.add(face)
+      fontAdded = true
+    })
+    .catch(() => {
+      family = FALLBACK
+    })
+    .then(() => {
+      if (disposed) return
       fontReady = true
       drawPoem(inks[0], POEMS[poemIndex])
       dirty = true
     })
-    .catch(() => {})
 
   // ── interaction: drag a pane to slide it over the poem; it lifts while held. A click on a
   // pane turns it; a click on the paper sets the next poem. The events are taken on the
@@ -328,6 +340,8 @@ export const mount = (canvas, options = {}) => {
         // the next poem becomes the current one
         poemIndex = (poemIndex + 1) % POEMS.length
         ;[inks[0], inks[1]] = [inks[1], inks[0]]
+        // the glass is measured in the poem's character size, which differs from poem to poem
+        unit = layoutPoem(POEMS[poemIndex], cssW, cssH, bottomInset).size
         fading = false
         fade = 0
       }
@@ -409,7 +423,7 @@ export const mount = (canvas, options = {}) => {
       canvas.removeEventListener('pointercancel', release)
       canvas.removeEventListener('lostpointercapture', release)
       canvas.removeEventListener('webglcontextrestored', restored)
-      if (fontReady) document.fonts.delete(face)
+      if (fontAdded) document.fonts.delete(face)
       inks.forEach(({ texture }) => texture.dispose())
       material.dispose()
       triangle.dispose()

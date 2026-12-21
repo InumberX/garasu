@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import { CHARACTERS } from '../../../src/works/yugami/font.js'
@@ -32,6 +33,15 @@ describe('font.js', () => {
   // would draw the new characters in a fallback font.
   it('holds every character the poems use', () => {
     expect(CHARACTERS).toBe(allCharacters())
+  })
+
+  // the article's specs name how many glyphs the font holds
+  it('has as many glyphs as the specs in index.md say', () => {
+    const markdown = readFileSync(
+      new URL('../../../src/works/yugami/index.md', import.meta.url),
+      'utf8'
+    )
+    expect(markdown).toContain(`${[...CHARACTERS].length} glyphs`)
   })
 })
 

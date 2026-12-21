@@ -4,7 +4,7 @@ summary: Panes of patterned glass and a lens lie on a poem set vertically on whi
 techniques:
   - id: tategaki
     name: Vertical setting
-    description: Each line of the poem is a column, and the columns run from right to left. The comma and the full stop move to the top right of their cells, the corner brackets turn a quarter, and the reading of a word sits small at its right. The type size is set so that the longest line fits the height of the screen. The typeface is Shippori Mincho, cut down to the 85 characters the poems use and embedded in the work.
+    description: Each line of the poem is a column, and the columns run from right to left. The comma and the full stop move to the top right of their cells, the corner brackets turn a quarter, and the reading of a word sits small at its right. The type size is set so that the longest line fits the height of the screen. The typeface is Shippori Mincho, cut down to the characters the poems use and embedded in the work.
   - id: refraction
     name: Seen through glass
     description: Where the surface of the glass slopes, the paper beyond it is seen shifted along the slope, by an amount that grows with how high the glass floats over the paper. So the slope of each pane is worked out from a formula at every point, and the ink is read from the paper that much further along. The higher a pane is lifted, the more the characters warp.
