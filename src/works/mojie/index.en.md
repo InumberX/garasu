@@ -1,6 +1,6 @@
 ---
 title: MOJIE
-summary: A moving picture redrawn in characters of different darkness. Marbled ink in the characters of water, glass beads in kana, rain on a pond in the characters of rain. Where you trace, the characters melt and the picture shows through.
+summary: A moving picture redrawn in characters of different darkness. Marbled ink in the characters of water, glass beads in kana, rain on a pond in characters of few strokes and characters of rain. Where you trace, the characters melt and the picture shows through.
 techniques:
   - id: ink ranking
     name: Weighing the ink of a character
@@ -25,6 +25,6 @@ thumbAlt: A pattern of marbled indigo ink on white paper, drawn with rows of cha
 
 A moving picture is divided into cells and redrawn with the character whose darkness fits each one. The idea is the one behind *moji-e*, pictures drawn with characters, and ASCII art; but Japanese characters vary so much in shape and weight that each cell has a texture of its own.
 
-There are three scenes. Marbled ink is drawn in the characters of water, such as 水, 波 and 渦; glass beads in hiragana; and rain on a pond in characters under the rain radical, such as 雨, 雫 and 霧. Each picture is a pale play of light and dark on white paper, so the characters look like ink printed on it.
+There are three scenes. Marbled ink is drawn in the characters of water, such as 水, 波 and 渦; glass beads in hiragana; and rain on a pond in characters of few strokes, such as 一, 二 and 王, and characters under the rain radical, such as 雨, 雫 and 霧. The bright water is set in the characters of few strokes, and the dark troughs of the waves in those of rain. Each picture is a pale play of light and dark on white paper, so the characters look like ink printed on it.
 
 Trace the screen and the characters melt there, showing the picture itself. Click, and the next scene spreads out from that place.

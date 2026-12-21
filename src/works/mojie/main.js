@@ -297,14 +297,16 @@ export const mount = (canvas) => {
   canvas.addEventListener('webglcontextrestored', restored)
 
   // The trail: the pointer refreshes its newest point while it stays near it, and drops a new
-  // one when it has moved on; every point fades on its own.
+  // one when it has moved on; every point fades on its own. The points are spaced about a third of
+  // the radius apart, close enough that the trail stays unbroken and far enough that the
+  // MAX_TRAIL points last through a fast stroke.
   const updateTrail = (dt) => {
     const radius = RADIUS * Math.min(cssW, cssH)
     for (const point of trail) point.s -= dt / TRAIL_LIFE
     while (trail.length && trail[trail.length - 1].s <= 0) trail.pop()
     if (pointer) {
       const head = trail[0]
-      if (head && Math.hypot(head.x - pointer.x, head.y - pointer.y) < radius * 0.2) head.s = 1
+      if (head && Math.hypot(head.x - pointer.x, head.y - pointer.y) < radius * 0.35) head.s = 1
       else trail.unshift({ x: pointer.x, y: pointer.y, s: 1 })
       if (trail.length > S.MAX_TRAIL) trail.length = S.MAX_TRAIL
     }
