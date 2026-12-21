@@ -1,6 +1,6 @@
 // Ranking characters by how dark they look. A character set is drawn once, each glyph alone, and
-// the ink it leaves (the sum of its coverage) decides its place: the shader then picks, for each
-// cell, the glyph whose ink is closest to how dark the picture is there.
+// the ink it leaves (the sum of its coverage) decides its place: the shader (`pick` in shaders.js)
+// then takes, for each cell, the glyph whose ink is closest to how dark the picture is there.
 
 /**
  * Takes the ink of each glyph, in the order of the set, and returns the order to lay them out in
@@ -12,23 +12,6 @@ export const rankGlyphs = (inks) => {
   const darkest = Math.max(...inks, 0)
   const levels = order.map((index) => (darkest > 0 ? inks[index] / darkest : 0))
   return { order, levels }
-}
-
-/**
- * Index into the ranked glyphs (0 for a blank, 1 for the lightest glyph) whose ink is closest
- * to `darkness`, from 0 (white) to 1 (as dark as the darkest glyph). The shader does the same.
- */
-export const pickLevel = (levels, darkness) => {
-  let best = 0
-  let bestDistance = darkness
-  levels.forEach((level, index) => {
-    const distance = Math.abs(level - darkness)
-    if (distance < bestDistance) {
-      best = index + 1
-      bestDistance = distance
-    }
-  })
-  return best
 }
 
 // How large a glyph is set in its cell.

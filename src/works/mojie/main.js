@@ -78,7 +78,7 @@ export const mount = (canvas) => {
     texture.generateMipmaps = false
     // the rows of the canvas from the top, as the shader counts them
     texture.flipY = false
-    return { surface, texture, scene: -1 }
+    return { surface, texture }
   })
   const levels = [new Array(MAX_GLYPHS).fill(0), new Array(MAX_GLYPHS).fill(0)]
 
@@ -91,11 +91,9 @@ export const mount = (canvas) => {
   }
 
   const drawAtlas = (slot, sceneIndex) => {
-    const atlas = atlases[slot]
-    atlas.scene = sceneIndex
     if (!ranked) return
     const { glyphs, levels: inks } = ranked[sceneIndex]
-    const { surface, texture } = atlas
+    const { surface, texture } = atlases[slot]
     const width = cellDevice * glyphs.length
     if (surface.width !== width || surface.height !== cellDevice) {
       surface.width = width

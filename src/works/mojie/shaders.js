@@ -185,13 +185,13 @@ ${COMMON}
 // The step whose ink is closest to the darkness: 0 is blank, 1 the lightest glyph.
 int pick(float darkness,float levels[MAX_GLYPHS],int count){
   int best=0;
-  float bestDistance=darkness;
+  float bestGap=darkness;
   for(int i=0;i<MAX_GLYPHS;i++){
     if(i>=count)break;
-    float distance=abs(levels[i]-darkness);
-    if(distance<bestDistance){
+    float gap=abs(levels[i]-darkness);
+    if(gap<bestGap){
       best=i+1;
-      bestDistance=distance;
+      bestGap=gap;
     }
   }
   return best;
