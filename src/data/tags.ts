@@ -4,8 +4,10 @@ export const TAGS = {
   glass: { label: 'glass' },
   optics: { label: 'optics' },
   particles: { label: 'particles' },
+  physics: { label: 'physics' },
   raymarching: { label: 'raymarching' },
   simulation: { label: 'simulation' },
+  typography: { label: 'typography' },
   water: { label: 'water' },
 } as const
 
