@@ -20,7 +20,7 @@ import {
   WebGLRenderTarget,
 } from 'three'
 
-import { buildGlass } from './glass.js'
+import { buildInSteps } from './glass.js'
 import * as S from './shaders.js'
 import { EYE } from './shards.js'
 import { alignment, angleBetween, swing, turnBetween } from './view.js'
@@ -45,6 +45,8 @@ const IDLE = 9
 const CHANGE = 1.7
 // A press that moves less than this (CSS px) is a click, not a drag.
 const CLICK_SLOP = 6
+// How long (ms) a frame may spend on the glass of the character to come.
+const PREPARE = 3
 const MAX_PIXELS = 3_000_000
 const SHADOW_SIZE = 1024
 
@@ -52,7 +54,8 @@ const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
 
 /**
  * Starts the piece on a canvas. The canvas is sized to its parent element.
- * Returns `{ dispose }`, or `null` when WebGL2 is not available.
+ * Returns `{ dispose }`, or `null` when WebGL2 or drawing to floating point targets is
+ * not available.
  */
 export const mount = (canvas) => {
   const host = canvas.parentElement
@@ -158,11 +161,27 @@ export const mount = (canvas) => {
     renderer.render(screen.scene, ortho)
   }
 
-  // ── the characters. Each is broken when it first comes up, and turned so that its one place
-  // is where `place` says.
+  // ── the characters. Breaking one takes long enough to be seen as a halt, so the next one is
+  // prepared a little every frame, and only what is left of it is done when it comes up.
   const geometries = new Map()
+  let coming = null
+  const prepare = (index, until) => {
+    if (geometries.has(index)) return
+    if (coming?.index !== index)
+      coming = { index, steps: buildInSteps(WORDS[index], seedOf(index)) }
+    do {
+      const { done, value } = coming.steps.next()
+      if (done) {
+        geometries.set(index, value)
+        coming = null
+        return
+      }
+    } while (performance.now() < until)
+  }
+
+  // Brings a character up, turned so that its one place is where `place` says.
   const bringUp = (index, yaw) => {
-    if (!geometries.has(index)) geometries.set(index, buildGlass(WORDS[index], seedOf(index)))
+    prepare(index, Infinity)
     const place = { yaw, pitch: (WORDS[index].from * Math.PI) / 180 }
     return {
       index,
@@ -189,13 +208,14 @@ export const mount = (canvas) => {
   const speed = { yaw: 0, pitch: 0 }
   let dirty = true
 
+  const following = () => (word.index + 1) % WORDS.length
   const next = () => {
     if (leaving) return
     // the next place is off to one side of where the camera now stands
     side = -side
     const offset = swing(0, side)
     leaving = reduced ? null : word
-    word = bringUp((word.index + 1) % WORDS.length, view.yaw - offset.yaw)
+    word = bringUp(following(), view.yaw - offset.yaw)
     if (mode === 'settle') mode = 'free'
     swingTime = 0
     // each place has its own height, so the camera eases over to the new swing
@@ -410,6 +430,7 @@ export const mount = (canvas) => {
       leaving.appear -= dt / CHANGE
       if (leaving.appear <= 0) leaving = null
     }
+    prepare(following(), performance.now() + PREPARE)
     if (!dirty) return
     dirty = false
     uniforms.uTime.value = elapsed

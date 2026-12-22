@@ -13,8 +13,6 @@ export const EYE = 6
 // tag names a line the triangulation drew through the character, with more glass beyond it.
 export const WALL = -1
 
-const NUDGE = 1e-6
-
 export const areaOf = (points) =>
   points.reduce((sum, [x, y], i) => {
     const [nx, ny] = points[(i + 1) % points.length]
@@ -52,6 +50,10 @@ const inside = ([x, y], ring) => {
   })
   return odd
 }
+
+// How far (at most) triangulate moves the points it shows to the triangulation: far too little to
+// see, but enough that no three are in line.
+const NUDGE = 1e-6
 
 /**
  * Cuts a character's contours (flat lists of x and y) into triangles. The font winds its outer
@@ -120,51 +122,57 @@ export const scatter = (random, count, half) => {
 }
 
 /**
- * Breaks triangles along the Voronoi cells of the sites, leaving a crack of the given width.
- * Returns shards, each the convex pieces that hold together: [{ pieces, centre, area }].
+ * Cuts out of the triangles what lies in the Voronoi cell of one of the sites, leaving a crack of
+ * the given width around it. Returns shards, each the convex pieces that hold together:
+ * [{ pieces, centre, area }].
  */
+export const shardsAt = (site, triangles, sites, crack) => {
+  let pieces = triangles
+  for (const other of sites) {
+    if (other === site) continue
+    const [dx, dy] = [other[0] - site[0], other[1] - site[1]]
+    const length = Math.hypot(dx, dy)
+    const [nx, ny] = [dx / length, dy / length]
+    const middle = (nx * (site[0] + other[0]) + ny * (site[1] + other[1])) / 2
+    pieces = pieces
+      .map((piece) => clip(piece, nx, ny, middle - crack / 2))
+      .filter(({ points }) => points.length > 2)
+  }
+
+  // two strokes can cross one cell without touching: pieces belong to one shard only when a
+  // line of the triangulation joins them
+  const groups = []
+  for (const piece of pieces) {
+    const tags = new Set(piece.tags.filter((tag) => tag !== WALL))
+    const joined = groups.filter((group) => [...tags].some((tag) => group.tags.has(tag)))
+    const group = { pieces: [piece], tags }
+    for (const other of joined) {
+      group.pieces.push(...other.pieces)
+      other.tags.forEach((tag) => group.tags.add(tag))
+      groups.splice(groups.indexOf(other), 1)
+    }
+    groups.push(group)
+  }
+  const shards = []
+  for (const group of groups) {
+    let [area, x, y] = [0, 0, 0]
+    for (const { points } of group.pieces) {
+      const a = areaOf(points)
+      area += a
+      x += (a * points.reduce((sum, p) => sum + p[0], 0)) / points.length
+      y += (a * points.reduce((sum, p) => sum + p[1], 0)) / points.length
+    }
+    // a speck too small to see
+    if (area < 1e-7) continue
+    shards.push({ pieces: group.pieces, centre: [x / area, y / area], area })
+  }
+  return shards
+}
+
+/** Breaks triangles along the Voronoi cells of all the sites. */
 export const shatter = (triangles, sites, crack) => {
   const shards = []
-  for (const site of sites) {
-    let pieces = triangles
-    for (const other of sites) {
-      if (other === site) continue
-      const [dx, dy] = [other[0] - site[0], other[1] - site[1]]
-      const length = Math.hypot(dx, dy)
-      const [nx, ny] = [dx / length, dy / length]
-      const middle = (nx * (site[0] + other[0]) + ny * (site[1] + other[1])) / 2
-      pieces = pieces
-        .map((piece) => clip(piece, nx, ny, middle - crack / 2))
-        .filter(({ points }) => points.length > 2)
-    }
-
-    // two strokes can cross one cell without touching: pieces belong to one shard only when a
-    // line of the triangulation joins them
-    const groups = []
-    for (const piece of pieces) {
-      const tags = new Set(piece.tags.filter((tag) => tag !== WALL))
-      const joined = groups.filter((group) => [...tags].some((tag) => group.tags.has(tag)))
-      const group = { pieces: [piece], tags }
-      for (const other of joined) {
-        group.pieces.push(...other.pieces)
-        other.tags.forEach((tag) => group.tags.add(tag))
-        groups.splice(groups.indexOf(other), 1)
-      }
-      groups.push(group)
-    }
-    for (const group of groups) {
-      let [area, x, y] = [0, 0, 0]
-      for (const { points } of group.pieces) {
-        const a = areaOf(points)
-        area += a
-        x += (a * points.reduce((sum, p) => sum + p[0], 0)) / points.length
-        y += (a * points.reduce((sum, p) => sum + p[1], 0)) / points.length
-      }
-      // a speck too small to see
-      if (area < 1e-7) continue
-      shards.push({ pieces: group.pieces, centre: [x / area, y / area], area })
-    }
-  }
+  for (const site of sites) shards.push(...shardsAt(site, triangles, sites, crack))
   return shards
 }
 

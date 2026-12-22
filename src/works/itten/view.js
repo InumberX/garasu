@@ -30,8 +30,8 @@ const BROKEN = 0.17
 export const alignment = (view, place) =>
   1 - smoothstep(IN_PLACE, BROKEN, angleBetween(view, place))
 
-// Left alone, the camera swings from one side of the place to the other. The cube of the sine
-// is flat where it crosses zero, so it lingers where the character can be read.
+// Left alone, the camera swings from one side of the place to the other. The cube of the
+// cosine is flat where it crosses zero, so it lingers where the character can be read.
 const SWING_YAW = 1.25
 const SWING_PITCH = 0.2
 const SWING_SPEED = 0.26

@@ -3,7 +3,7 @@
 import { BufferAttribute, BufferGeometry, Color } from 'three'
 
 import { OUTLINES, UNITS } from './outlines.js'
-import { alongSight, EYE, makeRandom, scatter, shatter, triangulate, WALL } from './shards.js'
+import { alongSight, EYE, makeRandom, scatter, shardsAt, triangulate, WALL } from './shards.js'
 
 // The size of the character in the plane it is read in.
 const SIZE = 2.5
@@ -31,10 +31,22 @@ const contoursOf = (character) => {
   return contours.map((flat) => flat.map((v, i) => (v - (i % 2 ? cy : cx)) * scale))
 }
 
-export const breakCharacter = (character, seed) => {
+// Runs a generator to its end and returns what it returns.
+const finish = (steps) => {
+  let step = steps.next()
+  while (!step.done) step = steps.next()
+  return step.value
+}
+
+function* breakInSteps(character, seed) {
   const random = makeRandom(seed)
   const sites = scatter(random, CELLS, SIZE / 2)
-  const shards = shatter(triangulate(contoursOf(character)), sites, CRACK)
+  const triangles = triangulate(contoursOf(character))
+  const shards = []
+  for (const site of sites) {
+    yield
+    shards.push(...shardsAt(site, triangles, sites, CRACK))
+  }
 
   // the depths are spread evenly, then dealt out in a random order
   const depths = shards.map((_, i) => NEAR + ((i + 0.5) / shards.length) * (FAR - NEAR))
@@ -50,6 +62,8 @@ export const breakCharacter = (character, seed) => {
   }))
 }
 
+export const breakCharacter = (character, seed) => finish(breakInSteps(character, seed))
+
 // The colour at t (0 to 1) along a row of tints.
 const tintAt = (tints, t) => {
   const at = Math.min(Math.max(t, 0), 1) * (tints.length - 1)
@@ -59,11 +73,16 @@ const tintAt = (tints, t) => {
 // What a pane of a colour takes out of the light: exp(-absorption) is the colour.
 const absorptionOf = ({ r, g, b }) => [r, g, b].map((v) => -Math.log(Math.max(v, 0.012)))
 
-export const buildGlass = ({ character, tints }, seed) => {
-  const shards = breakCharacter(character, seed)
+/**
+ * Builds the geometry of one character a little at a time: a generator that yields between steps
+ * of a few milliseconds at most and returns the geometry, so it can be spread over frames.
+ */
+export function* buildInSteps({ character, tints }, seed) {
+  const shards = yield* breakInSteps(character, seed)
   const attributes = { position: [], normal: [], aCentre: [], aTint: [], aShard: [] }
 
   for (const { pieces, centre, scale, lean, seed: own } of shards) {
+    yield
     const at = (point, side) => {
       const [x, y] = [point[0] - centre[0], point[1] - centre[1]]
       const tilt = side < 0 ? lean[0] * x + lean[1] * y : lean[2] * x + lean[3] * y
@@ -111,3 +130,6 @@ export const buildGlass = ({ character, tints }, seed) => {
     )
   return geometry
 }
+
+/** Builds the geometry of one character in one go. */
+export const buildGlass = (word, seed) => finish(buildInSteps(word, seed))

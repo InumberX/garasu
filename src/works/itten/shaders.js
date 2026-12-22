@@ -164,8 +164,7 @@ void main(){
     vec2 edge=smoothstep(vec2(0.0),vec2(0.05),uv)*smoothstep(vec2(1.0),vec2(0.95),uv);
     vec3 through=mix(vec3(1.0),texture2D(tShadow,uv).rgb,edge.x*edge.y);
     // the light falls in a pool about the glass
-    vec2 fromPool=p.xz-LIGHT.xz/LIGHT.y*p.y;
-    vec3 pool=vec3(0.86,0.84,0.82)*exp(-dot(fromPool,fromPool)*0.012);
+    vec3 pool=vec3(0.86,0.84,0.82)*exp(-dot(q,q)*0.012);
     vec3 ground=mix(wall,max(wall,pool),0.9)*through;
     color=mix(ground,wall,smoothstep(9.0,24.0,t));
   }

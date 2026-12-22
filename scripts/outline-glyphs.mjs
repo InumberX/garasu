@@ -1,6 +1,3 @@
-import { readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
 // Writes a work's outlines: the contours of the characters the work builds in 3D, taken out of
 // a font and stored as numbers in a module, so the work needs neither the font nor a parser.
 //
@@ -8,6 +5,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 //
 // The work's font.config.json names the font to download and the module that exports
 // `allCharacters()`, as for scripts/subset-font.mjs. Run it again after changing the characters.
+
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parse } from 'opentype.js/dist/opentype.mjs'
 
 // The outlines are stored in thousandths of the em, with every curve cut into this many lines.
@@ -34,7 +35,7 @@ const contoursOf = (character) => {
   const contours = []
   let points = []
   let pen = null
-  // a new contour starts at each move; glyphs have no open ones, so closing commands add nothing
+  // a new contour starts at each move; glyphs have no open ones, so closing commands add nothing.
   // y is flipped back: opentype.js gives paths with y down
   for (const command of glyph.getPath(0, 0, UNITS).commands) {
     const { type, x, x1, x2 } = command
