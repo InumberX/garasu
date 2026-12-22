@@ -203,6 +203,8 @@ export const mount = (canvas) => {
   const start = swing(0, side)
   let word = bringUp(0, 0)
   let leaving = null
+  // a click while one character gives way to the next is kept until that is done
+  let waiting = false
   const view = { yaw: start.yaw, pitch: word.place.pitch + start.pitch }
   // how the camera moves: 'swing' by itself, 'free' in the hand of the viewer, 'settle' into
   // the place
@@ -221,7 +223,8 @@ export const mount = (canvas) => {
 
   const following = () => (word.index + 1) % WORDS.length
   const next = () => {
-    if (leaving) return
+    waiting = leaving !== null
+    if (waiting) return
     // the next place is off to one side of where the camera now stands
     side = -side
     const offset = swing(0, side)
@@ -285,6 +288,7 @@ export const mount = (canvas) => {
     )
       return
     press.moved = true
+    waiting = false
     mode = 'free'
     idle = 0
     const yaw = -(event.clientX - press.x) * TURN_PER_PX
@@ -318,12 +322,6 @@ export const mount = (canvas) => {
   }
   canvas.addEventListener('webglcontextrestored', restored)
 
-  // Turns the view towards another by the given share of the way.
-  const turnTo = (goal, share) => {
-    view.yaw += turnBetween(goal.yaw, view.yaw) * share
-    view.pitch += (goal.pitch - view.pitch) * share
-  }
-
   const moveCamera = (dt) => {
     if (press) return
     if (mode === 'swing') {
@@ -348,7 +346,9 @@ export const mount = (canvas) => {
       }
     }
     if (mode === 'settle' && angleBetween(view, word.place) > 0.0002) {
-      turnTo(word.place, reduced ? 1 : 1 - Math.exp(-dt * 5))
+      const share = reduced ? 1 : 1 - Math.exp(-dt * 5)
+      view.yaw += turnBetween(word.place.yaw, view.yaw) * share
+      view.pitch += (word.place.pitch - view.pitch) * share
       dirty = true
     }
     idle += dt
@@ -404,7 +404,9 @@ export const mount = (canvas) => {
     renderer.clear()
     drawGlass(depthTarget, glassMaterials.depth, camera)
 
-    uniforms.uAlign.value = alignment(view, word.place) * word.appear
+    // a character that leaves takes its light with it as it goes
+    const lightOf = (one) => alignment(view, one.place) * one.appear
+    uniforms.uAlign.value = Math.max(lightOf(word), leaving ? lightOf(leaving) : 0)
     drawScreen(roomTarget, screenMaterials.room)
 
     renderer.setRenderTarget(null)
@@ -436,7 +438,10 @@ export const mount = (canvas) => {
     word.appear = Math.min(word.appear + dt / CHANGE, 1)
     if (leaving) {
       leaving.appear -= dt / CHANGE
-      if (leaving.appear <= 0) leaving = null
+      if (leaving.appear <= 0) {
+        leaving = null
+        if (waiting) next()
+      }
     }
     prepare(following(), performance.now() + PREPARE)
     if (!dirty) return
