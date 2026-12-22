@@ -4,7 +4,7 @@
 //
 //   node scripts/subset-font.mjs <work id>
 //
-// The work's fonts.config.json names the font to download and the module that exports
+// The work's font.config.json names the font to download and the module that exports
 // `allCharacters()`. Run it again after changing the work's text.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'

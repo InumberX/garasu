@@ -77,7 +77,9 @@ each under the SIL Open Font License 1.1.
 
 `src/works/yugami/font.js` and `src/works/mojie/font.js` each hold a subset of
 [Shippori Mincho](https://github.com/fontdasu/ShipporiMincho) Medium (only the characters each work
-draws, made by `scripts/subset-font.mjs`), licensed under the SIL Open Font License, Version 1.1.
+draws, made by `scripts/subset-font.mjs`), and `src/works/itten/outlines.js` holds the outlines of six
+characters of its ExtraBold weight (made by `scripts/outline-glyphs.mjs`). The font is licensed under
+the SIL Open Font License, Version 1.1.
 
 ```
 Copyright 2021 The Shippori Mincho Project Authors (https://github.com/fontdasu/ShipporiMincho)
