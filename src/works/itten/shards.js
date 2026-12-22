@@ -51,8 +51,8 @@ const inside = ([x, y], ring) => {
   return odd
 }
 
-// How far (at most) triangulate moves the points it shows to the triangulation: far too little to
-// see, but enough that no three are in line.
+// How far (at most) triangulate moves the points it shows to the triangulation: just enough that
+// no three are exactly in line.
 const NUDGE = 1e-6
 
 /**

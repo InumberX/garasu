@@ -41,3 +41,28 @@ export const swing = (t, side) => {
   const wave = Math.cos(t * SWING_SPEED) ** 3
   return { yaw: side * SWING_YAW * wave, pitch: SWING_PITCH * wave * wave }
 }
+
+// How long (s) the camera takes to join the swing from wherever it stands.
+const JOIN = 4
+
+/** How far a view is from where the swing about a place is, `t` seconds in. */
+export const lagBehind = (view, place, t, side) => {
+  const offset = swing(t, side)
+  return {
+    yaw: turnBetween(view.yaw, place.yaw + offset.yaw),
+    pitch: view.pitch - place.pitch - offset.pitch,
+  }
+}
+
+/**
+ * The view on the swing about a place, `t` seconds in, for a camera that began to join it `since`
+ * seconds ago from `lag` away. The lag shrinks smoothly to nothing, so the camera never jumps.
+ */
+export const swingView = (place, t, side, lag, since) => {
+  const offset = swing(t, side)
+  const left = 1 - smoothstep(0, JOIN, since)
+  return {
+    yaw: place.yaw + offset.yaw + lag.yaw * left,
+    pitch: place.pitch + offset.pitch + lag.pitch * left,
+  }
+}

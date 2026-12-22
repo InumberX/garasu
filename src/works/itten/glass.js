@@ -74,8 +74,8 @@ const tintAt = (tints, t) => {
 const absorptionOf = ({ r, g, b }) => [r, g, b].map((v) => -Math.log(Math.max(v, 0.012)))
 
 /**
- * Builds the geometry of one character a little at a time: a generator that yields between steps
- * of a few milliseconds at most and returns the geometry, so it can be spread over frames.
+ * Builds the geometry of one character a little at a time: a generator that yields after
+ * each small step and returns the geometry, so the work can be spread over frames.
  */
 export function* buildInSteps({ character, tints }, seed) {
   const shards = yield* breakInSteps(character, seed)

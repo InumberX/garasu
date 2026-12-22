@@ -23,7 +23,7 @@ import {
 import { buildInSteps } from './glass.js'
 import * as S from './shaders.js'
 import { EYE } from './shards.js'
-import { alignment, angleBetween, swing, turnBetween } from './view.js'
+import { alignment, angleBetween, lagBehind, swing, swingView, turnBetween } from './view.js'
 import { seedOf, WORDS } from './words.js'
 
 // What the view holds at the distance of the character: at least this far up and down, and this
@@ -45,7 +45,8 @@ const IDLE = 9
 const CHANGE = 1.7
 // A press that moves less than this (CSS px) is a click, not a drag.
 const CLICK_SLOP = 6
-// How long (ms) a frame may spend on the glass of the character to come.
+// About how long (ms) a frame spends on the glass of the character to come: the step under way
+// when the time is up is still finished.
 const PREPARE = 3
 const MAX_PIXELS = 3_000_000
 const SHADOW_SIZE = 1024
@@ -54,8 +55,8 @@ const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
 
 /**
  * Starts the piece on a canvas. The canvas is sized to its parent element.
- * Returns `{ dispose }`, or `null` when WebGL2 or drawing to floating point targets is
- * not available.
+ * Returns `{ dispose }`, or `null` when WebGL2 or drawing to half floating point targets
+ * is not available.
  */
 export const mount = (canvas) => {
   const host = canvas.parentElement
@@ -67,8 +68,12 @@ export const mount = (canvas) => {
   } catch {
     return null
   }
-  // the thickness of the glass is added up in a floating point target
-  if (!renderer.capabilities.isWebGL2 || !renderer.extensions.has('EXT_color_buffer_float')) {
+  // the thickness of the glass is added up in a half floating point target, which either
+  // extension allows
+  const { capabilities, extensions } = renderer
+  const drawsHalfFloat =
+    extensions.has('EXT_color_buffer_float') || extensions.has('EXT_color_buffer_half_float')
+  if (!capabilities.isWebGL2 || !drawsHalfFloat) {
     renderer.dispose()
     return null
   }
@@ -203,10 +208,16 @@ export const mount = (canvas) => {
   // the place
   let mode = reduced ? 'free' : 'swing'
   let idle = 0
-  // how firmly the camera follows the swing; it eases in when the swing takes over
-  let follow = 1
+  // how far the camera was from the swing when it began to join it, and how long (s) ago
+  let lag = { yaw: 0, pitch: 0 }
+  let joining = 0
   const speed = { yaw: 0, pitch: 0 }
   let dirty = true
+
+  const joinSwing = () => {
+    lag = lagBehind(view, word.place, swingTime, side)
+    joining = 0
+  }
 
   const following = () => (word.index + 1) % WORDS.length
   const next = () => {
@@ -219,7 +230,7 @@ export const mount = (canvas) => {
     if (mode === 'settle') mode = 'free'
     swingTime = 0
     // each place has its own height, so the camera eases over to the new swing
-    follow = 0
+    joinSwing()
     idle = 0
     dirty = true
   }
@@ -262,6 +273,8 @@ export const mount = (canvas) => {
       moved: false,
       at: event.timeStamp,
     }
+    // caught in the hand, the camera stops turning
+    speed.yaw = speed.pitch = 0
     canvas.setPointerCapture?.(event.pointerId)
   }
   const onPointerMove = (event) => {
@@ -292,7 +305,7 @@ export const mount = (canvas) => {
     press = null
     idle = 0
     // held still before letting go: nothing carries on
-    if (!moved || reduced || event.timeStamp - at > 80) speed.yaw = speed.pitch = 0
+    if (reduced || event.timeStamp - at > 80) speed.yaw = speed.pitch = 0
     if (!moved && event.type === 'pointerup') next()
     dirty = true
   }
@@ -315,13 +328,8 @@ export const mount = (canvas) => {
     if (press) return
     if (mode === 'swing') {
       swingTime += dt
-      follow = Math.min(follow + dt / 4, 1)
-      const offset = swing(swingTime, side)
-      const goal = {
-        yaw: word.place.yaw + offset.yaw,
-        pitch: word.place.pitch + offset.pitch,
-      }
-      turnTo(goal, follow === 1 ? 1 : 1 - Math.exp(-dt * 6 * follow * follow))
+      joining += dt
+      Object.assign(view, swingView(word.place, swingTime, side, lag, joining))
       return
     }
     if (mode === 'free') {
@@ -352,7 +360,7 @@ export const mount = (canvas) => {
       while (mode === 'settle' && swing(swingTime, side).yaw * side > 0) swingTime += 0.02
       if (mode === 'free') side = turn < 0 ? -1 : 1
       mode = 'swing'
-      follow = 0
+      joinSwing()
       speed.yaw = speed.pitch = 0
     }
   }
