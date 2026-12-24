@@ -23,4 +23,9 @@
     display: flex;
     gap: 20px;
   }
+
+  .TopLatest__more {
+    display: flex;
+    justify-content: center;
+  }
 }

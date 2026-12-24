@@ -30,5 +30,8 @@ const t = MESSAGES[lang]
       <BaseButton href={toLangPath(lang, '/works')}>{t.all} <span aria-hidden="true">→</span></BaseButton>
     </div>
     <WorkCardList works={works} />
+    <div class={styles.TopLatest__more}>
+      <BaseButton href={toLangPath(lang, '/works')}>{t.all} <span aria-hidden="true">→</span></BaseButton>
+    </div>
   </LayoutInner>
 </LayoutSection>
