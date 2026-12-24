@@ -78,7 +78,9 @@
     max-inline-size: 100%;
   }
 
+  /* ress leaves the text color of buttons to the browser, and Safari on iOS draws it blue. */
   button {
+    color: inherit;
     cursor: pointer;
   }
 

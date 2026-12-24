@@ -22,7 +22,7 @@ export const getWorks = async (lang: Lang): Promise<Work[]> => {
 export const formatDate = (date: Date) => date.toISOString().slice(0, 10)
 
 /** How many works the top page shows. */
-const LATEST_COUNT = 3
+const LATEST_COUNT = 6
 
 export const getLatestWorks = async (lang: Lang) => (await getWorks(lang)).slice(0, LATEST_COUNT)
 
