@@ -324,7 +324,6 @@ export const mount = (canvas, options = {}) => {
   canvas.addEventListener('webglcontextrestored', restored)
 
   // ── loop: it draws only when something changed, and stops when everything has settled
-  let elapsed = 0
   let last = 0
   let raf = 0
   let running = false
@@ -335,7 +334,6 @@ export const mount = (canvas, options = {}) => {
     raf = requestAnimationFrame(frame)
     const dt = Math.min((now - last) / 1000 || 0.016, 0.1)
     last = now
-    elapsed += dt
 
     if (fontReady && intro < 1) {
       intro = Math.min(intro + dt / 1.2, 1)
