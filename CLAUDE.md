@@ -347,7 +347,7 @@ reset, lib, base, component-ui-primitive, component-ui-low, component-ui-middle,
 | `push.yml` | すべてのブランチへの push | `setup` -> (`lint` / `test`) -> `build`。`lint` は format、stylelint、lint、typecheck の順。`build` はビルドのあと、両環境で `wrangler deploy --dry-run` |
 | `deploy.yml` | `develop` / `main` への push | `lint` / `test` -> `npm run deploy-development` / `deploy-production` |
 | `automation-release-pr.yml` | `develop` への push | `develop` -> `main` のリリース PR を作り、未リリースの PR を本文に並べる |
-| `automation-release-note.yml` | `main` への push | `v{YYYY.MM.DD}-{n}` のタグを切り、リリース PR の本文をリリースノートにする |
+| `automation-release-note.yml` | `main` への push | `v{YYYY.MM.DD}-{n}` のタグを切り、リリース PR の本文に各 PR のタイトルを足してリリースノートにする |
 
 `deploy.yml` は、リポジトリのシークレット `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID`、GitHub の Environment `development` と `production` を使う。`.github/dependabot.yml` は、GitHub Actions のメジャー更新を週に 1 本のプルリクエストにまとめる。npm の依存は対象外。
 
