@@ -53,7 +53,7 @@ src/
   layouts/           LayoutDefault（サイトのページ）、LayoutPlay（作品の全画面）
   pages/             robots.txt.ts、sitemap.xml.ts と、[...lang]/ の下のルート: index（トップ）、works/index（一覧）、works/[slug]/index（記事）、works/[slug]/play（作品の全画面）、404
   styles/            global.css（トークンと要素の既定）、mixins.css（ガラスの面）、custom-media.css
-  utils/             works.ts（作品の取得、静的パス、URL）、work-list.ts（言語ごとの作品の並び）、i18n.ts（言語）、meta.ts（<head> の値）、crawler-files.ts（robots.txt と sitemap.xml の中身）、tag-filter.js
+  utils/             works.ts（作品の取得、静的パス、URL）、work-list.ts（言語ごとの作品の並び）、i18n.ts（言語）、meta.ts（<head> の値）、json-ld.ts（作品の構造化データ）、crawler-files.ts（robots.txt と sitemap.xml の中身）、tag-filter.js
 workers/             Worker の入口（app.ts）と、Basic 認証・404 の処理（handler.ts）
 scripts/             build-downloads.mjs（zip）、check-layers.mjs（ビルド結果のレイヤーの検査）、subset-font.mjs（作品のフォントを使う文字だけに絞る）、outline-glyphs.mjs（作品の文字の輪郭を数値にする）
 ```
@@ -193,7 +193,7 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 - **言語の切り替え**: ヘッダーの `JA` / `EN`。同じページのもう一方の言語へ行く（`switchLangPath()`）。作品一覧では、選んでいるタグも引き継ぐ（`TagFilter/filter.ts` がリンクに付ける）。リンクに `aria-label` は付けない（見えている文字と名前が食い違うため。読み方は `lang` 属性に任せる）。英語版の無い作品の記事では、英語の作品一覧へ行く（`LayoutDefault` の `otherLangPath`）。
 - **作品**: 英語の一覧・記事・全画面ページに出るのは `index.en.md` のある作品だけ。作品の番号（No.001）は言語によらず同じ。zip とソースへのリンクは共通で、zip には説明を `README.md`（日本語）と `README.en.md`（英語）の両方で入れる（`scripts/build-downloads.mjs`）。
 - **404**: `404.html` と `en/404.html` ができ、Worker が URL の言語のものを返す（`/en` の下なら英語）。
-- **hreflang**: 両方の言語にあるページは、`<link rel="alternate" hreflang>` で `ja`・`en`・`x-default`（日本語）を名乗る（`getPageMeta()` の `alternates`）。もう一方の言語に無いページ（英語版の無い作品の記事、404）と、noindex の全画面ページには出さない。yorozu・sugidama には無い、garasu だけのもの。
+- **hreflang**: 両方の言語にあるページは、`<link rel="alternate" hreflang>` で `ja`・`en`・`x-default`（日本語）を名乗る（`getPageMeta()` の `alternates`）。もう一方の言語に無いページ（英語版の無い作品の記事、404）と、noindex の全画面ページには出さない。
 - 404 の言語の切り替えは、もう一方の言語のトップへ行く。
 - **`robots.txt` と `sitemap.xml`**: ビルドが作る（`src/pages/robots.txt.ts`・`sitemap.xml.ts`、中身は `src/utils/crawler-files.ts`）。`robots.txt` は `NO_INDEX` が `true` の環境（ステージング、ローカル）では全体を `Disallow` にする。サイトマップには、トップと作品一覧を両方の言語で、記事をその言語の版がある分だけ載せる（`lastmod` は `updatedAt`、無ければ公開日。公開後に作品を直したら、`index.md` に `updatedAt` を書く）。全画面ページは noindex なので載せない。
 - トップの題字「硝子」は英語でもそのまま（`lang="ja"` を付ける）。
@@ -248,7 +248,8 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 - 実写の画像なので `favicon.svg` はない（yorozu にはある）。
 - 淡い画像なので、16px では「淡い色の四角」に見える。ガラスの質感が分かるのは 32px 以上。
 - OGP 画像は、同じ流体を描画した画像に、サイトと同じ書体で文字を重ねたもの。英語版は説明の 2 行だけが英語で、題字の「硝子」はそのまま。
-- **ページごとの OGP**: 記事ページは作品の静止画（`thumb`）、それ以外はページの言語の OGP 画像（`src/utils/meta.ts` の `SITE_INFO`）。`twitter:card` は常に `summary_large_image`。
+- **ページごとの OGP**: 記事ページは作品の静止画（`thumb`）、それ以外はページの言語の OGP 画像（`src/utils/meta.ts` の `SITE_INFO`）。`twitter:card` は常に `summary_large_image`。`og:type` は既定が `website` で、作品の記事だけ `article` にする（ルートが `ogType` を渡す）。全画面ページは `og:url` が記事を指すので、同じく `article`。
+- **構造化データ**: 作品の記事に `CreativeWork` の JSON-LD を出す（`components/pages/GR20_101/WorkJsonLd`、中身は `src/utils/json-ld.ts`）。作品の情報から作るので、作品を足せば自動で出る。
 - OGP 画像を差し替えるときは、ファイル名を変える。SNS は画像の URL で覚えているので、同じ名前のままだと古い画像が出続ける。
 
 ## カスケードレイヤー

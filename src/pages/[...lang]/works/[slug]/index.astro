@@ -3,6 +3,7 @@ import { render } from 'astro:content'
 
 import WorkControls from '../../../../components/pages/GR20_101/WorkControls/index.astro'
 import WorkHead from '../../../../components/pages/GR20_101/WorkHead/index.astro'
+import WorkJsonLd from '../../../../components/pages/GR20_101/WorkJsonLd/index.astro'
 import WorkNeighbours from '../../../../components/pages/GR20_101/WorkNeighbours/index.astro'
 import WorkSection from '../../../../components/pages/GR20_101/WorkSection/index.astro'
 import { MESSAGES } from '../../../../components/pages/GR20_101/WorkSection/messages'
@@ -36,7 +37,8 @@ const otherLangPath = (await hasWork(otherLang, work.id)) ? undefined : toLangPa
 const image = await getOgImagePath(work)
 ---
 
-<LayoutDefault title={data.title} description={data.summary} image={image} otherLangPath={otherLangPath}>
+<LayoutDefault title={data.title} description={data.summary} image={image} ogType="article" otherLangPath={otherLangPath}>
+  <WorkJsonLd work={work} image={image} />
   <LayoutPageWrapper>
     <LayoutSection as="article" topSpace="none" bottomSpace="none">
       <LayoutInner size="medium">
