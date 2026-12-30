@@ -19,8 +19,6 @@ export const getWorks = async (lang: Lang): Promise<Work[]> => {
   return toWorkList(entries, translations, lang)
 }
 
-export const formatDate = (date: Date) => date.toISOString().slice(0, 10)
-
 /** How many works the top page shows. */
 const LATEST_COUNT = 6
 

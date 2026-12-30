@@ -1,0 +1,23 @@
+---
+import { getLangFromPathname } from '../../../../utils/i18n'
+import { getWorkJsonLd, toJsonLdText } from '../../../../utils/json-ld'
+import { articleUrl, type Work } from '../../../../utils/works'
+
+type Props = {
+  work: Work
+  /** The work's still, as a path from the site root. */
+  image: string
+}
+
+const { work, image } = Astro.props
+const lang = getLangFromPathname(Astro.url.pathname)
+const jsonLd = getWorkJsonLd({
+  ...work.data,
+  image,
+  pathname: articleUrl(lang, work.id),
+  lang,
+  site: Astro.site,
+})
+---
+
+<script is:inline type="application/ld+json" set:html={toJsonLdText(jsonLd)} />

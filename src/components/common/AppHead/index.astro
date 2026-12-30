@@ -1,6 +1,6 @@
 ---
 import { getLangFromPathname } from '../../../utils/i18n'
-import { getPageMeta } from '../../../utils/meta'
+import { getPageMeta, type OgType } from '../../../utils/meta'
 import GoogleAnalytics from '../GoogleAnalytics/index.astro'
 
 type Props = {
@@ -9,6 +9,8 @@ type Props = {
   description?: string
   /** An image for link previews, as a path from the site root. Defaults to the site's OGP image. */
   image?: string
+  /** What og:type says the page is: `article` for a work's article, `website` for the rest. */
+  ogType?: OgType
   /** The path search engines should index instead of this page's own. */
   canonicalPath?: string
   /** Keeps this page out of search engines whatever the environment. */
@@ -22,6 +24,7 @@ const {
   title,
   description,
   image,
+  ogType,
   canonicalPath,
   noIndex = false,
   themeColor = '#f7f8f7',
@@ -31,6 +34,7 @@ const meta = getPageMeta({
   title,
   description,
   image,
+  ogType,
   pathname: canonicalPath ?? Astro.url.pathname,
   lang: getLangFromPathname(Astro.url.pathname),
   hasAlternates,

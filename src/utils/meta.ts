@@ -19,12 +19,16 @@ const SITE_INFO = defineMessages({
   },
 })
 
+export type OgType = 'website' | 'article'
+
 type PageMetaInput = {
   /** The page's own title; the site name is appended. Omit on the top page. */
   title?: string
   description?: string
   /** An image for link previews, as a path from the site root. Defaults to the site's OGP image. */
   image?: string
+  /** What og:type says the page is: `article` for a work's article, `website` for the rest. */
+  ogType?: OgType
   pathname: string
   lang: Lang
   /** Whether the page exists in every language, and so names them all as its alternates. */
@@ -48,6 +52,7 @@ export const getPageMeta = ({
   title,
   description,
   image,
+  ogType = 'website',
   pathname,
   lang,
   hasAlternates = false,
@@ -58,7 +63,7 @@ export const getPageMeta = ({
   description: description ?? SITE_INFO[lang].description,
   canonical: new URL(toPublicPath(pathname), site),
   ogImage: new URL(image ?? SITE_INFO[lang].ogImage, site),
-  ogType: title ? 'article' : 'website',
+  ogType,
   // The page in each language, for <link rel="alternate" hreflang>: every language names all of
   // them, itself included, and the default language is also `x-default`.
   alternates: hasAlternates
