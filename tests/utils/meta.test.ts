@@ -25,10 +25,15 @@ describe('getPageMeta', () => {
     expect(meta.ogImage.href).toBe('https://garasu.test/assets/img/img-ogp-en.jpg')
   })
 
-  it('appends the site name to a page title and marks the page as an article', () => {
+  it('appends the site name to a page title', () => {
     const meta = getPageMeta({ lang: 'ja', title: 'MYRIAD', pathname: '/works/myriad', site: SITE })
     expect(meta.title).toBe('MYRIAD | garasu(development)')
-    expect(meta.ogType).toBe('article')
+  })
+
+  it('calls a page an article only when the page says so, not because it has a title', () => {
+    const input = { lang: 'ja', title: 'MYRIAD', pathname: '/works/myriad', site: SITE } as const
+    expect(getPageMeta(input).ogType).toBe('website')
+    expect(getPageMeta({ ...input, ogType: 'article' }).ogType).toBe('article')
   })
 
   it('resolves the canonical URL and a page image against the site', () => {

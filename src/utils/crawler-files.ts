@@ -1,3 +1,4 @@
+import { formatDate } from './date'
 import { LANGS, toLangPath, type Lang } from './i18n'
 
 // The bodies of /robots.txt and /sitemap.xml (src/pages/robots.txt.ts, sitemap.xml.ts), kept
@@ -34,7 +35,7 @@ export const toSitemapXml = ({ site, works }: { site: string; works: SitemapWork
     { path: toLangPath(lang, '/works') },
     ...works[lang].map((work) => ({
       path: toLangPath(lang, `/works/${work.id}`),
-      lastmod: (work.updatedAt ?? work.publishedAt).toISOString().slice(0, 10),
+      lastmod: formatDate(work.updatedAt ?? work.publishedAt),
     })),
   ])
   const entries = urls.map(({ path, lastmod }: { path: string; lastmod?: string }) =>
