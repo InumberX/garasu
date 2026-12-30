@@ -1,4 +1,5 @@
 import { TAGS, type TagId } from '../data/tags'
+import { formatDate } from './date'
 import type { Lang } from './i18n'
 import { SITE_NAME } from './meta'
 
@@ -34,9 +35,8 @@ export const getWorkJsonLd = ({
   description: summary,
   url: new URL(pathname, site).href,
   image: new URL(image, site).href,
-  // The dates are days, with no time of their own.
-  datePublished: publishedAt.toISOString().slice(0, 10),
-  dateModified: (updatedAt ?? publishedAt).toISOString().slice(0, 10),
+  datePublished: formatDate(publishedAt),
+  dateModified: formatDate(updatedAt ?? publishedAt),
   inLanguage: lang,
   keywords: tags.map((tag) => TAGS[tag].label),
   creator: { '@type': 'Person', name: 'NiNE', url: 'https://afterworks.jp' },

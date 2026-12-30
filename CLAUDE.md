@@ -10,7 +10,7 @@
 
 ```sh
 npm run dev      # astro dev
-npm run build    # astro build のあと、レイヤーの順序を検査し、作品ごとの zip を dist/downloads/ に作る
+npm run build    # astro build のあと、レイヤーの順序とページのメタ情報を検査し、作品ごとの zip を dist/downloads/ に作る
 npm run preview  # ビルド結果を配信する（zip のリンクはここで確認する。dev では 404）
 npm run typecheck   # astro check（型と .astro の検査）
 npm run format      # oxfmt --check（src・scripts・tests・workers と、直下の設定ファイルの js / mjs / ts）
@@ -53,9 +53,9 @@ src/
   layouts/           LayoutDefault（サイトのページ）、LayoutPlay（作品の全画面）
   pages/             robots.txt.ts、sitemap.xml.ts と、[...lang]/ の下のルート: index（トップ）、works/index（一覧）、works/[slug]/index（記事）、works/[slug]/play（作品の全画面）、404
   styles/            global.css（トークンと要素の既定）、mixins.css（ガラスの面）、custom-media.css
-  utils/             works.ts（作品の取得、静的パス、URL）、work-list.ts（言語ごとの作品の並び）、i18n.ts（言語）、meta.ts（<head> の値）、json-ld.ts（作品の構造化データ）、crawler-files.ts（robots.txt と sitemap.xml の中身）、tag-filter.js
+  utils/             works.ts（作品の取得、静的パス、URL）、work-list.ts（言語ごとの作品の並び）、i18n.ts（言語）、meta.ts（<head> の値）、json-ld.ts（作品の構造化データ）、date.ts（日付の表記）、crawler-files.ts（robots.txt と sitemap.xml の中身）、tag-filter.js
 workers/             Worker の入口（app.ts）と、Basic 認証・404 の処理（handler.ts）
-scripts/             build-downloads.mjs（zip）、check-layers.mjs（ビルド結果のレイヤーの検査）、subset-font.mjs（作品のフォントを使う文字だけに絞る）、outline-glyphs.mjs（作品の文字の輪郭を数値にする）
+scripts/             build-downloads.mjs（zip）、check-layers.mjs（ビルド結果のレイヤーの検査）、check-meta.mjs（ビルド結果のメタ情報の検査）、subset-font.mjs（作品のフォントを使う文字だけに絞る）、outline-glyphs.mjs（作品の文字の輪郭を数値にする）
 ```
 
 ## コンポーネント
@@ -250,6 +250,7 @@ Vitest（yorozu・after_works と同じ）。`tests/` に元のファイルの�
 - OGP 画像は、同じ流体を描画した画像に、サイトと同じ書体で文字を重ねたもの。英語版は説明の 2 行だけが英語で、題字の「硝子」はそのまま。
 - **ページごとの OGP**: 記事ページは作品の静止画（`thumb`）、それ以外はページの言語の OGP 画像（`src/utils/meta.ts` の `SITE_INFO`）。`twitter:card` は常に `summary_large_image`。`og:type` は既定が `website` で、作品の記事だけ `article` にする（ルートが `ogType` を渡す）。全画面ページは `og:url` が記事を指すので、同じく `article`。
 - **構造化データ**: 作品の記事に `CreativeWork` の JSON-LD を出す（`components/pages/GR20_101/WorkJsonLd`、中身は `src/utils/json-ld.ts`）。作品の情報から作るので、作品を足せば自動で出る。
+- `scripts/check-meta.mjs`（`npm run build` の途中で走る）が、ビルド結果の全ページの `og:type` と構造化データを検査する。画面に出ない情報なので、抜けても見た目では気づけないため。
 - OGP 画像を差し替えるときは、ファイル名を変える。SNS は画像の URL で覚えているので、同じ名前のままだと古い画像が出続ける。
 
 ## カスケードレイヤー
